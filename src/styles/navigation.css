@@ -1,0 +1,16 @@
+.k-crumb, .k-tabs, .k-pages { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.k-crumb > * + *::before { content: '/'; margin-right: 10px; color: var(--k-info); }
+.k-tabs { border-bottom: 1px solid var(--k-line); margin-bottom: 16px; }
+.k-tabs button, .k-pages button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  padding: 10px;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+}
+.k-tabs [aria-pressed=true] { border-color: var(--k-primary); color: var(--k-primary); }
+.k-pages button { border: 1px solid var(--k-line); border-radius: var(--k-radius); min-width: 34px; padding: 7px; }
+.k-pages [aria-current] { background: var(--k-primary); color: white; border-color: transparent; }
+.k-pages button:enabled:hover, .k-tabs button:enabled:hover { box-shadow: 0 0 0 3px var(--k-soft); }

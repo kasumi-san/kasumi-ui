@@ -1,0 +1,34 @@
+.k-field {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--k-radius);
+  border: 1px solid var(--k-line);
+  background: var(--k-surface);
+  color: var(--k-text);
+  font: inherit;
+  resize: vertical;
+}
+.k-field:focus { outline: 0; border-color: var(--k-primary); box-shadow: 0 0 0 3px var(--k-soft); }
+.k-choice { display: inline-flex; gap: 7px; align-items: center; cursor: pointer; }
+.k-choice input, .k-slider { accent-color: var(--k-primary); cursor: inherit; margin: 0; }
+.k-choice input { width: 16px; height: 16px; }
+.k-choice input[role=switch] {
+  appearance: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 12px;
+  padding: 3px;
+  background: var(--k-info);
+}
+.k-choice input[role=switch]::before {
+  content: '';
+  display: block;
+  background: white;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transition: transform .2s;
+}
+.k-choice input[role=switch]:checked { background: var(--k-primary); }
+.k-choice input[role=switch]:checked::before { transform: translateX(16px); }
+.k-slider { width: 100%; cursor: pointer; }

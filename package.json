@@ -1,0 +1,16 @@
+{
+  "name": "kasumi-ui",
+  "version": "1.0.0",
+  "type": "module",
+  "files": ["src"],
+  "exports": {
+    ".": "./src/index.js",
+    "./style.css": "./src/style.css",
+    "./*": "./src/*.js"
+  },
+  "peerDependencies": { "vue": "^3.5.0" },
+  "scripts": {
+    "demo": "node demo/server.js",
+    "test": "node --test"
+  }
+}

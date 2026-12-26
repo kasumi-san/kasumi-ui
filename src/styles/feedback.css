@@ -1,0 +1,32 @@
+.k-alert, .k-dialog header, .k-dialog footer { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.k-alert { padding: 12px 16px; border-radius: var(--k-radius); }
+.k-alert button, .k-dialog header button { background: none; border: 0; color: inherit; cursor: pointer; font-size: 20px; }
+.k-dialog {
+  width: min(420px, 90vw);
+  padding: 24px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--k-text);
+  background: var(--k-surface);
+  box-shadow: 0 14px 48px #17295126;
+  max-height: 85dvh;
+}
+.k-dialog::backdrop { background: #13223c59; }
+.k-dialog header { margin-bottom: 18px; font-size: 18px; color: var(--k-ink); font-weight: 600; }
+.k-dialog footer { margin-top: 24px; justify-content: flex-end; }
+.k-dialog footer:empty { display: none; }
+.k-tooltip { display: inline-flex; position: relative; }
+.k-tooltip [role=tooltip] {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--k-ink);
+  color: var(--k-surface);
+  padding: 7px 10px;
+  border-radius: var(--k-radius);
+  z-index: 1;
+}
+.k-tooltip:is(:hover,:focus-within) [role=tooltip] { display: block; }
