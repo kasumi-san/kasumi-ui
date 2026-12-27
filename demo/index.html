@@ -54,11 +54,15 @@
       <k-card v-for="item in items" :key="item.id" :id="item.id" class="showcase">
         <template #header>
           <h2>{{ item.label }}</h2><span>{{ item.name }}</span>
+          <button class="code-toggle" :aria-expanded="!!details[item.id]" @click="details[item.id] = !details[item.id]">
+            <icon name="sliders" :size="16"></icon>参数
+          </button>
           <button class="code-toggle" :aria-expanded="!!expanded[item.id]" @click="expanded[item.id] = !expanded[item.id]">
             <icon name="code" :size="17"></icon>{{ expanded[item.id] ? '收起代码' : '查看代码' }}
           </button>
         </template>
         <component :is="item.view"></component>
+        <k-table v-if="details[item.id]" class="params" :columns="parameterColumns" :rows="parameterRows(item.id)" size="small"></k-table>
         <div class="source" v-if="expanded[item.id]">
           <button @click="copy(source(item))"><icon name="copy" :size="15"></icon>复制</button>
           <pre>{{ source(item) }}</pre>

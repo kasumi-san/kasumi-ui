@@ -41,6 +41,14 @@ const basic = [
       <k-button tone="info"><k-icon name="download"/>下载</k-button>
       <k-button aria-label="收藏" :tone="liked ? 'danger' : ''" :aria-pressed="liked" @click="liked = !liked"><k-icon name="heart"/></k-button>
     </k-space>
+    <k-space>
+      <span>形态与状态</span>
+      <k-button round tone="primary">圆角按钮</k-button>
+      <k-button circle icon="heart" tone="danger" aria-label="喜欢"/>
+      <k-button text tone="primary">文字按钮</k-button>
+      <k-button loading>加载中</k-button>
+      <k-button disabled>禁用按钮</k-button>
+    </k-space>
   </div>`, function buttons() {
     const liked = ref(false)
     return { liked }
@@ -60,15 +68,26 @@ const basic = [
     <div style="box-shadow: 0 4px 18px #33456b24; border-radius: 10px">卡片阴影</div>
   </div>`),
   example('container', '布局容器', 'Container', `
-  <k-container vertical class="regions">
-    <k-header>Header</k-header>
-    <k-container><k-aside>Aside</k-aside><k-main>Main</k-main></k-container>
-    <k-footer>Footer</k-footer>
-  </k-container>`),
+  <k-row :gap="8">
+    <k-col :span="12" :mobile="24">
+      <k-container vertical class="regions">
+        <k-header>Header</k-header>
+        <k-container><k-aside>Aside</k-aside><k-main>Main</k-main></k-container>
+        <k-footer>Footer</k-footer>
+      </k-container>
+    </k-col>
+    <k-col :span="12" :mobile="24">
+      <k-container class="regions">
+        <k-aside width="32%">Aside</k-aside>
+        <k-container vertical><k-header>Header</k-header><k-main>Main</k-main><k-footer>Footer</k-footer></k-container>
+      </k-container>
+    </k-col>
+  </k-row>`),
   example('layout', '布局', 'Layout', `
   <k-space vertical class="columns">
     <k-row :gap="8"><k-col :span="8">8</k-col><k-col :span="16">16</k-col></k-row>
     <k-row :gap="8"><k-col v-for="n in 4" :key="n" :span="6" :mobile="12">6</k-col></k-row>
+    <k-row :gap="4" align="center"><k-col :span="4">4</k-col><k-col :span="12">12</k-col><k-col :span="8">8</k-col></k-row>
   </k-space>`),
   example('link', '链接', 'Link', `
   <k-space>
@@ -76,6 +95,8 @@ const basic = [
     <k-link href="#color" tone="success">主题色彩</k-link>
     <k-link href="#layout" tone="warning">栅格布局</k-link>
     <k-link href="#dialog" tone="danger">对话框</k-link>
+    <k-link icon="link" href="#select" underline="always">带图标链接</k-link>
+    <k-link disabled href="#input">禁用链接</k-link>
   </k-space>`),
   example('text', '文本', 'Text', `
   <k-space>
@@ -83,128 +104,269 @@ const basic = [
     <k-text>常规文本</k-text>
     <k-text tone="primary">强调文本</k-text>
     <k-text tone="info" size="small">辅助文本</k-text>
+    <k-text bold>加粗文本</k-text><k-text italic>斜体文本</k-text>
+    <k-text truncate style="width: 110px">超出限定宽度的内容自动截断</k-text>
   </k-space>`),
   example('icon', '图标', 'Icon', `
   <k-space>
+    <k-icon name="heart" :size="26" color="var(--k-danger)" :stroke-width="2.5"/>
     ${iconNames.map(name => `<k-icon name="${name}" title="${name}"/>`).join('\n    ')}
   </k-space>`, null, 'star'),
-  example('divider', '分割线', 'Divider', `<k-divider>春日晴空</k-divider>`),
+  example('divider', '分割线', 'Divider', `
+  <k-divider>居中标题</k-divider>
+  <k-divider dashed position="left" tone="primary">左侧虚线</k-divider>
+  <k-space>资料<k-divider vertical/>偏好<k-divider vertical/>安全</k-space>`),
   example('space', '间距', 'Space', `
   <k-space>
     <k-button size="small">小型按钮</k-button>
     <k-button tone="primary">默认尺寸</k-button>
     <k-button size="large" tone="primary" plain>大型按钮</k-button>
-    <k-button loading>加载中</k-button>
-    <k-button disabled>禁用按钮</k-button>
-  </k-space>`)
+  </k-space>
+  <k-divider/>
+  <k-space :gap="24" justify="center"><k-tag>水平</k-tag><k-tag>间隔 24px</k-tag></k-space>`)
 ]
 
 const forms = [
   example('input', '输入框', 'Input', `
   <k-space vertical>
-    <k-input v-model="name" placeholder="请输入昵称" aria-label="昵称" />
-    <k-textarea v-model="bio" placeholder="写一句自我介绍" aria-label="自我介绍" />
+    <k-input v-model="name" placeholder="请输入昵称" aria-label="昵称" clearable prefix-icon="edit" />
+    <k-input size="small" placeholder="小型输入框" suffix-icon="search" aria-label="小型输入框"/>
+    <k-input disabled placeholder="禁用状态" aria-label="禁用状态"/>
+    <k-textarea v-model="bio" placeholder="写一句自我介绍" aria-label="自我介绍" rows="3" maxlength="80" show-count clearable/>
     <k-text>{{ name || '访客' }}：{{ bio || '你好，Kasumi！' }}</k-text>
   </k-space>`, function inputs() {
     const name = ref('')
     const bio = ref('')
     return { name, bio }
   }),
+  example('number', '数字输入框', 'InputNumber', `
+  <k-space>
+    <k-input-number v-model="count" :min="1" :max="10" aria-label="数量"/>
+    <k-input-number v-model="price" :step="0.25" :precision="2" :min="0" aria-label="价格"/>
+    <k-input-number :model-value="5" size="small" disabled aria-label="禁用"/>
+  </k-space>`, function numbers() {
+    const count = ref(2)
+    const price = ref(1.25)
+    return { count, price }
+  }, 'plus'),
   example('select', '选择器', 'Select', `
-  <k-select v-model="value" aria-label="季节" :options="options"/>`, function select() {
-    const options = ['春日樱花', '盛夏晴空', '秋日红叶', '冬日初雪'].map((label, value) => ({ label, value }))
+  <div class="select-grid">
+    <div><small>基础单选</small><k-select v-model="value" aria-label="季节" :options="options"/></div>
+    <div><small>可搜索 · 可清空</small>
+      <k-select v-model="search" filterable clearable placeholder="搜索季节" :options="options">
+        <template #option="{ item }"><span><k-icon :name="item.icon"/> {{ item.label }}</span></template>
+      </k-select>
+    </div>
+    <div><small>禁用状态</small><k-select disabled :model-value="2" :options="options"/></div>
+    <div><small>多选 · 最多 2 项</small>
+      <k-select v-model="many" multiple clearable :multiple-limit="2" :options="options" placeholder="选择喜爱的季节"/>
+    </div>
+    <div><small>小尺寸</small><k-select v-model="small" size="small" :options="options"/></div>
+    <div><small>大尺寸</small><k-select v-model="large" size="large" :options="options"/></div>
+  </div>`, function select() {
+    const options = [
+      { label: '春日樱花', value: 0, icon: 'heart' },
+      { label: '盛夏晴空', value: 1, icon: 'sun' },
+      { label: '秋日红叶', value: 2, icon: 'star' },
+      { label: '冬日初雪', value: 3, icon: 'moon', disabled: true }
+    ]
     const value = ref(1)
-    return { value, options }
+    const search = ref(null)
+    const many = ref([0, 2])
+    const small = ref(0)
+    const large = ref(null)
+    return { value, options, search, many, small, large }
   }),
   example('radio', '单选框', 'Radio', `
-  <k-space>
-    <k-radio v-for="style in ['简约', '精致', '复古']" :key="style" name="style" v-model="picked" :value="style">{{ style }}</k-radio>
-  </k-space>`, function radio() {
-    const picked = ref('精致')
-    return { picked }
+  <div class="variants">
+    <div><small>基础单选</small><k-radio-group v-model="picked" :options="options"/></div>
+    <div><small>带边框</small><k-radio-group v-model="framed" border :options="options"/></div>
+    <div><small>按钮样式</small><k-radio-group v-model="mode" button size="small" :options="options"/></div>
+    <div><small>尺寸对比</small><k-space>
+      <k-radio v-for="size in ['small', 'default', 'large']" :key="size" :size="size" name="sizes" v-model="scale" :value="size">{{ size }}</k-radio>
+    </k-space></div>
+  </div>`, function radio() {
+    const options = ['简约', '精致', '复古', '禁用'].map((label, value) => ({ label, value, disabled: value === 3 }))
+    const picked = ref(1)
+    const framed = ref(0)
+    const mode = ref(2)
+    const scale = ref('default')
+    return { options, picked, framed, mode, scale }
   }),
   example('checkbox', '多选框', 'Checkbox', `
-  <k-space>
-    <k-checkbox v-model="items.star">星星</k-checkbox>
-    <k-checkbox v-model="items.cloud">云朵</k-checkbox>
-    <k-checkbox disabled>流星</k-checkbox>
-  </k-space>`, function checkbox() {
-    const items = reactive({ star: true, cloud: false })
-    return { items }
+  <div class="variants">
+    <div><small>全选与半选</small><k-space>
+      <k-checkbox :model-value="picked.length === 3" :indeterminate="picked.length > 0 && picked.length < 3"
+        @update:model-value="picked = $event ? [0, 1, 2] : []">全选</k-checkbox>
+      <k-checkbox-group v-model="picked" :options="options"/><k-checkbox disabled>禁用</k-checkbox>
+    </k-space></div>
+    <div><small>限选 1–2 项</small><k-checkbox-group v-model="limited" border :options="options" :min="1" :max="2"/></div>
+    <div><small>按钮样式</small><k-checkbox-group v-model="styles" button tone="success" :options="options"/></div>
+  </div>`, function checkbox() {
+    const options = ['星星', '云朵', '流星'].map((label, value) => ({ label, value }))
+    const picked = ref([0])
+    const limited = ref([1, 2])
+    const styles = ref([0, 2])
+    return { options, picked, limited, styles }
   }),
   example('switch', '开关', 'Switch', `
-  <k-switch v-model="enabled">{{ enabled ? '已开启' : '已关闭' }}</k-switch>`, function toggle() {
-    const enabled = ref(true)
+  <k-space :gap="22">
+    <k-switch v-model="enabled.main" active-text="已开启" inactive-text="已关闭"/>
+    <k-switch v-model="enabled.sync" tone="success" size="small">自动同步</k-switch>
+    <k-switch v-model="enabled.push" tone="warning" size="large">通知</k-switch>
+    <k-switch disabled>禁用</k-switch><k-switch :model-value="true" loading>加载中</k-switch>
+  </k-space>`, function toggle() {
+    const enabled = reactive({ main: true, sync: true, push: false })
     return { enabled }
   }),
   example('slider', '滑块', 'Slider', `
   <k-space vertical>
-    <k-slider v-model="amount" aria-label="进度"/>
-    <k-progress :value="amount" tone="success" aria-label="当前进度"/>
-    <k-text>{{ amount }}%</k-text>
+    <k-text>连续滑动 · {{ amount }}%</k-text><k-slider v-model="amount" aria-label="进度"/>
+    <k-text>步长 10 · {{ stepped }}</k-text><k-slider v-model="stepped" :step="10" tone="success" aria-label="分段"/>
+    <k-slider :model-value="30" disabled aria-label="禁用"/>
   </k-space>`, function slide() {
     const amount = ref(65)
-    return { amount }
+    const stepped = ref(40)
+    return { amount, stepped }
   })
 ]
 
 const data = [
   example('table', '表格', 'Table', `
-  <k-table :columns="columns" :rows="rows">
+  <k-space vertical>
+  <k-space>
+    <k-switch v-model="style.stripe">斑马纹</k-switch><k-switch v-model="style.border">边框</k-switch>
+    <k-switch v-model="style.small">紧凑</k-switch><k-switch v-model="style.empty">空数据</k-switch>
+  </k-space>
+  <k-table :columns="columns" :rows="style.empty ? [] : rows" :stripe="style.stripe" :border="style.border" :size="style.small ? 'small' : ''">
     <template #status="{ row }"><k-tag :tone="row.tone">{{ row.status }}</k-tag></template>
-  </k-table>`, function table() {
+  </k-table></k-space>`, function table() {
+    const style = reactive({ stripe: true, border: false, small: false, empty: false })
     const columns = [{ key: 'name', label: '主题' }, { key: 'type', label: '类型' }, { key: 'status', label: '状态' }]
     const rows = [
       { name: '晴空蓝', type: '默认主题', status: '可用', tone: 'primary' },
       { name: '樱花粉', type: '可选主题', status: '可用', tone: 'success' }
     ]
-    return { columns, rows }
+    return { columns, rows, style }
   }),
   example('tag', '标签', 'Tag', `
-  <k-space><k-tag v-for="tone in ['primary','success','warning','danger','info']" :key="tone" :tone="tone">{{ tone }}</k-tag></k-space>`),
+  <k-space vertical>
+    <k-space v-for="effect in ['light','solid','plain']" :key="effect">
+      <k-tag v-for="tone in tones" :key="tone" :tone="tone" :effect="effect" :round="effect === 'plain'">{{ tone }}</k-tag>
+    </k-space>
+    <k-space>
+      <k-tag v-for="name in tags" :key="name" closable tone="primary" @close="tags = tags.filter(t => t !== name)">{{ name }}</k-tag>
+      <k-button size="small" @click="tags = ['樱花', '晴空', '星辰']">重置</k-button>
+    </k-space>
+  </k-space>`, function tagsDemo() {
+    const tones = ['primary', 'success', 'warning', 'danger', 'info']
+    const tags = ref(['樱花', '晴空', '星辰'])
+    return { tones, tags }
+  }),
+  example('avatar', '头像', 'Avatar', `
+  <k-space>
+    <k-avatar size="small">霞</k-avatar><k-avatar tone="success">空</k-avatar>
+    <k-avatar size="large" square tone="warning"><k-icon name="star"/></k-avatar>
+  </k-space>`, null, 'radio'),
   example('badge', '徽标', 'Badge', `
   <k-space style="gap:32px">
     <k-badge :count="3"><k-avatar>霞</k-avatar></k-badge>
     <k-badge :count="100"><k-button>消息</k-button></k-badge>
+    <k-badge :count="25" :max="10" tone="primary"><k-button>评论</k-button></k-badge>
+    <k-badge dot tone="success"><k-icon name="heart"/></k-badge>
   </k-space>`, null, 'radio'),
   example('card', '卡片', 'Card', `
-  <k-card title="晴空日记">海风拂过，樱花在蓝天下飘落。</k-card>`),
+  <k-row :gap="8">
+    <k-col v-for="shadow in ['never','hover','always']" :key="shadow" :span="8" :mobile="24">
+      <k-card title="晴空日记" :shadow="shadow" :padding="16">
+        海风拂过，樱花在蓝天下飘落。<template #footer>阴影 · {{ shadow }}</template>
+      </k-card>
+    </k-col>
+  </k-row>`),
+  example('progress', '进度条', 'Progress', `
+  <k-space vertical>
+    <k-progress v-for="(tone,i) in ['primary','success','warning','danger']" :key="tone"
+      :value="90 - i * 15" :height="6 + i * 2" :tone="tone" :aria-label="tone"/>
+  </k-space>`, null, 'slider'),
+  example('skeleton', '骨架屏', 'Skeleton', `
+  <k-space vertical>
+    <k-switch v-model="loading">加载状态</k-switch>
+    <k-skeleton :loading="loading" animated :rows="3">内容已加载完成。</k-skeleton>
+  </k-space>`, function skeleton() {
+    const loading = ref(true)
+    return { loading }
+  }, 'menu'),
   example('collapse', '折叠面板', 'Collapse', `
-  <k-collapse title="如何切换主题？">点击顶部的蓝色或粉色色块即可切换。</k-collapse>`, null, 'down')
+  <k-collapse name="faq" title="如何切换主题？">点击顶部的蓝色或粉色色块即可切换。</k-collapse>
+  <k-collapse name="faq" title="如何搜索组件？">按 Ctrl 或 ⌘ + K 打开搜索。</k-collapse>
+  <k-collapse disabled title="禁用状态"/>`, null, 'down')
 ]
 
 const navigation = [
   example('tabs', '标签页', 'Tabs', `
-  <k-tabs v-model="tab" :items="items">{{ items[tab].text }}</k-tabs>`, function tabs() {
-    const tab = ref(0)
-    const items = [{ label: '概览', value: 0, text: '欢迎使用 Kasumi UI' }, { label: '版本', value: 1, text: 'v1.0.0' }]
+  <k-space vertical :gap="26">
+    <k-tabs v-model="tab.line" :items="items">{{ items[tab.line].text }}</k-tabs>
+    <k-tabs v-model="tab.card" type="card" :items="items">
+      <template #label="{ item }"><k-icon :name="item.symbol" :size="16"/>{{ item.label }}</template>
+      {{ items[tab.card].text }}
+    </k-tabs>
+    <k-tabs v-model="tab.segment" type="segment" size="small" stretch :items="items">{{ items[tab.segment].text }}</k-tabs>
+    <k-tabs v-model="tab.vertical" vertical :items="items">{{ items[tab.vertical].text }}</k-tabs>
+  </k-space>`, function tabs() {
+    const tab = reactive({ line: 0, card: 1, segment: 2, vertical: 0 })
+    const items = [
+      { label: '概览', value: 0, text: '欢迎使用 Kasumi UI', symbol: 'grid' },
+      { label: '版本', value: 1, text: 'v1.0.0', symbol: 'tag' },
+      { label: '主题', value: 2, text: '晴空蓝与樱花粉', symbol: 'color' },
+      { label: '禁用', value: 3, disabled: true, symbol: 'alert' }
+    ]
     return { tab, items }
   }),
   example('pagination', '分页', 'Pagination', `
-  <k-pagination v-model="page" :pages="20"/>`, function pages() {
+  <k-space vertical>
+    <k-pagination v-model="page" :pages="20"/>
+    <k-pagination v-model="page" :pages="20" size="small" simple/>
+    <k-pagination :pages="4" disabled/>
+  </k-space>`, function pages() {
     const page = ref(1)
     return { page }
   }),
   example('breadcrumb', '面包屑', 'Breadcrumb', `
-  <k-breadcrumb><k-link href="#button">基础组件</k-link><span>导航</span><span>面包屑</span></k-breadcrumb>`, null, 'link')
+  <k-space vertical>
+    <k-breadcrumb><k-link href="#button">基础组件</k-link><span>导航</span><span>面包屑</span></k-breadcrumb>
+    <k-breadcrumb separator="›"><k-link href="#select" icon="grid">表单组件</k-link><span>选择器</span></k-breadcrumb>
+  </k-space>`, null, 'link')
 ]
 
 const feedback = [
   example('alert', '提示', 'Alert', `
   <k-space vertical>
     <k-alert>切换主题后，所有组件将同步更新。</k-alert>
-    <k-alert tone="success" closable>设置已保存。</k-alert>
+    <k-alert tone="success" closable icon="check">设置已保存。</k-alert>
+    <k-alert tone="warning" icon="alert" title="未保存的更改">离开前请先保存。</k-alert>
+    <k-alert tone="danger" solid icon="close">网络连接失败。</k-alert>
   </k-space>`),
   example('dialog', '对话框', 'Dialog', `
-  <k-button tone="primary" @click="open = true">打开对话框</k-button>
-  <k-dialog v-model="open" title="保存设置" @confirm="saved = true">是否保存当前设置？</k-dialog>
-  <k-text v-if="saved" tone="success"> 已保存</k-text>`, function dialog() {
+  <k-space>
+    <k-button tone="primary" @click="open = true">打开对话框</k-button>
+    <k-button @click="custom = true">自定义页脚</k-button>
+    <k-text v-if="saved" tone="success">已保存</k-text>
+  </k-space>
+  <k-dialog v-model="open" title="保存设置" confirm-text="保存" @confirm="saved = true">是否保存当前设置？</k-dialog>
+  <k-dialog v-model="custom" title="自定义对话框" width="500px" :show-close="false">
+    可以使用插槽替换操作按钮。<template #footer="{ close }"><k-button tone="primary" @click="close">我知道了</k-button></template>
+  </k-dialog>`, function dialog() {
     const open = ref(false)
+    const custom = ref(false)
     const saved = ref(false)
-    return { open, saved }
+    return { open, custom, saved }
   }),
   example('tooltip', '文字提示', 'Tooltip', `
-  <k-tooltip text="这里是文字提示"><k-button>悬停查看</k-button></k-tooltip>`, null, 'dialog')
+  <k-space>
+    <k-tooltip text="这里是文字提示"><k-button>上方提示</k-button></k-tooltip>
+    <k-tooltip text="浅色气泡" light placement="bottom"><k-button>下方提示</k-button></k-tooltip>
+    <k-tooltip disabled text="不可用"><k-button disabled>禁用提示</k-button></k-tooltip>
+  </k-space>`, null, 'dialog')
 ]
 
 export const groups = [

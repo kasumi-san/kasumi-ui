@@ -4,11 +4,26 @@
 .showcase h2::before { content: ''; width: 4px; height: 18px; border-radius: 2px; background: var(--k-primary); }
 .showcase > header > span { color: var(--k-muted); font-size: 14px; margin-top: 3px; }
 .code-toggle { margin-left: auto; color: var(--k-muted); gap: 6px; font-size: 13px; }
+.code-toggle + .code-toggle { margin-left: 8px; }
+.code-toggle[aria-expanded=true] { color: var(--k-primary); }
+.params { margin-top: 22px; }
+.params td:first-child { font-family: Consolas, monospace; color: var(--k-primary); }
+.params td { white-space: normal; min-width: 125px; overflow-wrap: anywhere; }
 .showcase > .k-card-body { padding: 24px; }
 .samples { display: grid; gap: 19px; }
+.select-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 20px 24px; }
+.select-grid > div { min-width: 0; display: grid; align-content: start; gap: 8px; }
+.select-grid small, .variants small { color: var(--k-muted); font-size: 13px; }
+.variants { display: grid; gap: 20px; }
+.variants > div { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.variants small { width: 96px; }
+.showcase .k-options .k-icon { margin-right: 4px; }
+.showcase:has(.k-select.is-open) { position: relative; z-index: 2; }
+.showcase .k-options { z-index: 1; }
 .samples .k-space { gap: 14px; }
 .samples .k-space > span { width: 82px; color: var(--k-text); font-weight: 500; }
 .samples .k-button { height: 37px; padding: 0 19px; }
+.samples .k-button.is-circle { padding: 0; width: 37px; justify-self: center; }
 .samples .k-button[aria-label] { width: 37px; padding: 0; }
 .palette, .tiles { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 16px; }
 .palette button {
@@ -58,6 +73,12 @@ pre { padding: 18px; overflow: auto; background: var(--k-bg); border-radius: 6px
   .tiles { grid-template-columns: repeat(2,1fr); }
 }
 @media (max-width: 630px) {
+  .showcase > header > span { display: none; }
+  .showcase .code-toggle { gap: 3px; white-space: nowrap; }
+  .showcase .code-toggle + .code-toggle { margin-left: 0; }
+  .variants small { width: 100%; }
+  .variants .k-choices { gap: 8px; }
+  .variants .k-choice:is(.is-button,.is-bordered) { padding: 0 8px; }
   .showcase { margin-top: 14px; }
   .showcase > .k-card-header, .showcase > .k-card-body { padding: 15px; }
   .showcase h2 { font-size: 16px; }

@@ -1,0 +1,59 @@
+const size = ['size', 'small / default / large', '控件尺寸，省略为常规']
+const tone = ['tone', 'primary / success / warning / danger / info / dark', '主题色或状态色']
+const disabled = ['disabled', 'boolean', '禁用操作，默认 false']
+const options = ['options', '{ label, value, disabled? }[]', '选项组数据，value 须唯一']
+const gap = ['gap', 'number', '子项间距，单位 px']
+const choice = [options, size, tone, disabled,
+  ['button / border', 'boolean', '显示为按钮或带边框的选项'],
+  ['vertical', 'boolean', '组选项纵向排列'],
+  ['name', 'string', '表单字段名称，组内共享']]
+
+export const parameterColumns = [
+  { key: 'name', label: '参数' }, { key: 'values', label: '类型 / 可选值' }, { key: 'detail', label: '说明' }
+]
+
+export const parameters = {
+  button: [size, tone, disabled,
+    ['plain / text', 'boolean', '朴素或文字样式'], ['circle / round', 'boolean', '圆形或胶囊形按钮'],
+    ['icon', 'string', '前置图标名'], ['loading', 'boolean', '显示加载指示并锁定点击'], ['block', 'boolean', '占满容器宽度']],
+  color: [['--k-primary / --k-soft', 'CSS 颜色', '主色与浅色背景'], ['--k-ink / --k-text / --k-muted', 'CSS 颜色', '标题、正文和辅助文本']],
+  border: [['--k-line', 'CSS 颜色', '分隔线和边框'], ['--k-radius', 'CSS 长度', '默认 6px'], ['--k-shadow', 'CSS 阴影', '卡片阴影']],
+  container: [gap, ['vertical', 'boolean', '纵向布局'], ['width / height', 'CSS 长度', '容器或分区尺寸'], ['align / justify', 'CSS 对齐值', '交叉轴和主轴对齐']],
+  layout: [gap, ['align', 'CSS 对齐值', 'KRow 交叉轴对齐'], ['span / mobile', '1–24', '常规和窄屏跨列数']],
+  link: [size, tone, disabled, ['href', 'string', '目标地址'], ['icon', 'string', '前置图标'], ['underline', 'always / hover / never', '默认悬浮时显示下划线']],
+  text: [size, tone, ['bold / italic', 'boolean', '加粗或斜体'], ['truncate', 'boolean', '超出宽度时显示省略号']],
+  icon: [['name', 'string', '内置图标名，见 iconNames'], ['color', 'CSS 颜色', '默认继承当前文字颜色'], ['size / strokeWidth', 'number', '默认尺寸 18，线宽 1.8']],
+  divider: [tone, size, ['position', 'left / center / right', '标题位置'], ['dashed / vertical', 'boolean', '虚线或竖向分隔符']],
+  space: [gap, ['vertical', 'boolean', '纵向排列'], ['align / justify', 'CSS 对齐值', '交叉轴和主轴对齐']],
+  input: [size, disabled, ['clearable / showCount', 'boolean', '清空按钮与字数统计'], ['prefixIcon / suffixIcon', 'string', '前后图标名称'], ['maxlength', 'number', '最大长度，支持原生输入属性']],
+  number: [size, disabled, ['min / max', 'number', '上下界，默认不限制'], ['step', 'number', '步长，默认 1'], ['precision', '0–20', '保留的最大小数位数，默认 10']],
+  select: [options, size, disabled,
+    ['v-model', 'string / number / boolean / array', '单选绑定值，多选绑定数组'],
+    ['placeholder / emptyText', 'string', '占位提示与无匹配提示'], ['filterable', 'boolean', '按标签搜索'],
+    ['clearable', 'boolean', '单选清为 null，多选清为空数组'], ['multiple', 'boolean', '启用多选标签'],
+    ['multipleLimit', 'number', '最多选择项数，0 或省略为不限'], ['loading', 'boolean', '显示加载状态'],
+    ['#option / #empty', 'slot', '自定义选项（item、checked）和空状态'], ['@change / @clear / @visible-change', 'event', '值改变、清空、开合通知']],
+  radio: [['v-model / value', 'string / number / boolean', '匹配时选中，单项使用 value，组使用 options'], ...choice],
+  checkbox: [['v-model', 'boolean / array', '单项绑定布尔值，数组按 value 判断选中'], ['indeterminate', 'boolean', '单项半选状态'], ['min / max', 'number', '数组选择数量上下限'], ...choice],
+  switch: [size, tone, disabled, ['activeText / inactiveText', 'string', '开启和关闭时的文字'], ['loading', 'boolean', '加载时禁用']],
+  slider: [tone, disabled, ['min / max', 'number', '默认范围 0–100'], ['step', 'number', '原生滑块步长']],
+  table: [size, ['columns', '{ key, label, align?, width? }[]', '列标题、对齐方式及 CSS 宽度'], ['rows', 'object[]', '行数据'], ['stripe / border', 'boolean', '斑马纹和列边框'], ['emptyText', 'string', '无数据时显示的文字']],
+  tag: [tone, size, ['effect', 'light / solid / plain', '浅底、实色或透明底'], ['round / closable', 'boolean', '胶囊圆角或关闭按钮'], ['@close', 'event', '由父级处理移除']],
+  avatar: [size, tone, ['src / alt', 'string', '图片地址和替代文本'], ['square', 'boolean', '方形头像']],
+  badge: [tone, ['count / max', 'number', '徽标数与上限，默认上限 99'], ['dot / hidden', 'boolean', '显示小圆点或隐藏徽标']],
+  card: [['title', 'string', '卡片标题'], ['shadow', 'never / hover / always', '无阴影、悬停阴影或常驻阴影'], ['padding', 'number', '内容内边距，单位 px'], ['#header / #footer', 'slot', '自定义页眉与页脚']],
+  progress: [tone, ['value', '0–100', '当前百分比'], ['height', 'number', '高度，单位 px'], ['indeterminate', 'boolean', '进度未知']],
+  skeleton: [['loading', 'boolean', '默认显示骨架，关闭后显示插槽'], ['rows', 'number', '默认 3 行'], ['animated', 'boolean', '明暗渐变动画']],
+  collapse: [disabled, ['title', 'string', '折叠面板标题'], ['name', 'string', '同名面板互斥展开'], ['open', 'boolean', '原生展开状态']],
+  tabs: [size, ['items', '{ label, value, icon?, disabled? }[]', '标签数组，v-model 绑定 value'], ['type', 'line / card / segment', '下划线、卡片或分段样式'], ['stretch / vertical', 'boolean', '等宽或纵向显示'], ['#label', 'slot', '自定义标签，接收 item'], ['@change', 'event', '切换后传出新值']],
+  pagination: [size, disabled, ['pages', 'number', '总页数'], ['simple', 'boolean', '仅显示当前页和总数'], ['hideOnSinglePage', 'boolean', '单页时隐藏']],
+  breadcrumb: [['separator', 'string', '路径分隔符，默认 /']],
+  alert: [tone, ['title / icon', 'string', '标题与图标'], ['solid / closable', 'boolean', '实色背景或允许关闭']],
+  dialog: [['title / width', 'string', '标题与 CSS 宽度'], ['confirmText / cancelText', 'string', '确认与取消文案'], ['showClose / closeOnEscape', 'boolean', '关闭图标与 Esc 关闭，默认均开启'], ['#footer', 'slot', '自定义底部操作，接收 close']],
+  tooltip: [disabled, ['text', 'string', '提示文字'], ['placement', 'top / bottom', '显示方位'], ['light', 'boolean', '浅色气泡'], ['#content', 'slot', '自定义提示内容']]
+}
+
+/** 根据示例 ID 将参数说明转换为表格数据。 */
+export function parameterRows(id) {
+  return parameters[id].map(([name, values, detail]) => ({ name, values, detail }))
+}
