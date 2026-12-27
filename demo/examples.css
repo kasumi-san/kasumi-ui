@@ -144,7 +144,6 @@ pre { padding: 18px; overflow: auto; background: var(--k-bg); border-radius: 6px
   .showcase > .k-card-body { padding: 28px; }
   .select-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
 }
-.k-novel-stage.novel-art { background: var(--hero-bg) var(--art) center / cover no-repeat; }
 .novel-scene {
   margin-top: 14px;
   display: flex;

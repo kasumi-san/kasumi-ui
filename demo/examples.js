@@ -786,7 +786,7 @@ const feedback = [
 const novel = [
   example('novel-dialog', '剧情对话框', 'NovelDialog', `
   <k-button tone="primary" @click="page = 0; open = true">全屏体验</k-button>
-  <k-novel-stage v-model="open" label="风铃与明信片" class="novel-art" @close="stamp = false">
+  <k-novel-stage v-model="open" label="风铃与明信片" @close="stamp = false">
     <k-novel-dialog :speaker="lines[page].speaker" :text="lines[page].text" :interval="65"
       @next="page < lines.length - 1 ? page++ : open = false">
       <template #default="{ done }">
@@ -820,7 +820,7 @@ const novel = [
     <k-button tone="danger" plain @click="confirming = true">删除存档</k-button>
     <span role="status">{{ result }}</span>
   </k-space>
-  <k-novel-stage v-model="open" label="选择去向" class="novel-art">
+  <k-novel-stage v-model="open" label="选择去向">
     <k-novel-choices :options="options" @select="route = $event; open = false" />
   </k-novel-stage>
   <k-novel-stage v-model="confirming" label="你真的要删除吗？" @open="result = ''">
