@@ -3,6 +3,7 @@
 .k-action:disabled { opacity: .5; cursor: not-allowed; }
 .k-button {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   gap: 7px;
@@ -29,6 +30,8 @@
 .k-button:enabled:hover { filter: brightness(.96); transform: translateY(calc(-1px * var(--k-motion-scale))); }
 .k-button:enabled:active { transform: translateY(calc(1px * var(--k-motion-scale))); }
 .k-spinner {
+  display: inline-block;
+  flex: none;
   width: 1em;
   height: 1em;
   border: 2px solid currentColor;
@@ -46,6 +49,8 @@
 .k-divider::before, .k-divider:not(:empty)::after { content: ''; flex: 1; border-top: 1px solid var(--k-line); }
 .k-avatar {
   display: inline-grid;
+  flex: none;
+  align-self: center;
   place-items: center;
   width: var(--height, 36px);
   aspect-ratio: 1;
@@ -68,8 +73,15 @@
 .k-card.shadow-never, .k-card.shadow-hover { box-shadow: none; }
 .k-card.shadow-hover:hover, .k-card.shadow-always { box-shadow: 0 6px 20px #182c501a; }
 .k-button.is-round, .k-tag.is-round { border-radius: 99px; }
-.k-button.is-circle { border-radius: 50%; padding: 0; width: var(--height, 36px); }
-.k-button.is-block { width: 100%; }
+.k-button.is-circle {
+  flex: none;
+  place-self: center;
+  width: var(--height, 36px);
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+}
+.k-button.is-block:not(.is-circle) { width: 100%; }
 .k-button.is-text { color: var(--tone, var(--k-text)); background: transparent; border-color: transparent; box-shadow: none; }
 .k-button.is-text:enabled:hover { background: var(--k-bg); }
 .k-link .k-icon { margin-right: 4px; }

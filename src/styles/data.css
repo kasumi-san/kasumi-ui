@@ -22,7 +22,7 @@
   animation-play-state: var(--k-motion-state,running);
 }
 @keyframes k-flow { to { background-position: 37px 0; } }
-.k-circle-progress { display: inline-grid; place-items: center; position: relative; aspect-ratio: 1; color: var(--tone, var(--k-primary)); }
+.k-circle-progress { display: inline-grid; place-items: center; align-self: center; flex: none; max-width: 100%; position: relative; aspect-ratio: 1; color: var(--tone, var(--k-primary)); }
 .k-circle-progress svg { position: absolute; inset: 0; rotate: -90deg; fill: none; stroke: var(--k-line); stroke-width: 8; }
 .k-circle-progress circle + circle { stroke: currentColor; stroke-linecap: round; transition: stroke-dasharray var(--k-duration-progress); }
 .k-badge { position: relative; display: inline-block; }

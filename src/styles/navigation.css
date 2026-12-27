@@ -30,3 +30,19 @@
 .k-pages button { border: 1px solid var(--k-line); border-radius: var(--k-radius); min-width: 34px; padding: 7px; }
 .k-pages [aria-current] { background: var(--k-primary); color: white; border-color: transparent; }
 .k-pages button:enabled:hover { border-color: var(--k-primary); }
+.k-tabset, .k-tabset [role=tabpanel] { min-width: 0; }
+.k-tabset:not(.is-vertical) > .k-tabs, .k-segmented, .k-pages {
+  max-width: 100%;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+.k-tabset:not(.is-vertical) > .k-tabs button, .k-segmented button, .k-pages button {
+  white-space: nowrap;
+  flex-shrink: 0;
+  outline-offset: -2px;
+}
+.k-tabset.is-vertical > .k-tabs { max-width: 45%; }
+.k-tabset.is-vertical button, .k-tabset [role=tabpanel] { overflow-wrap: anywhere; }
+.k-pages { white-space: nowrap; }

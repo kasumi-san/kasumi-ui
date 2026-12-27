@@ -15,6 +15,7 @@ export function useIndicator(selector = '[aria-selected=true], [aria-checked=tru
   const bar = ref(null)
   let observer
   let mutation
+  let selected
   /** 将当前选项的几何信息写入 CSS 变量，无参数及返回值。 */
   function measure() {
     const root = bar.value
@@ -24,6 +25,14 @@ export function useIndicator(selector = '[aria-selected=true], [aria-checked=tru
     const origin = root.getBoundingClientRect()
     const x = rect.left - origin.left + root.scrollLeft - root.clientLeft
     const y = rect.top - origin.top + root.scrollTop - root.clientTop
+    // 只移动导航区域，避免切换标签或横竖屏时把页面一起滚动。
+    if (root.scrollWidth > root.clientWidth && root.matches('.k-tabs, .k-segmented')) {
+      const left = Math.max(x + rect.width - root.clientWidth, Math.min(x, root.scrollLeft))
+      if (Math.abs(left - root.scrollLeft) > 1) {
+        root.scrollTo({ left, behavior: selected && selected !== item && !reducedMotion() ? 'smooth' : 'instant' })
+      }
+    }
+    selected = item
     for (const [key, value] of Object.entries({ x, y, w: rect.width, h: rect.height })) {
       root.style.setProperty(`--indicator-${key}`, `${value}px`)
     }

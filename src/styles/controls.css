@@ -26,7 +26,7 @@
 .k-time { display: flex; gap: 8px; text-align: center; }
 .k-time > div > div { height: 174px; overflow-y: auto; scrollbar-width: thin; margin-top: 8px; }
 .k-time button { display: block; width: 62px; padding: 6px; }
-.k-swatch, .k-swatches button { display: inline-block; width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--k-line); cursor: pointer; }
+.k-swatch, .k-swatches button { display: inline-block; flex: none; width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--k-line); cursor: pointer; }
 .k-swatches { flex-wrap: wrap; }
 .k-color-edit { margin-top: 14px; }
 .k-color-edit input { background: var(--k-surface); color: var(--k-ink); width: 85px; padding: 6px; border-radius: 4px; border: 1px solid var(--k-line); }

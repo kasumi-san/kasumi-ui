@@ -113,6 +113,10 @@ const basic = [
     <k-row :gap="8"><k-col :span="8">8</k-col><k-col :span="16">16</k-col></k-row>
     <k-row :gap="8"><k-col v-for="n in 4" :key="n" :span="6" :mobile="12">6</k-col></k-row>
     <k-row :gap="4" align="center"><k-col :span="4">4</k-col><k-col :span="12">12</k-col><k-col :span="8">8</k-col></k-row>
+    <k-text tone="info">响应式栅格 · 调整窗口宽度查看每行列数变化</k-text>
+    <k-row class="responsive-row" :gap="8">
+      <k-col v-for="n in 12" :key="n" :xs="12" :sm="8" :md="6" :lg="4" :xl="3" :xxl="2">{{ n }}</k-col>
+    </k-row>
   </k-space>`),
   example('scrollbar', '滚动条', 'Scrollbar', `
   <k-space vertical :gap="18">

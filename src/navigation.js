@@ -130,10 +130,12 @@ export const KPagination = {
   emits: ['update:modelValue'],
   /** 用总页数及当前页构造页码按钮，返回分页导航。 */
   setup(props, { emit }) {
+    const firstCompact = computed(() => Math.max(1, Math.min(props.modelValue - 2, props.pages - 4)))
     /** 根据页码和可选方向文字创建按钮节点。 */
     function button(page, label) {
       return h('button', {
         type: 'button', disabled: props.disabled || page < 1 || page > props.pages,
+        class: { 'k-page-extra': !label && (page < firstCompact.value || page >= firstCompact.value + 5) },
         'aria-current': !label && page === props.modelValue ? 'page' : undefined,
         'aria-label': label === '‹' ? '上一页' : label ? '下一页' : undefined,
         onClick: () => emit('update:modelValue', page)
@@ -143,7 +145,8 @@ export const KPagination = {
       class: ['k-pages', props.size && `k-${props.size}`], 'aria-label': '分页'
     }, [
       button(props.modelValue - 1, '‹'),
-      props.simple ? `${props.modelValue} / ${props.pages}` : pageRange(props.modelValue, props.pages).map(page => page === '…' ? page : button(page)),
+      props.simple ? `${props.modelValue} / ${props.pages}` : pageRange(props.modelValue, props.pages).map(page =>
+        page === '…' ? h('span', { class: 'k-page-extra' }, page) : button(page)),
       button(props.modelValue + 1, '›')
     ])
   }

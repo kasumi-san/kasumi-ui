@@ -1,5 +1,6 @@
 import { h, onBeforeUnmount, ref, watch } from 'vue'
 import { transition } from './motion.js'
+import { observeViewport, viewportBounds } from './viewport.js'
 
 /** 接受触发器和弹层插槽，返回带外部点击关闭、键盘退出与边界定位的弹层。 */
 export const Floating = {
@@ -27,24 +28,24 @@ export const Floating = {
       if (!root.value || !panel.value) return
       const box = root.value.getBoundingClientRect()
       const el = panel.value
-      const above = props.placement === 'top' || (box.bottom + el.offsetHeight + 8 > innerHeight && box.top > el.offsetHeight)
-      el.style.left = `${Math.max(8, Math.min(box.left, innerWidth - el.offsetWidth - 8))}px`
-      el.style.top = `${Math.max(8, above ? box.top - el.offsetHeight - 6 : box.bottom + 6)}px`
+      const { left, top, right, bottom, width, height } = viewportBounds()
+      el.style.setProperty('--viewport-width', `${width}px`)
+      el.style.setProperty('--viewport-height', `${height}px`)
+      const upper = box.top - top - 14
+      const lower = bottom - box.bottom - 14
+      const above = props.placement === 'top' ? upper >= el.offsetHeight || upper > lower : lower < el.offsetHeight && upper > lower
+      const target = above ? box.top - el.offsetHeight - 6 : box.bottom + 6
+      el.style.left = `${Math.max(left + 8, Math.min(box.left, right - el.offsetWidth - 8))}px`
+      el.style.top = `${Math.max(top + 8, Math.min(target, bottom - el.offsetHeight - 8))}px`
     }
     watch(panel, (el, _, cleanup) => {
       if (!el) return
-      position()
+      const stop = observeViewport(position, el, root.value)
       emit('show')
-      const observer = new ResizeObserver(position)
-      observer.observe(el)
       document.addEventListener('pointerdown', outside, true)
-      window.addEventListener('resize', position)
-      window.addEventListener('scroll', position, true)
       cleanup(() => {
-        observer.disconnect()
+        stop()
         document.removeEventListener('pointerdown', outside, true)
-        window.removeEventListener('resize', position)
-        window.removeEventListener('scroll', position, true)
         emit('hide')
       })
     }, { flush: 'post' })

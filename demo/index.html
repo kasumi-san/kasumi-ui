@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="k-scroll-style">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Kasumi UI · Vue 3 组件库</title>
   <link rel="icon" href="/src/assets/flower.svg">
   <link rel="stylesheet" href="/src/style.css">
@@ -14,7 +14,7 @@
   <div id="app" v-cloak>
     <header class="topbar">
       <button class="mobile" aria-label="组件目录" @click="drawer = !drawer"><icon name="menu"></icon></button>
-      <a class="brand" href="#top" @click="home"><img src="/src/assets/flower.svg" alt="">Kasumi<span>UI</span></a>
+      <a class="brand" href="#top" aria-label="Kasumi UI" @click="home"><img src="/src/assets/flower.svg" alt="">Kasumi<span>UI</span></a>
       <nav class="nav">
         <button class="selected" @click="home"><icon name="grid"></icon>组件总览</button>
         <button @click="panel = 'guide'"><icon name="book"></icon>开发指南</button>

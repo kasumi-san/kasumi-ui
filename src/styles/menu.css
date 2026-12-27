@@ -11,6 +11,8 @@
   align-content: start;
   gap: 2px;
 }
+/* 旋转屏幕时旧指示条仍在过渡，限制在纵向菜单内，避免瞬间撑宽页面。 */
+.k-menu:not(.is-horizontal) { overflow-x: clip; }
 .k-menu :is(.k-menu-item, .k-menu-heading, .k-menu-trigger) {
   display: flex;
   align-items: center;

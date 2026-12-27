@@ -69,6 +69,7 @@
 }
 .k-choice input {
   appearance: none;
+  flex: none;
   box-sizing: border-box;
   display: grid;
   place-items: center;

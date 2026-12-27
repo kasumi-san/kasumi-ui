@@ -1,0 +1,87 @@
+/* 先保证嵌入窄列的组件有收缩空间，表格和长导航在各自区域滚动。 */
+.k-card-body, .k-form, .k-transfer-list, .k-select-box, .k-token, .k-alert > div, .k-toast > div { min-width: 0; }
+.k-card-header, .k-card-footer, .k-alert, .k-toast, .k-dialog, .k-crumb, .k-tree-label, .k-statistic { overflow-wrap: anywhere; }
+.k-dialog footer, .k-rate, .k-confirm-actions { flex-wrap: wrap; }
+.k-floating {
+  --panel-limit: 75dvh;
+  max-width: calc(var(--viewport-width, 100vw) - 16px);
+  max-height: min(var(--panel-limit), calc(var(--viewport-height, 100dvh) - 16px));
+}
+.k-button-group, .k-picker, .k-float, .k-trigger, .k-tooltip { max-width: 100%; min-width: 0; }
+.k-button-group:not(.is-vertical) { overflow-x: auto; scrollbar-width: thin; }
+.k-button-group .k-button:focus-visible { outline-offset: -3px; }
+:is(.k-picker,.k-trigger) .k-button:not(.is-circle) { flex-shrink: 1; min-width: 0; height: auto; min-height: var(--height, 36px); white-space: normal; overflow-wrap: anywhere; }
+.k-choices, .k-choice { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.k-select-box .k-token { max-width: 100%; }
+.k-tooltip [role=tooltip] { width: max-content; max-width: min(320px, 85vw); white-space: normal; overflow-wrap: anywhere; }
+.k-backtop { margin-right: env(safe-area-inset-right, 0px); margin-bottom: env(safe-area-inset-bottom, 0px); }
+@media (max-width: 991px) {
+  .k-card-header, .k-card-footer { padding-inline: 18px; }
+  .k-card-body { padding: 18px; }
+  .k-steps li { min-width: 0; }
+  .k-steps button { max-width: 100%; overflow-wrap: anywhere; }
+  .k-table :is(th,td) { padding: 10px 12px; }
+}
+@media (max-width: 767px) {
+  .k-form fieldset.is-inline { align-items: stretch; }
+  .k-form fieldset.is-inline > .k-form-item { flex: 1 1 240px; min-width: 0; }
+  .k-tabset:not(.is-vertical) .k-tabs { gap: 4px; }
+  .k-tabset .k-tabs button { padding-inline: 9px; }
+  .k-dialog { max-height: calc(100dvh - 32px); padding: 20px; }
+  .k-dialog header { margin-bottom: 14px; }
+  .k-dialog footer { margin-top: 18px; }
+  .k-stack { max-height: calc(100dvh - 32px); right: 12px; }
+  .k-stack:is(.at-top-left,.at-bottom-left) { left: 12px; }
+  .k-transfer { gap: 8px; }
+  .k-transfer-panel { padding: 10px; }
+  .k-choices { gap: 10px 14px; }
+  .k-descriptions :is(dt,dd) { padding: 9px 10px; }
+  .k-descriptions dt { flex-shrink: 0; max-width: 45%; }
+  .k-descriptions.is-vertical dt { max-width: none; }
+}
+@media (max-width: 575px) {
+  .k-card-header, .k-card-footer { padding: 12px 14px; }
+  .k-card-body { padding: 14px; }
+  .k-form fieldset { gap: 14px; }
+  .k-form-item { grid-template-columns: minmax(0,1fr); gap: 6px; }
+  .k-file { flex-wrap: wrap; gap: 8px; padding: 10px; }
+  .k-file span { min-width: 70px; }
+  .k-tabset.is-vertical { gap: 12px; }
+  .k-tabset:not(.is-vertical) .k-tabs { gap: 2px; }
+  .k-tabset .k-tabs button { gap: 4px; padding-inline: 7px; }
+  .k-steps:not(.is-vertical) button { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .k-pages { gap: 5px; }
+  .k-pages button { min-width: 30px; padding: 6px 4px; }
+  .k-pages .k-page-extra { display: none; }
+  .k-status { padding: 14px; }
+  .k-statistic strong { font-size: 22px; }
+  .k-toast { width: min(330px, 100vw - 32px); gap: 12px; }
+  .k-backtop { width: 36px; height: 36px; }
+}
+@media (max-width: 374px) {
+  .k-card-header, .k-card-body, .k-dialog, .k-floating { padding: 12px; }
+  .k-choices { gap: 8px; }
+  .k-choice:is(.is-button,.is-bordered), .k-segmented button { padding-inline: 8px; }
+  .k-menu-branch { margin-left: 14px; padding-left: 4px; }
+  .k-menu :is(.k-menu-item,.k-menu-trigger) { gap: 8px; padding-inline: 10px; }
+  .k-alert { padding: 10px; gap: 8px; }
+  .k-tabset .k-tabs button { padding-inline: 5px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .k-dialog:not(.is-fullscreen,.k-drawer) { max-height: calc(100dvh - 16px); padding-block: 12px; }
+  .k-dialog header { margin-bottom: 10px; }
+  .k-dialog footer { margin-top: 12px; }
+  .k-floating { --panel-limit: calc(100dvh - 24px); padding-block: 10px; }
+  .k-calendar button { height: 26px; }
+  .k-calendar-head, .k-days { margin-bottom: 5px; }
+  .k-time > div > div { max-height: 45dvh; }
+}
+@media (pointer: coarse) {
+  /* iOS 聚焦时保持当前缩放比例，同时保留用户手势缩放。 */
+  :is(.k-field,.k-select-box,.k-number,.k-color-edit) :is(input,textarea) { font-size: max(16px, var(--font, 14px)); }
+  .k-choice:not(.is-button,.is-bordered) { min-height: 32px; }
+  .k-select-box, .k-field, .k-number, .k-options [role=option] { min-height: max(40px, var(--height, 0px)); }
+  .k-menu .k-menu-item, .k-menu .k-menu-trigger { min-height: 44px; }
+  .k-rate button { min-height: 32px; }
+  .k-remove { width: max(24px, var(--k-close-size, 18px)); height: max(24px, var(--k-close-size, 18px)); }
+}

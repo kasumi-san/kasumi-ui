@@ -17,6 +17,7 @@
 .k-scrollbar[data-x] > .k-scroll-viewport { padding-bottom: var(--scroll-gutter); }
 .k-track {
   position: absolute;
+  overflow: hidden;
   z-index: 1;
   display: none;
   border-radius: 5px;

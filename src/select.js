@@ -2,6 +2,7 @@ import { computed, h, mergeProps, nextTick, ref, useId, watch } from 'vue'
 import { KIcon } from './icons.js'
 import { closeControl } from './close.js'
 import { transition } from './motion.js'
+import { observeViewport, viewportBounds } from './viewport.js'
 import { children, declaration } from './slots.js'
 
 export const KOption = declaration('KOption')
@@ -54,16 +55,26 @@ const SelectControl = {
       nextTick(() => list.value?.children[index]?.scrollIntoView({ block: 'nearest' }))
     }
 
+    /** 按实际可见区域更新下拉方向和可用高度，兼容软键盘和屏幕旋转。 */
+    function position() {
+      if (!input.value || !list.value) return
+      const rect = input.value.parentElement.getBoundingClientRect()
+      const { top, bottom } = viewportBounds()
+      const below = bottom - rect.bottom
+      const upper = rect.top - top
+      above.value = below < 244 && upper > below
+      list.value.style.setProperty('--available', `${Math.max(44, (above.value ? upper : below) - 14)}px`)
+    }
+    watch(list, (el, _, cleanup) => {
+      if (el) cleanup(observeViewport(position, input.value.parentElement))
+    }, { flush: 'post' })
+
     /** 根据目标状态开合列表并复位检索，无返回值。 */
     function show(state) {
       if (state === open.value || (state && props.disabled)) return
       open.value = state
       query.value = ''
-      if (state) {
-        const rect = input.value.parentElement.getBoundingClientRect()
-        above.value = window.innerHeight - rect.bottom < 240 && rect.top > window.innerHeight - rect.bottom
-        input.value.focus({ preventScroll: true })
-      }
+      if (state) input.value.focus({ preventScroll: true })
       emit('visible-change', state)
     }
     watch(() => props.disabled, disabled => { if (disabled) show(false) })

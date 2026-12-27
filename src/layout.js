@@ -29,16 +29,33 @@ export const KRow = {
   props: { gap: { type: Number, default: 12 }, align: String },
   /** 以像素间距与子节点返回 24 栏网格。 */
   setup(props, { slots }) {
-    return () => h('div', { class: 'k-row', style: { gap: `${props.gap}px`, alignItems: props.align } }, slots.default?.())
+    return () => h('div', { class: 'k-row', style: { '--k-grid-gap': `${Math.max(0, props.gap)}px`, alignItems: props.align } }, slots.default?.())
   }
 }
 
+/** 根据基础跨列数与各断点覆盖值生成独立的移动优先布局变量。 */
+function columnSpans(props) {
+  const style = {}
+  let span = props.span
+  for (const point of ['xs', 'sm', 'md', 'lg', 'xl', 'xxl']) {
+    span = props[point] ?? span
+    style[`--k-cols-${point}`] = span
+  }
+  // 旧版 mobile 仅覆盖 640px 以内，显式新断点优先。
+  style['--k-cols-compact'] = props.sm ?? props.xs ?? props.mobile ?? props.span
+  style['--k-cols-xs'] = props.xs ?? props.mobile ?? props.span
+  return style
+}
+
 export const KCol = {
-  props: { span: { type: Number, default: 24 }, mobile: Number },
-  /** 根据常规及窄屏跨列数返回列渲染器。 */
+  props: {
+    span: { type: Number, default: 24 }, mobile: Number,
+    xs: Number, sm: Number, md: Number, lg: Number, xl: Number, xxl: Number
+  },
+  /** 将各屏幕宽度的跨列配置和插槽映射为网格列。 */
   setup(props, { slots }) {
     return () => h('div', {
-      class: 'k-col', style: { '--span': props.span, '--mobile': props.mobile ?? props.span }
+      class: 'k-col', style: columnSpans(props)
     }, slots.default?.())
   }
 }

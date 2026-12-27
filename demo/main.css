@@ -1,7 +1,8 @@
 @import './examples.css';
 
 :root {
-  --bar: 68px;
+  --bar-height: 68px;
+  --bar: calc(var(--bar-height) + env(safe-area-inset-top, 0px));
   --rail: 236px;
   --pad: clamp(22px, 2.45vw, 44px);
   --art: url('./sakura-cel-blue.png');
@@ -60,7 +61,7 @@ svg { flex-shrink: 0; }
   height: var(--bar);
   background: var(--k-surface);
   border-bottom: 1px solid var(--k-line);
-  padding-right: var(--pad);
+  padding: env(safe-area-inset-top, 0px) max(var(--pad), env(safe-area-inset-right, 0px)) 0 env(safe-area-inset-left, 0px);
   z-index: 5;
 }
 .topbar .mobile { display: none; }
@@ -77,7 +78,7 @@ svg { flex-shrink: 0; }
 .search { gap: 9px; width: clamp(180px, 16vw, 245px); height: 36px; padding: 0 9px 0 12px; background: var(--k-bg); border: 1px solid var(--k-line); border-radius: 7px; color: var(--k-muted); font-size: 13px; }
 kbd { font: 12px 'Segoe UI', sans-serif; background: var(--k-surface); border: 1px solid var(--k-line); border-radius: 4px; padding: 1px 6px; margin-left: auto; }
 .themes { gap: 13px; }
-.themes button { width: 22px; height: 22px; border-radius: 50%; justify-content: center; background: var(--k-primary); }
+.themes button { position: relative; flex: none; width: 22px; height: 22px; border-radius: 50%; justify-content: center; background: var(--k-primary); }
 .themes button[aria-pressed=true] { outline: 1.5px solid var(--k-primary); outline-offset: 2px; }
 .themes svg { stroke: white; stroke-width: 3; }
 .mode { border-left: 1px solid var(--k-line); padding-left: 19px; }
@@ -90,12 +91,15 @@ kbd { font: 12px 'Segoe UI', sans-serif; background: var(--k-surface); border: 1
   overscroll-behavior: contain;
   background: var(--k-surface);
   border-right: 1px solid var(--k-line);
-  padding: 20px 14px 50px;
+  padding: 20px 14px max(50px,env(safe-area-inset-bottom, 0px)) max(14px,env(safe-area-inset-left, 0px));
   z-index: 4;
 }
 .results small { color: var(--k-muted); margin-left: -4px; font-size: 12px; }
 .results button:hover, .results button:focus { background: var(--k-bg); }
-.content { margin-left: var(--rail); padding: calc(var(--bar) + 24px) var(--pad) max(40px, 100dvh - 210px); }
+.content {
+  margin-left: var(--rail);
+  padding: calc(var(--bar) + 24px) max(var(--pad), env(safe-area-inset-right, 0px)) max(40px, 100dvh - 210px) max(var(--pad), env(safe-area-inset-left, 0px));
+}
 .content > * { max-width: 1360px; margin-inline: auto; }
 .hero {
   position: relative;
@@ -151,8 +155,8 @@ h1 span { color: var(--k-primary); }
   .search span, kbd { display: none; }
 }
 @media (max-width: 960px) {
-  :root { --rail: 0px; --bar: 58px; }
-  .sidebar { display: none; width: 236px; }
+  :root { --rail: 0px; --bar-height: 58px; }
+  .sidebar { display: none; width: min(86vw, calc(242px + env(safe-area-inset-left, 0px))); }
   .sidebar.drawer { display: block; }
   .scrim { position: fixed; inset: 0; background: #1a284752; z-index: 3; }
   .topbar .mobile { display: flex; margin-left: var(--pad); }
@@ -160,7 +164,7 @@ h1 span { color: var(--k-primary); }
   .brand img { width: 32px; margin-right: 5px; }
   .content { padding-top: calc(var(--bar) + 16px); }
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (max-height: 500px) and (max-width: 960px) {
   .nav { display: none; }
   .mobile-links { display: flex; justify-content: space-around; color: var(--k-primary); padding-bottom: 16px; }
   .hero { height: 185px; background-position: 65% center; }
@@ -193,4 +197,27 @@ h1 span { color: var(--k-primary); }
 @media (max-width: 360px) {
   .brand { font-size: 0; }
   .brand span { margin: 0; }
+  .hero { height: 150px; background-position: 76% center; }
+  h1 { font-size: 26px; }
+  .hero p { font-size: 12px; }
+  .motion-preview { padding: 12px; gap: 6px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --bar-height: 48px; }
+  .content { padding-top: calc(var(--bar) + 12px); }
+  .hero { height: 144px; }
+  .hero p { margin: 6px 0 10px; }
+  h1 { font-size: 30px; }
+  .hero .k-button { height: 32px; }
+  .sidebar { padding-top: 10px; }
+}
+@media (min-width: 1600px) {
+  :root { --rail: 262px; --bar-height: 72px; }
+  .content > * { max-width: min(1600px, 80vw); }
+  .hero { height: clamp(284px, 17vw, 360px); padding-left: 60px; }
+}
+@media (pointer: coarse) {
+  .themes button::after { content: ''; position: absolute; inset: -8px -4px; }
+  .topbar :is(.mobile,.mode,.search) { min-height: 40px; }
+  .code-toggle { min-height: 32px; }
 }
