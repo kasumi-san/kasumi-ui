@@ -39,6 +39,17 @@ const options = [{ label: '去车站', value: 'station' }, { label: '去海边',
 - 对话框默认插槽位于台词下方，接收 `{ done }` 表示台词是否已显示完。可放图片、强调文本、链接、输入框或按钮；插槽操作独立于台词推进。只用插槽时可省略 `text`。`waitForChoice` 允许补全台词，但完成后不显示花朵、不触发 `next`，用于等待选择。
 - `options` 必传数组，每项为 `{ label: string, value: string | number, disabled?: boolean, tone?: string }`，值须唯一。组件和单项均支持[六种语义色](#语义色)，默认 `primary`。点击可用按钮触发 `select(value)`；禁用项不可选。空数组不渲染按钮。
 
+### 角色立绘
+
+`KNovelDialog` 的 `portrait` 接收图片 URL，省略时不占空间。`showPortrait` 默认为 `true`，可临时隐藏图片。`portraitPosition` 取 `left`（默认）、`center` 或 `right`。`portraitWidth` 为像素数或 CSS 长度，默认页内 300px、全屏 `min(480px, 55dvh)`。图片保持比例，宽度不超过对话框，全屏高度上限为 `50dvh`。立绘位于面板上方，姓名牌覆盖底边，切换立绘不会重播台词。
+
+```vue
+<k-novel-dialog speaker="小霞" text="一起去车站吧！"
+  portrait="/images/character.png" :show-portrait="true" portrait-position="left" :portrait-width="320" />
+```
+
+建议传入透明背景半身图。裁切范围由素材决定，组件只做等比缩放，避免不同角色的脸部被固定裁剪规则截断。
+
 ### 全屏组合与删除确认
 
 `KNovelStage` 用布尔 `v-model` 控制原生模态框，覆盖当前网页并隔离背景交互。`label` 为无障碍名称，默认「视觉小说」。打开和关闭后分别触发无参 `open`、`close`。Esc 或右上角按钮请求关闭，不触发 `select`。关闭时卸载内容，下次打开重新播放。默认插槽可只放对话框或选项，也可依次放选项、对话框，前者居中，后者靠下。内容过高时舞台内部滚动。

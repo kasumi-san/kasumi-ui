@@ -6,6 +6,7 @@
 - [六种语义色与选项覆盖规则](components.md#语义色)
 - [文字与图片水印](components.md#水印)
 - [视觉小说组件：剧情对话框与选项](components.md#视觉小说组件)
+- [角色立绘与位置调整](components.md#角色立绘)
 - [表单组件与键盘交互](forms.md)
 - [基础扩展、媒体展示和菜单导航](extensions.md)
 - [设备适配、栅格断点与触屏交互](responsive.md)

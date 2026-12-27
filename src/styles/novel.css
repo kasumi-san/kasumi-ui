@@ -34,7 +34,21 @@ html:has(.k-novel-stage[open]) { overflow: hidden; }
 .k-novel-content > * { flex: none; }
 .k-novel-content > .k-novel-dialog { max-width: 1120px; margin-inline: auto; }
 .k-novel-content > .k-novel-dialog:only-child { margin-top: auto; }
-.k-novel-dialog, .k-novel-option {
+.k-novel-dialog { width: 100%; min-width: 0; }
+.k-novel-portrait {
+  display: block;
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: left bottom;
+  pointer-events: none;
+  user-select: none;
+}
+.k-novel-content .k-novel-portrait { width: min(480px, 55dvh); max-height: 50dvh; }
+.k-novel-portrait[data-position="center"] { margin-inline: auto; object-position: center bottom; }
+.k-novel-portrait[data-position="right"] { margin-left: auto; object-position: right bottom; }
+.k-novel-panel, .k-novel-option {
   position: relative;
   width: 100%;
   border: 1px solid color-mix(in srgb, var(--tone, var(--k-primary)) 45%, var(--k-surface));
@@ -59,7 +73,7 @@ html:has(.k-novel-stage[open]) { overflow: hidden; }
   background: transparent;
   cursor: pointer;
 }
-.k-novel-dialog { display: block; padding: 24px 6% 36px; text-align: left; }
+.k-novel-panel { padding: 24px 6% 36px; text-align: left; }
 .k-novel-speaker {
   display: block;
   width: fit-content;
@@ -75,7 +89,7 @@ html:has(.k-novel-stage[open]) { overflow: hidden; }
   font-weight: 600;
   letter-spacing: .12em;
 }
-.k-novel-dialog:has(.k-novel-speaker) { margin-top: 18px; }
+.k-novel-panel:first-child:has(.k-novel-speaker) { margin-top: 18px; }
 .k-novel-line { min-height: 3.8em; line-height: 1.9; }
 .k-novel-text { white-space: pre-wrap; }
 .k-novel-extra { position: relative; width: fit-content; max-width: 100%; }

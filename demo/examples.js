@@ -1,4 +1,4 @@
-import { reactive, ref } from 'vue'
+import { computed, inject, reactive, ref } from 'vue'
 import { iconNames } from '../src/icons.js'
 import { toneNames } from '../src/theme.js'
 import { KMessage, KMessageBox, KNotification } from '../src/services.js'
@@ -8,7 +8,7 @@ export function example(id, label, name, template, setup, icon = id, declaration
   const source = template.trimEnd().replace(/^\n/, '')
   // 演示页直接加载未打包模块，从 setup 提取声明供单文件组件复用。
   const body = declarations ?? setup?.toString().split(/\r?\n/).slice(1, -2).map(line => line.slice(4)).join('\n')
-  const bindings = ['ref', 'reactive'].filter(name => body?.includes(`${name}(`))
+  const bindings = ['ref', 'reactive', 'computed', 'inject'].filter(name => body?.includes(`${name}(`))
   const services = ['KMessage', 'KMessageBox', 'KNotification', 'toneNames'].filter(name => new RegExp(`\\b${name}\\b`).test(source + body))
   const imports = [bindings.length && `import { ${bindings.join(', ')} } from 'vue'`,
     services.length && `import { ${services.join(', ')} } from 'kasumi-ui'`].filter(Boolean).join('\n')
@@ -791,9 +791,15 @@ const feedback = [
 
 const novel = [
   example('novel-dialog', '剧情对话框', 'NovelDialog', `
-  <k-button tone="primary" @click="page = 0; open = true">全屏体验</k-button>
+  <k-space>
+    <k-button tone="primary" @click="page = 0; open = true">全屏体验</k-button>
+    <k-switch v-model="showPortrait">显示立绘</k-switch>
+    <k-select v-model="character" :options="characters" :disabled="!showPortrait" aria-label="选择立绘" style="width:140px"/>
+    <k-segmented v-model="position" :options="positions" :disabled="!showPortrait" aria-label="立绘位置"/>
+  </k-space>
   <k-novel-stage v-model="open" label="风铃与明信片" @close="stamp = false">
     <k-novel-dialog :speaker="lines[page].speaker" :text="lines[page].text" :interval="65"
+      :portrait="portrait" :show-portrait="showPortrait" :portrait-position="position"
       @next="page < lines.length - 1 ? page++ : open = false">
       <template #default="{ done }">
         <k-space v-if="done && page === 2">
@@ -804,10 +810,21 @@ const novel = [
       </template>
     </k-novel-dialog>
   </k-novel-stage>
-  <div class="novel-scene">
+  <div class="novel-scene portrait-scene">
     <k-novel-dialog :speaker="lines[step].speaker" :text="lines[step].text" :interval="65"
+      :portrait="portrait" :show-portrait="showPortrait" :portrait-position="position"
       @next="step = (step + 1) % lines.length" />
   </div>`, function novelDialog() {
+    const theme = inject('demoTheme', ref('blue'))
+    const showPortrait = ref(true)
+    const position = ref('left')
+    const character = ref('auto')
+    const positions = [{ label: '靠左', value: 'left' }, { label: '居中', value: 'center' }, { label: '靠右', value: 'right' }]
+    const characters = [
+      { label: '跟随主题', value: 'auto' }, { label: '晴空蓝', value: 'blue' }, { label: '樱花粉', value: 'pink' },
+      { label: '蜜柑橙', value: 'orange' }, { label: '薄荷绿', value: 'green' }
+    ]
+    const portrait = computed(() => '/demo/character-' + (character.value === 'auto' ? theme.value : character.value) + '.png')
     const step = ref(0)
     const page = ref(0)
     const stamp = ref(false)
@@ -817,7 +834,7 @@ const novel = [
       { text: '一阵风吹过，窗台上的明信片翻了个面。背面只有一行字——' },
       { speaker: '小霞', text: '「今天傍晚，老车站见。」\n咦？这不是我小时候的笔迹吗？' }
     ]
-    return { step, lines, page, open, stamp }
+    return { step, lines, page, open, stamp, portrait, showPortrait, position, character, positions, characters }
   }, 'dialog'),
   example('novel-choices', '剧情选项', 'NovelChoices', `
   <k-space>

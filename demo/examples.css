@@ -152,3 +152,5 @@ pre { padding: 18px; overflow: auto; background: var(--k-bg); border-radius: 6px
   background: var(--hero-bg) var(--art) center 40% / cover no-repeat;
   border-radius: var(--k-radius);
 }
+.portrait-scene { background-position: left center; background-size: max(185%, 1050px) auto; }
+.portrait-scene .k-novel-portrait { aspect-ratio: 887 / 724; }

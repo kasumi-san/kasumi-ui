@@ -199,5 +199,6 @@ const app = createApp({
   }
 })
 app.config.globalProperties.copy = copy
+app.provide('demoTheme', theme)
 Object.defineProperty(app.config.globalProperties, 'colors', { get: () => colors.value })
 app.component('Icon', KIcon).use(Kasumi).mount('#app')

@@ -40,6 +40,10 @@ export const KNovelDialog = {
   name: 'KNovelDialog',
   props: {
     speaker: String,
+    portrait: String,
+    showPortrait: { type: Boolean, default: true },
+    portraitPosition: { type: String, default: 'left' },
+    portraitWidth: [Number, String],
     text: { type: String, default: '' },
     interval: { type: Number, default: 45 },
     waitForChoice: Boolean
@@ -81,7 +85,7 @@ export const KNovelDialog = {
     return () => {
       const done = visible.value === props.text
       const waiting = done && props.waitForChoice
-      return h('div', { class: 'k-novel-dialog' }, [
+      const panel = h('div', { class: 'k-novel-panel' }, [
         props.speaker && h('span', { class: 'k-novel-speaker' }, props.speaker),
         !waiting && h('button', {
           type: 'button', class: 'k-novel-advance', onClick: advance,
@@ -91,6 +95,14 @@ export const KNovelDialog = {
           props.text && h('span', { class: 'k-novel-text', 'aria-hidden': !waiting }, visible.value),
           slots.default && h('div', { class: 'k-novel-extra' }, slots.default({ done }))
         ])
+      ])
+      return h('div', { class: 'k-novel-dialog' }, [
+        props.portrait && props.showPortrait && h('img', {
+          class: 'k-novel-portrait', src: props.portrait, alt: '', draggable: false,
+          'data-position': props.portraitPosition,
+          style: { width: typeof props.portraitWidth === 'number' ? `${props.portraitWidth}px` : props.portraitWidth }
+        }),
+        panel
       ])
     }
   }
