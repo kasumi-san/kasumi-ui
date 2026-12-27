@@ -38,9 +38,14 @@
   border: 2px solid var(--k-surface);
 }
 .k-collapse { border-bottom: 1px solid var(--k-line); padding: 14px 0; }
-.k-collapse summary { cursor: pointer; color: var(--k-ink); }
-.k-collapse[open] summary { margin-bottom: 12px; color: var(--k-primary); }
-.k-collapse summary[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
+.k-collapse > details > summary { cursor: pointer; color: var(--k-ink); list-style: none; }
+.k-collapse > details > summary::-webkit-details-marker { display: none; }
+.k-collapse > details[open] > summary { color: var(--k-primary); }
+.k-collapse > details > summary[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
+.k-collapse-body { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; }
+.k-collapse-clip { min-height: 0; overflow: hidden; }
+.k-collapse-content { display: flow-root; padding-top: 12px; }
+.k-collapse > details[open] + .k-collapse-body { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
 .k-badge sup.is-dot { padding: 5px; }
 .k-skeleton { display: grid; gap: 12px; }
 .k-skeleton span { background: var(--k-line); height: 14px; border-radius: 4px; }

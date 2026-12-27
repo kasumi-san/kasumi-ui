@@ -1,4 +1,4 @@
-import { h, inject, provide, ref } from 'vue'
+import { h, inject, provide, ref, useId } from 'vue'
 export * from './display.js'
 export * from './media.js'
 
@@ -43,11 +43,33 @@ export const KBadge = {
 }
 
 const collapseKey = Symbol('collapse')
+
+/** 共用原生开关和独立内容区，避免 details 收起时立即隐藏待过渡内容。 */
+function panel(id, props, slots, attrs, group) {
+  const { class: classes, style, ...native } = attrs
+  const disabled = props.disabled || Boolean(group?.disabled())
+  const state = group ? { open: group.expanded(props.name) } : { name: props.name }
+  return h('div', { class: ['k-collapse', classes], style }, [
+    h('details', { ...native, ...state }, h('summary', {
+      'aria-controls': id, 'aria-disabled': disabled,
+      onClick: event => {
+        if (disabled || group) event.preventDefault()
+        if (!disabled && group) group.toggle(props.name)
+      }
+    }, slots.title?.() ?? props.title)),
+    h('div', { class: 'k-collapse-body', id }, [
+      h('div', { class: 'k-collapse-clip' }, h('div', { class: 'k-collapse-content' }, slots.default?.()))
+    ])
+  ])
+}
+
 export const KCollapse = {
+  inheritAttrs: false,
   props: { title: String, disabled: Boolean, name: String, modelValue: [Array, String, Number], accordion: Boolean },
   emits: ['update:modelValue', 'change'],
   /** 从标题和插槽返回原生可折叠面板。 */
-  setup(props, { slots, emit }) {
+  setup(props, { slots, emit, attrs }) {
+    const id = useId()
     const local = ref([])
     /** 判断指定项是否展开，兼容单值和数组。 */
     function expanded(name) { return [props.modelValue ?? local.value].flat().includes(name) }
@@ -59,26 +81,20 @@ export const KCollapse = {
       emit('update:modelValue', next)
       emit('change', next)
     }
-    provide(collapseKey, { expanded, toggle })
-    return () => !props.title && !slots.title ? h('div', { class: 'k-collapses' }, slots.default?.()) : h('details', { class: 'k-collapse', name: props.name }, [
-      h('summary', {
-        'aria-disabled': props.disabled, onClick: event => { if (props.disabled) event.preventDefault() }
-      }, slots.title?.() ?? props.title), slots.default?.()
-    ])
+    provide(collapseKey, { expanded, toggle, disabled: () => props.disabled })
+    return () => props.title || slots.title ? panel(id, props, slots, attrs) :
+      h('div', { ...attrs, class: ['k-collapses', attrs.class] }, slots.default?.())
   }
 }
 
 export const KCollapseItem = {
+  inheritAttrs: false,
   props: { name: [String, Number], title: String, disabled: Boolean },
   /** 根据父折叠组提供的状态渲染受控详情节点。 */
-  setup(props, { slots }) {
+  setup(props, { slots, attrs }) {
+    const id = useId()
     const group = inject(collapseKey)
-    return () => h('details', { class: 'k-collapse', open: group.expanded(props.name) }, [
-      h('summary', { 'aria-disabled': props.disabled, onClick: event => {
-        event.preventDefault()
-        if (!props.disabled) group.toggle(props.name)
-      } }, slots.title?.() ?? props.title), slots.default?.()
-    ])
+    return () => panel(id, props, slots, attrs, group)
   }
 }
 

@@ -65,16 +65,21 @@
   background: var(--k-surface);
   box-shadow: var(--k-shadow);
 }
-.k-collapse summary { list-style: none; }
-.k-collapse summary::after { content: '›'; float: right; transition: rotate var(--k-duration-normal); }
-.k-collapse[open] summary::after { rotate: 90deg; }
-.k-collapse::details-content {
-  interpolate-size: allow-keywords;
-  height: 0;
-  overflow: clip;
-  transition: height var(--k-duration-slow) var(--k-ease-out), content-visibility var(--k-duration-slow) allow-discrete;
+.k-collapse > details > summary { transition: color var(--k-duration-color); }
+.k-collapse > details > summary::after { content: '›'; float: right; transition: rotate var(--k-duration-slow) var(--k-ease-smooth); }
+.k-collapse > details[open] > summary::after { rotate: 90deg; }
+.k-collapse-body {
+  transition: grid-template-rows var(--k-duration-slow) var(--k-ease-smooth),
+    opacity var(--k-duration-slow) var(--k-ease-smooth), visibility var(--k-duration-slow);
 }
-.k-collapse[open]::details-content { height: auto; }
+.k-collapse > details:not([open]) + .k-collapse-body { pointer-events: none; }
+/* 完全展开后释放裁剪区域，让内部选择器的下拉菜单能够溢出。 */
+@supports (transition-behavior: allow-discrete) {
+  .k-collapse > details[open] + .k-collapse-body > .k-collapse-clip {
+    overflow: visible;
+    transition: overflow 0s var(--k-duration-slow) allow-discrete;
+  }
+}
 .k-progress::-webkit-progress-value { transition: width var(--k-duration-progress) var(--k-ease-smooth); }
 .k-progress::-moz-progress-bar { transition: transform var(--k-duration-progress); }
 .k-dialog, .k-tooltip [role=tooltip] {
