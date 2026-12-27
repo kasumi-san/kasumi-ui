@@ -29,6 +29,29 @@
 - KMenu 的 v-model 绑定唯一 index，也可用 defaultActive 设置非受控初值。mode="horizontal" 横排；defaultOpeneds 为展开索引数组，uniqueOpened 使展开的同级分支互斥。KMenuItem 和 KSubMenu 使用唯一 index，支持 icon、disabled。子菜单和 KMenuItemGroup 支持 title 属性或插槽。事件 select、open、close 传索引。
 - KDropdown 默认插槽为触发器，dropdown 插槽放 KDropdownMenu。KDropdownItem 的 command 传给父级 command 事件，支持 icon、disabled、divided。trigger 可选 click/hover，placement 选 top/bottom，hideOnClick 默认 true。可 Tab 到菜单项并用方向键导航，Esc 关闭。
 
+### 分类与多级菜单
+
+分类 `KMenuItemGroup` 只组织内容，不占用索引。标题默认可以折叠，`defaultCollapsed` 初始收起，`v-model:collapsed` 控制收起状态，`:collapsible="false"` 固定展开。折叠后保留内部展开路径和当前选择。分类独立于 `uniqueOpened`；该模式只保留当前子菜单路径。`KSubMenu` 可递归嵌套，初始展开深层分支时 `defaultOpeneds` 应包含所有祖先。`KMenuItem` 可用 `description` 属性或同名插槽显示次要文字；提供 `href` 后渲染链接，否则使用按钮。
+
+```vue
+<k-menu default-active="button" :default-openeds="['fields', 'choice']">
+  <k-menu-item-group title="基础组件">
+    <k-menu-item index="button" icon="button" description="Button">按钮</k-menu-item>
+    <k-menu-item index="color" icon="color" description="Color">色彩</k-menu-item>
+  </k-menu-item-group>
+  <k-menu-item-group title="表单组件">
+    <k-sub-menu index="fields" title="表单控件" icon="input">
+      <k-sub-menu index="choice" title="选择控件">
+        <k-menu-item index="radio" icon="radio">单选框</k-menu-item>
+        <k-menu-item index="checkbox" icon="checkbox">多选框</k-menu-item>
+      </k-sub-menu>
+    </k-sub-menu>
+  </k-menu-item-group>
+</k-menu>
+```
+
+选中底色与短色条按菜单根节点坐标同步滑动，完整模式下默认 260ms。给菜单设置 `max-height` 和 `overflow-y:auto` 后，外部切换选中项时仅在超出可视范围时滚动菜单。减少动画时立即定位。示例见 `/#menu`。
+
 ```vue
 <k-dropdown @command="handleCommand">
   <k-button>操作</k-button>

@@ -11,6 +11,8 @@
 .params td { white-space: normal; min-width: 125px; overflow-wrap: anywhere; }
 .showcase > .k-card-body { padding: 24px; }
 .samples { display: grid; gap: 19px; }
+.menu-samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr)); gap: 20px; }
+.menu-samples .k-menu { border: 1px solid var(--k-line); border-radius: 9px; padding: 14px; }
 .select-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 20px 24px; }
 .select-grid > div { min-width: 0; display: grid; align-content: start; gap: 8px; }
 .select-grid small, .variants small { color: var(--k-muted); font-size: 13px; }

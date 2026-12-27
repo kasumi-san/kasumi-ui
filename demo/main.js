@@ -2,6 +2,7 @@ import { createApp, ref, reactive, computed, watch, nextTick, onMounted } from '
 import Kasumi, { KIcon, setTheme } from '../src/index.js'
 import { groups } from './examples.js'
 import { parameterColumns, parameterRows } from './parameters.js'
+import { reducedMotion } from '../src/motion.js'
 
 const themes = { blue: '晴空蓝', pink: '樱花粉', orange: '蜜柑橙', green: '薄荷绿' }
 const titles = { guide: '快速开始', theme: '主题配置', search: '搜索组件' }
@@ -142,12 +143,15 @@ const app = createApp({
       const entry = items.findLast(item => document.getElementById(item.id).getBoundingClientRect().top <= 112)
       current.value = entry?.id ?? 'button'
     }
-    watch(current, async () => {
+    watch([current, drawer], async () => {
       await nextTick()
-      const active = sidebar.value.querySelector('.active')
+      const active = sidebar.value.querySelector('[aria-current="page"]')
       if (!active?.offsetHeight) return
       const { top, bottom } = active.getBoundingClientRect()
-      if (bottom > innerHeight || top < 68) sidebar.value.scrollTop += top - innerHeight / 2
+      const bounds = sidebar.value.getBoundingClientRect()
+      if (bottom > bounds.bottom || top < bounds.top) {
+        sidebar.value.scrollBy({ top: top - bounds.top - bounds.height / 2, behavior: reducedMotion() ? 'instant' : 'smooth' })
+      }
     })
     onMounted(() => {
       window.addEventListener('scroll', track, { passive: true })

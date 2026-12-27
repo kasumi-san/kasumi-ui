@@ -29,7 +29,7 @@
 .k-segmented { display: inline-flex; max-width: 100%; background: var(--k-bg); padding: 4px; gap: 2px; border-radius: var(--k-radius); }
 .k-segmented.is-block { display: flex; }
 .k-segmented.is-block button { flex: 1; }
-.k-segmented button, .k-menu button, .k-dropdown-menu button, .k-steps button {
+.k-segmented button, .k-dropdown-menu button, .k-steps button {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -82,37 +82,10 @@
 .k-image > img[role=button] { cursor: zoom-in; }
 .k-image-view { max-height: 60vh; overflow: auto; }
 .k-image-view img { display: block; max-width: none; transition: width var(--k-duration-slow); }
-.k-dropdown-menu, .k-menu, .k-menu-group, .k-menu-branch { display: grid; gap: 4px; }
-.k-dropdown-menu { min-width: 130px; margin: -7px; }
+.k-dropdown-menu { display: grid; gap: 4px; min-width: 130px; margin: -7px; }
 .k-dropdown-menu .is-divided { border-top: 1px solid var(--k-line); }
-.k-menu-group small { padding: 8px 12px; color: var(--k-muted); }
-.k-menu button, .k-dropdown-menu button { width: 100%; }
-.k-menu button[aria-current], .k-menu button:enabled:hover, .k-dropdown-menu button:enabled:hover { background: var(--k-soft); color: var(--k-primary); }
-.k-menu button[aria-current] { box-shadow: inset 3px 0 var(--k-primary); }
-.k-submenu > button svg:last-child { margin-left: auto; transition: rotate var(--k-duration-normal); }
-.k-submenu [aria-expanded=true] svg:last-child { rotate: 180deg; }
-.k-menu-branch { padding-left: 18px; }
-.k-menu.is-horizontal { display: flex; flex-wrap: wrap; }
-.k-menu.is-horizontal > button { width: auto; }
-.k-menu.is-horizontal .k-submenu { position: relative; }
-.k-menu.is-horizontal:has(.k-submenu [aria-current])::after { display: none; }
-.k-menu.is-horizontal .k-menu-branch { position: absolute; z-index: 2; background: var(--k-surface); box-shadow: 0 6px 18px #18336320; padding: 6px; width: max-content; }
-.k-menu.is-horizontal button[aria-current] { box-shadow: inset 0 -2px var(--k-primary); }
-.k-menu[data-indicator] { position: relative; }
-.k-menu[data-indicator] button[aria-current] { box-shadow: none; }
-.k-menu[data-indicator]::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  left: var(--indicator-x);
-  top: var(--indicator-y);
-  width: 3px;
-  height: var(--indicator-h);
-  background: var(--k-primary);
-  border-radius: 2px;
-  transition: all var(--k-duration-slow) var(--k-ease-out);
-}
-.k-menu.is-horizontal[data-indicator]::after { top: calc(var(--indicator-y) + var(--indicator-h) - 2px); width: var(--indicator-w); height: 2px; }
+.k-dropdown-menu button { width: 100%; }
+.k-dropdown-menu button:enabled:hover { background: var(--k-soft); color: var(--k-primary); }
 .k-steps { gap: 8px; }
 .k-steps.is-vertical { flex-direction: column; }
 .k-steps li { flex: 1; color: var(--k-muted); }

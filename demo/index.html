@@ -33,16 +33,12 @@
     <div v-if="drawer" class="scrim" @click="drawer = false"></div>
     <aside :class="['sidebar', { drawer }]" ref="sidebar">
       <div class="mobile-links"><button @click="panel='guide'">开发指南</button><button @click="panel='theme'">主题配置</button></div>
-      <div v-for="group in groups" :key="group.title" class="group">
-        <button class="group-head" :aria-expanded="!collapsed[group.title]" @click="collapsed[group.title] = !collapsed[group.title]">
-          {{ group.title }}<icon name="down" :size="15"></icon>
-        </button>
-        <nav v-show="!collapsed[group.title]">
-          <a v-for="item in group.items" :key="item.id" :href="'#'+item.id" :class="{ active: current === item.id }" @click.prevent="jump(item)">
-            <icon :name="item.icon"></icon>{{ item.label }}<small>{{ item.name }}</small>
-          </a>
-        </nav>
-      </div>
+      <k-menu :model-value="current" aria-label="组件目录">
+        <k-menu-item-group v-for="group in groups" :key="group.title" :title="group.title" v-model:collapsed="collapsed[group.title]">
+          <k-menu-item v-for="item in group.items" :key="item.id" :index="item.id" :href="'#'+item.id"
+            :icon="item.icon" :description="item.name" @click.prevent="jump(item)">{{ item.label }}</k-menu-item>
+        </k-menu-item-group>
+      </k-menu>
     </aside>
     <main class="content" id="top">
       <div class="hero">

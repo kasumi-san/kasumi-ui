@@ -476,21 +476,47 @@ const data = [
 
 const navigation = [
   example('menu', '导航菜单', 'Menu', `
-  <k-space vertical>
-    <k-menu v-model="active" mode="horizontal">
+  <div class="menu-samples">
+    <k-menu v-model="active" aria-label="分类菜单">
+      <k-menu-item-group title="基础组件">
+        <k-menu-item index="button" icon="button" description="Button">按钮</k-menu-item>
+        <k-menu-item index="color" icon="color" description="Color">色彩</k-menu-item>
+        <k-menu-item index="layout" icon="layout" description="Layout">布局</k-menu-item>
+      </k-menu-item-group>
+      <k-menu-item-group title="表单组件">
+        <k-menu-item index="input" icon="input" description="Input">输入框</k-menu-item>
+        <k-menu-item index="select" icon="select" description="Select">选择器</k-menu-item>
+        <k-menu-item index="switch" icon="switch" description="Switch">开关</k-menu-item>
+      </k-menu-item-group>
+    </k-menu>
+    <k-menu v-model="nested" :default-openeds="['system','access']" unique-opened aria-label="多级菜单">
+      <k-menu-item-group title="工作空间">
+        <k-menu-item index="overview" icon="grid" description="Overview">概览</k-menu-item>
+        <k-sub-menu index="system" title="系统管理" icon="sliders">
+          <k-menu-item index="settings" icon="edit">基本设置</k-menu-item>
+          <k-sub-menu index="access" title="权限管理" icon="checkbox">
+            <k-menu-item index="users" icon="menu">用户列表</k-menu-item>
+            <k-menu-item index="roles" icon="tag">角色管理</k-menu-item>
+          </k-sub-menu>
+        </k-sub-menu>
+      </k-menu-item-group>
+      <k-menu-item-group title="帮助中心">
+        <k-menu-item index="guide" icon="book" description="Guide">开发指南</k-menu-item>
+        <k-menu-item index="support" icon="dialog" disabled>在线支持</k-menu-item>
+      </k-menu-item-group>
+    </k-menu>
+  </div>
+  <k-divider position="left">横向菜单</k-divider>
+    <k-menu v-model="horizontal" mode="horizontal">
       <k-menu-item index="home" icon="grid">概览</k-menu-item>
       <k-menu-item index="guide" icon="book">指南</k-menu-item>
       <k-menu-item index="other" disabled>禁用</k-menu-item>
     </k-menu>
-    <k-menu v-model="active" :default-openeds="['components']" unique-opened>
-      <k-sub-menu index="components" title="组件" icon="grid">
-        <k-menu-item-group title="基础"><k-menu-item index="button">按钮</k-menu-item><k-menu-item index="color">色彩</k-menu-item></k-menu-item-group>
-      </k-sub-menu>
-      <k-sub-menu index="help" title="帮助" icon="book"><k-menu-item index="guide">指南</k-menu-item></k-sub-menu>
-    </k-menu>
-  </k-space>`, function menuDemo() {
+  `, function menuDemo() {
     const active = ref('button')
-    return { active }
+    const nested = ref('users')
+    const horizontal = ref('home')
+    return { active, nested, horizontal }
   }),
   example('dropdown', '下拉菜单', 'Dropdown', `
   <k-space>

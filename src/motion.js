@@ -19,8 +19,12 @@ export function useIndicator(selector = '[aria-selected=true], [aria-checked=tru
   function measure() {
     const root = bar.value
     const item = root?.querySelector(selector)
-    if (!item) return root?.removeAttribute('data-indicator')
-    for (const [key, value] of Object.entries({ x: item.offsetLeft, y: item.offsetTop, w: item.offsetWidth, h: item.offsetHeight })) {
+    if (!item?.offsetHeight) return root?.removeAttribute('data-indicator')
+    const rect = item.getBoundingClientRect()
+    const origin = root.getBoundingClientRect()
+    const x = rect.left - origin.left + root.scrollLeft - root.clientLeft
+    const y = rect.top - origin.top + root.scrollTop - root.clientTop
+    for (const [key, value] of Object.entries({ x, y, w: rect.width, h: rect.height })) {
       root.style.setProperty(`--indicator-${key}`, `${value}px`)
     }
     root.dataset.indicator = ''
@@ -29,7 +33,7 @@ export function useIndicator(selector = '[aria-selected=true], [aria-checked=tru
     observer = new ResizeObserver(measure)
     observer.observe(bar.value)
     mutation = new MutationObserver(measure)
-    mutation.observe(bar.value, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current', 'aria-checked', 'aria-selected'] })
+    mutation.observe(bar.value, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current', 'aria-checked', 'aria-selected', 'hidden'] })
     measure()
   })
   onUpdated(measure)

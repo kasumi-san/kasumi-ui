@@ -1,10 +1,12 @@
-import { computed, h, inject, provide, ref } from 'vue'
+import { computed, h, inject, provide, ref, watch } from 'vue'
 import { Floating } from './floating.js'
 import { KIcon } from './icons.js'
-import { transition, useIndicator } from './motion.js'
+import { reducedMotion, transition, useIndicator } from './motion.js'
 
 const menuKey = Symbol('menu')
 const dropdownKey = Symbol('dropdown')
+const branchKey = Symbol('menu-parents')
+const selectedItem = '.k-menu-item[aria-current=page]'
 
 export const KDropdown = {
   props: { trigger: String, placement: String, disabled: Boolean, hideOnClick: { type: Boolean, default: true } },
@@ -65,9 +67,20 @@ export const KMenu = {
   /** 管理当前项与展开的分支，渲染横向或纵向导航。 */
   setup(props, { slots, emit }) {
     const current = ref(props.defaultActive)
-    const bar = useIndicator('button[aria-current=page]')
+    const bar = useIndicator(selectedItem)
     const active = computed(() => props.modelValue ?? current.value)
     const opened = ref(new Set(props.defaultOpeneds))
+    // 仅滚动菜单本身，避免外部更新 v-model 时带动整页跳转。
+    watch(active, () => {
+      const root = bar.value
+      const item = root?.querySelector(selectedItem)
+      if (!item?.offsetHeight || root.scrollHeight <= root.clientHeight || props.mode === 'horizontal') return
+      const bounds = root.getBoundingClientRect()
+      const { top, bottom } = item.getBoundingClientRect()
+      const delta = top < bounds.top ? top - bounds.top : Math.max(0, bottom - bounds.bottom)
+      if (delta) root.scrollBy({ top: delta, behavior: reducedMotion() ? 'instant' : 'smooth' })
+    }, { flush: 'post' })
+    provide(branchKey, [])
     provide(menuKey, {
       active, opened,
       /** 通过唯一索引选中菜单项。 */
@@ -92,20 +105,25 @@ export const KMenu = {
 }
 
 export const KMenuItem = {
-  props: { index: { type: [String, Number], required: true }, disabled: Boolean, icon: String },
+  props: {
+    index: { type: [String, Number], required: true }, disabled: Boolean, icon: String,
+    description: String, href: String
+  },
   /** 按当前激活索引与禁用状态渲染导航按钮。 */
   setup(props, { slots }) {
     const menu = inject(menuKey)
-    return () => h('button', {
-      type: 'button', disabled: props.disabled, 'aria-current': menu.active.value === props.index ? 'page' : undefined,
+    return () => h(props.href && !props.disabled ? 'a' : 'button', {
+      class: 'k-menu-item', href: props.disabled ? undefined : props.href,
+      type: props.href && !props.disabled ? undefined : 'button', disabled: props.disabled,
+      'aria-current': menu.active.value === props.index ? 'page' : undefined,
       onClick: () => menu.select(props.index)
-    }, [props.icon && h(KIcon, { name: props.icon }), slots.default?.()])
+    }, [props.icon && h(KIcon, { name: props.icon }), h('span', slots.default?.()),
+      (props.description || slots.description) && h('small', slots.description?.() ?? props.description)])
   }
 }
 
-const branchKey = Symbol('menu-parents')
 export const KSubMenu = {
-  props: { index: [String, Number], title: String, disabled: Boolean, icon: String },
+  props: { index: { type: [String, Number], required: true }, title: String, disabled: Boolean, icon: String },
   /** 将当前路径传给子菜单，返回标题和可折叠的子节点。 */
   setup(props, { slots }) {
     const menu = inject(menuKey)
@@ -115,18 +133,40 @@ export const KSubMenu = {
       const open = menu.opened.value.has(props.index)
       return h('div', { class: 'k-submenu' }, [
         h('button', {
-          type: 'button', disabled: props.disabled, 'aria-expanded': open, onClick: () => menu.toggle(props.index, parents)
-        }, [props.icon && h(KIcon, { name: props.icon }), slots.title?.() ?? props.title, h(KIcon, { name: 'down', size: 15 })]),
-        transition('k-slide', open && h('div', { class: 'k-menu-branch' }, slots.default?.()))
+          class: 'k-menu-trigger', type: 'button', disabled: props.disabled, 'aria-expanded': open,
+          onClick: () => menu.toggle(props.index, parents)
+        }, [props.icon && h(KIcon, { name: props.icon }), h('span', slots.title?.() ?? props.title),
+          h(KIcon, { class: 'k-menu-arrow', name: 'down', size: 15 })]),
+        transition('k-fade', open && h('div', { class: 'k-menu-branch' }, slots.default?.()))
       ])
     }
   }
 }
 
 export const KMenuItemGroup = {
-  props: { title: String },
-  /** 将同一分组的标题和菜单项包装为导航分区。 */
-  setup(props, { slots }) {
-    return () => h('div', { class: 'k-menu-group' }, [h('small', slots.title?.() ?? props.title), slots.default?.()])
+  props: {
+    title: String, collapsible: { type: Boolean, default: true }, defaultCollapsed: Boolean,
+    collapsed: { type: Boolean, default: undefined }
+  },
+  emits: ['update:collapsed'],
+  /** 分类独立管理折叠状态，不占用菜单索引，也不参与子菜单互斥。 */
+  setup(props, { slots, emit }) {
+    const local = ref(props.defaultCollapsed)
+    return () => {
+      const title = slots.title?.() ?? props.title
+      const toggleable = props.collapsible && !!title
+      const collapsed = toggleable && (props.collapsed ?? local.value)
+      return h('div', { class: 'k-menu-group' }, [
+        title && (toggleable ? h('button', {
+          class: 'k-menu-heading', type: 'button', 'aria-expanded': !collapsed,
+          onClick: () => {
+            local.value = !collapsed
+            emit('update:collapsed', !collapsed)
+          }
+        }, [title, h(KIcon, { class: 'k-menu-arrow', name: 'down', size: 15 })])
+          : h('div', { class: 'k-menu-heading' }, title)),
+        h('div', { class: 'k-menu-group-body', hidden: collapsed }, slots.default?.())
+      ])
+    }
   }
 }
