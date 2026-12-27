@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.js",
     "./style.css": "./src/style.css",
+    "./assets/flower.svg": "./src/assets/flower.svg",
     "./*": "./src/*.js"
   },
   "peerDependencies": { "vue": "^3.5.0" },

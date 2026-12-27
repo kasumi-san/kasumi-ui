@@ -35,3 +35,31 @@
 .k-alert > div { flex: 1; }
 .k-alert strong { display: block; margin-bottom: 4px; }
 .k-alert.is-solid { background: var(--tone); color: white; }
+.k-loading { position: relative; width: 100%; }
+.k-loading:not(.has-content) { height: 100%; display: grid; }
+.k-loading-mask {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  color: var(--k-primary);
+  font-size: 14px;
+}
+.k-loading.has-content > .k-loading-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--k-surface) 82%, transparent);
+  border-radius: inherit;
+}
+.k-loading-mask > i { width: var(--k-loading-size); height: var(--k-loading-size); }
+.k-loading-mask > .k-spinner { border-width: max(2px, calc(var(--k-loading-size) / 10)); }
+.k-loading-flower {
+  background: url('../assets/flower.svg') center / contain no-repeat;
+  filter: var(--k-flower-filter);
+  animation: k-spin 2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-loading-mask > .k-spinner { animation-duration: 1.6s; }
+  .k-loading-flower { animation-duration: 3.6s; }
+}

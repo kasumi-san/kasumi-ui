@@ -12,4 +12,4 @@
 
 `demo/index.html` 是由浏览器先解析的根模板，自定义元素必须显式闭合。`demo/main.js` 管理定位、偏好和弹窗。`demo/examples.js` 按目录组保存示例，`example` 的 id 同时作为锚点，必须唯一。模板字符串用于渲染和复制，交互示例的 setup 函数以独占一行的函数头开始，用四空格缩进声明 ref 或 reactive，最后独占一行返回绑定对象，再另起一行结束函数。复制逻辑从未压缩源码中提取这些声明，避免维护两份示例。
 
-两张 `sakura-cel-*.png` 仅由 `demo/main.css` 引用。组件库入口和 npm 包不依赖演示目录。
+两张 `sakura-cel-*.png` 仅由 `demo/main.css` 引用。组件库入口和 npm 包不依赖演示目录。导航标志、站点图标与 [加载示例](http://127.0.0.1:5173/#loading) 共用组件库内的 `src/assets/flower.svg`。

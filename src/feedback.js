@@ -2,6 +2,26 @@ import { h, ref, watch, onMounted } from 'vue'
 import { KButton } from './basic.js'
 import { KIcon } from './icons.js'
 
+export const KLoading = {
+  props: {
+    loading: { type: Boolean, default: true }, mode: { type: String, default: 'spinner' },
+    size: { type: Number, default: 32 }, text: String
+  },
+  /** 根据加载状态和模式返回居中指示器，有默认插槽时覆盖并保留原内容。 */
+  setup(props, { slots }) {
+    return () => h('div', {
+      class: ['k-loading', { 'has-content': !!slots.default }],
+      style: { '--k-loading-size': `${props.size}px` }
+    }, [
+      slots.default && h('div', { inert: props.loading, 'aria-busy': props.loading }, slots.default()),
+      props.loading && h('div', { class: 'k-loading-mask', role: 'status', 'aria-label': props.text || '加载中' }, [
+        h('i', { class: props.mode === 'flower' ? 'k-loading-flower' : 'k-spinner', 'aria-hidden': true }),
+        props.text && h('span', props.text)
+      ])
+    ])
+  }
+}
+
 export const KAlert = {
   props: { tone: { type: String, default: 'primary' }, closable: Boolean, icon: String, title: String, solid: Boolean },
   emits: ['close'],

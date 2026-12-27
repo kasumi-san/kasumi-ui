@@ -28,6 +28,20 @@ setTheme('pink')
 - feedback：KAlert 接受 tone 和 closable，关闭后隐藏并触发 close。KTooltip 的 text 在悬停或聚焦时出现。KDialog 用布尔值双向绑定，title 作为标题，默认确定按钮触发 confirm 后请求关闭，Esc 或取消请求关闭；footer 插槽接收 `{close}`。采用原生 dialog 管理键盘焦点和遮罩。
 - icons：KIcon 以 name 选择内置线性图形，size 为像素数（默认 18），颜色继承文字。`iconNames` 列出可用名称；未知名称显示网格。图标为装饰用途，仅图标按钮请提供 aria-label。
 
+## 加载组件
+
+`KLoading` 可从 `kasumi-ui/feedback` 导入，也随插件全局注册。默认 `mode="spinner"`，设置 `mode="flower"` 时内置花朵围绕自身中心旋转，跟随蓝粉主题。开启系统减少动态效果偏好时降低旋转速度。
+
+```vue
+<k-loading />
+<k-loading mode="flower" :size="40" text="正在加载…" style="height: 160px" />
+<k-loading mode="flower" :loading="busy">
+  <k-card title="日记">{{ note }}</k-card>
+</k-loading>
+```
+
+`loading` 默认 true，`size` 为图标边长（默认 32px），`text` 可省略。独立使用时在指定高度或有明确高度的父容器里居中。传入默认插槽时按内容大小覆盖遮罩，加载期间用 `inert` 阻止交互，关闭后保留内容和输入状态。源文件 `src/assets/flower.svg` 随 npm 包发布，支持通过 `kasumi-ui/assets/flower.svg` 在支持 SVG 的构建工具中单独引用。
+
 ## 变体和可选参数
 
 以下布尔属性除特别说明外默认关闭，长度字符串需要包含 CSS 单位。各示例右上角可查看参数表和完整模板。

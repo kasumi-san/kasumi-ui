@@ -52,7 +52,7 @@ svg { flex-shrink: 0; }
 .topbar .mobile { display: none; }
 .brand { width: var(--rail); padding-left: 26px; color: var(--k-ink); font-size: 23px; font-weight: 750; letter-spacing: -.7px; }
 .brand img { width: 39px; margin-right: 9px; }
-[data-k-theme=pink] .brand img { filter: hue-rotate(121deg); }
+.brand img { filter: var(--k-flower-filter); }
 .brand span { margin-left: 5px; color: var(--k-primary); }
 .nav { height: 100%; gap: 34px; margin-left: var(--pad); }
 .nav button { height: 100%; gap: 8px; font-size: 15px; font-weight: 500; position: relative; }

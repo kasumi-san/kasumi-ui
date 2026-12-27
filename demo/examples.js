@@ -339,6 +339,28 @@ const navigation = [
 ]
 
 const feedback = [
+  example('loading', '加载', 'Loading', `
+  <k-space vertical :gap="20">
+    <k-row :gap="8">
+      <k-col :span="12"><k-loading text="默认圆环" style="height: 116px"/></k-col>
+      <k-col :span="12"><k-loading mode="flower" :size="42" text="旋转花朵" style="height: 116px"/></k-col>
+    </k-row>
+    <k-space>
+      <k-switch v-model="busy">区域加载</k-switch>
+      <k-radio-group v-model="mode" button size="small" :options="modes"/>
+    </k-space>
+    <k-loading :loading="busy" :mode="mode" :size="40" text="正在加载…">
+      <k-card title="晴空日记" shadow="never">
+        <k-input v-model="note" placeholder="关闭加载后可编辑" aria-label="日记内容"/>
+      </k-card>
+    </k-loading>
+  </k-space>`, function loading() {
+    const busy = ref(true)
+    const mode = ref('flower')
+    const note = ref('海风拂过，樱花在蓝天下飘落。')
+    const modes = [{ label: '圆环', value: 'spinner' }, { label: '花朵', value: 'flower' }]
+    return { busy, mode, note, modes }
+  }, 'radio'),
   example('alert', '提示', 'Alert', `
   <k-space vertical>
     <k-alert>切换主题后，所有组件将同步更新。</k-alert>

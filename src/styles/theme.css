@@ -1,10 +1,12 @@
 :root, [data-k-theme="blue"] {
   --k-primary: #397afa;
   --k-soft: #eaf2ff;
+  --k-flower-filter: none;
 }
 [data-k-theme="pink"] {
   --k-primary: #f3619e;
   --k-soft: #ffedf5;
+  --k-flower-filter: hue-rotate(121deg);
 }
 :root {
   --k-success: #22ba88;
