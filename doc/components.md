@@ -13,7 +13,7 @@ setTheme('pink')
 
 ## 视觉小说组件
 
-使用全局插件或从 `kasumi-ui/novel` 导入 `KNovelDialog`、`KNovelChoices`。组件只管理当前一句的播放和选项输入，剧情进度由调用方维护，方便复用同一选项进入不同分支。
+使用全局插件或从 `kasumi-ui/novel` 导入 `KNovelDialog`、`KNovelChoices`、`KNovelStage`。组件只管理当前一句的播放和选项输入，剧情进度由调用方维护，方便复用同一选项进入不同分支。
 
 ```vue
 <script setup>
@@ -30,7 +30,35 @@ const options = [{ label: '去车站', value: 'station' }, { label: '去海边',
 
 - `speaker` 省略时为旁白。`text` 为纯文本，默认空串，保留换行。`interval` 为每字毫秒数，默认 45。使用 `Intl.Segmenter` 按字素切分，避免拆开组合表情。上述参数变化会重新播放；连续相同台词可用不同的 `key` 重播。
 - 点击或聚焦后按回车、空格可补全。自然结束、补全、空串或间隔非正时触发无参 `finish`，右下角显示随主题旋转的 `flower.svg`，再次操作触发无参 `next`。减少动画时直接显示整句，花朵静止。卸载时清理定时器。
-- `options` 必传数组，每项为 `{ label: string, value: string | number, disabled?: boolean }`，值须唯一。点击可用按钮触发 `select(value)`；禁用项不可选。空数组不渲染按钮。
+- 对话框默认插槽位于台词下方，接收 `{ done }` 表示台词是否已显示完。可放图片、强调文本、链接、输入框或按钮；插槽操作独立于台词推进。只用插槽时可省略 `text`。`waitForChoice` 允许补全台词，但完成后不显示花朵、不触发 `next`，用于等待选择。
+- `options` 必传数组，每项为 `{ label: string, value: string | number, disabled?: boolean, tone?: 'primary' | 'warning' | 'danger' }`，值须唯一。默认跟随主题，警告用橙色、危险用红色。点击可用按钮触发 `select(value)`；禁用项不可选。空数组不渲染按钮。
+
+### 全屏组合与删除确认
+
+`KNovelStage` 用布尔 `v-model` 控制原生模态框，覆盖当前网页并隔离背景交互。`label` 为无障碍名称，默认「视觉小说」。打开和关闭后分别触发无参 `open`、`close`。Esc 或右上角按钮请求关闭，不触发 `select`。关闭时卸载内容，下次打开重新播放。默认插槽可只放对话框或选项，也可依次放选项、对话框，前者居中，后者靠下。内容过高时舞台内部滚动。
+
+```vue
+<script setup>
+import { ref } from 'vue'
+const emit = defineEmits(['delete'])
+const open = ref(false)
+const actions = [{ label: '是', value: 'delete', tone: 'danger' }, { label: '点错了', value: 'cancel' }]
+/** 根据分支值请求删除或取消，无返回值。 */
+function choose(value) {
+  open.value = false
+  if (value === 'delete') emit('delete')
+}
+</script>
+<template>
+  <k-button @click="open = true">删除存档</k-button>
+  <k-novel-stage v-model="open" label="你真的要删除吗？">
+    <k-novel-choices :options="actions" @select="choose" />
+    <k-novel-dialog speaker="删除确认" text="你真的要删除吗？" :interval="0" wait-for-choice>
+      <strong>存档 01 · 老车站的约定</strong>
+    </k-novel-dialog>
+  </k-novel-stage>
+</template>
+```
 
 ## 主题与基础
 

@@ -8,6 +8,7 @@ const themes = { blue: '晴空蓝', pink: '樱花粉', orange: '蜜柑橙', gree
 const titles = { guide: '快速开始', theme: '主题配置', search: '搜索组件' }
 const items = groups.flatMap(group => group.items)
 const aliases = {
+  'novel-dialog': 'NovelStage 全屏舞台', 'novel-choices': 'NovelStage 全屏舞台 删除确认',
   buttons: 'ButtonGroup', form: 'FormItem', input: 'Textarea', select: 'Option', radio: 'RadioButton RadioGroup',
   checkbox: 'CheckboxGroup', table: 'TableColumn', tabs: 'TabPane', tree: 'TreeNode', menu: 'MenuItem SubMenu MenuItemGroup',
   layout: 'Row Col', container: 'Header Aside Main Footer', steps: 'Step', dropdown: 'DropdownItem DropdownMenu',

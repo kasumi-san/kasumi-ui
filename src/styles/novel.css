@@ -1,3 +1,39 @@
+html:has(.k-novel-stage[open]) { overflow: hidden; }
+.k-novel-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--k-ink);
+}
+.k-novel-stage::backdrop { background: #111a3266; backdrop-filter: blur(5px); }
+.k-novel-stage[open] { display: flex; flex-direction: column; }
+.k-novel-stage > .k-remove {
+  --k-close-size: 38px;
+  margin: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 auto;
+  flex: none;
+  background: var(--k-surface);
+  color: var(--k-ink);
+}
+.k-novel-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px max(16px, 5vw) max(24px, 6vh, env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.k-novel-content > * { flex: none; }
+.k-novel-content > .k-novel-dialog { max-width: 1120px; margin-inline: auto; }
+.k-novel-content > .k-novel-dialog:only-child { margin-top: auto; }
 .k-novel-dialog, .k-novel-option {
   position: relative;
   width: 100%;
@@ -10,8 +46,18 @@
   font-size: 16px;
   letter-spacing: .045em;
   overflow-wrap: anywhere;
-  cursor: pointer;
   backdrop-filter: blur(8px);
+}
+.k-novel-advance {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
 }
 .k-novel-dialog { display: block; padding: 24px 6% 36px; text-align: left; }
 .k-novel-speaker {
@@ -30,7 +76,10 @@
   letter-spacing: .12em;
 }
 .k-novel-dialog:has(.k-novel-speaker) { margin-top: 18px; }
-.k-novel-line { display: block; min-height: 3.8em; line-height: 1.9; white-space: pre-wrap; }
+.k-novel-line { min-height: 3.8em; line-height: 1.9; }
+.k-novel-text { white-space: pre-wrap; }
+.k-novel-extra { position: relative; width: fit-content; max-width: 100%; }
+.k-novel-line :is(img, video) { max-width: 100%; }
 .k-novel-flower {
   position: absolute;
   right: 18px;
@@ -44,9 +93,18 @@
 }
 .k-novel-choices { display: grid; gap: 12px; width: min(100%, 460px); margin: auto; }
 .k-novel-option {
+  cursor: pointer;
   padding: 14px 36px;
   line-height: 1.5;
   transition: background-color var(--k-duration-fast), color var(--k-duration-fast);
+}
+.k-novel-option.is-warning { --k-primary: var(--k-warning); }
+.k-novel-option.is-danger { --k-primary: var(--k-danger); }
+.k-novel-option:is(.is-warning, .is-danger) {
+  --k-soft: color-mix(in srgb, var(--k-primary) 15%, var(--k-surface));
+  background: var(--k-soft);
+  color: color-mix(in srgb, var(--k-primary) 62%, var(--k-ink));
+  font-weight: 600;
 }
 .k-novel-option::before, .k-novel-option::after {
   content: '';
@@ -65,3 +123,7 @@
   color: color-mix(in srgb, var(--k-primary) 72%, var(--k-ink));
 }
 .k-novel-option:disabled { color: var(--k-muted); cursor: not-allowed; filter: grayscale(1); }
+.k-novel-option:is(.is-danger, .is-warning):enabled:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--k-primary) 26%, var(--k-surface));
+  color: color-mix(in srgb, var(--k-primary) 55%, var(--k-ink));
+}

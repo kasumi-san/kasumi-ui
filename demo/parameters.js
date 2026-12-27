@@ -3,6 +3,12 @@ const tone = ['tone', 'primary / success / warning / danger / info / dark', '主
 const disabled = ['disabled', 'boolean', '禁用操作，默认 false']
 const options = ['options', '{ label, value, disabled? }[]', '选项组数据，value 须唯一']
 const gap = ['gap', 'number', '子项间距，单位 px']
+const stage = [
+  ['KNovelStage v-model', 'boolean', '开启全屏舞台，Esc 或右上角关闭'],
+  ['KNovelStage label', 'string', '舞台的无障碍名称'],
+  ['KNovelStage #default', 'slot', '放入选项、对话框或两者组合'],
+  ['KNovelStage @open / @close', 'event', '舞台打开或关闭后触发']
+]
 const choice = [options, size, tone, disabled,
   ['button / border', 'boolean', '显示为按钮或带边框的选项'],
   ['vertical', 'boolean', '组选项纵向排列'],
@@ -16,10 +22,14 @@ export const parameters = {
   'novel-dialog': [
     ['speaker', 'string', '角色名，省略时显示旁白'], ['text', 'string', '台词，保留换行'],
     ['interval', 'number', '每字间隔，默认 45 毫秒，0 立即显示'],
-    ['@finish', 'event', '整句显示完成，包括点击补全'], ['@next', 'event', '整句显示后再次点击']
+    ['waitForChoice', 'boolean', '显示完毕后等待选项，隐藏花朵，不触发 next'],
+    ['#default', 'slot', '在台词下放入自定义内容，接收 { done }'],
+    ['@finish', 'event', '整句显示完成，包括点击补全'], ['@next', 'event', '整句显示后再次点击'], ...stage
   ],
   'novel-choices': [
-    ['options', 'array', '每项含 label、唯一 value 和可选 disabled'], ['@select', 'event', '返回点击选项的 value']
+    ['options', 'array', '每项含 label、唯一 value 和可选 disabled、tone'],
+    ['options[].tone', 'primary / warning / danger', '默认主题色、橙色警告、红色危险'],
+    ['@select', 'event', '返回点击选项的 value'], ...stage
   ],
   scrollbar: [tone, ['height / maxHeight', 'number / string', '视口高度或最大高度，数值单位 px'],
     ['showStar', 'boolean', '显示滑块中央的星芒装饰，默认 true'],

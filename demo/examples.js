@@ -785,33 +785,72 @@ const feedback = [
 
 const novel = [
   example('novel-dialog', '剧情对话框', 'NovelDialog', `
+  <k-button tone="primary" @click="page = 0; open = true">全屏体验</k-button>
+  <k-novel-stage v-model="open" label="风铃与明信片" class="novel-art" @close="stamp = false">
+    <k-novel-dialog :speaker="lines[page].speaker" :text="lines[page].text" :interval="65"
+      @next="page < lines.length - 1 ? page++ : open = false">
+      <template #default="{ done }">
+        <k-space v-if="done && page === 2">
+          <k-tag>明信片</k-tag>
+          <k-button size="small" @click="stamp = !stamp">查看邮戳</k-button>
+          <strong v-if="stamp">邮戳上的日期，是十年前的今天。</strong>
+        </k-space>
+      </template>
+    </k-novel-dialog>
+  </k-novel-stage>
   <div class="novel-scene">
     <k-novel-dialog :speaker="lines[step].speaker" :text="lines[step].text" :interval="65"
       @next="step = (step + 1) % lines.length" />
   </div>
   <p>点击对话框补全台词，花朵出现后再点继续。聚焦后也可以按空格或回车。</p>`, function novelDialog() {
     const step = ref(0)
+    const page = ref(0)
+    const stamp = ref(false)
+    const open = ref(false)
     const lines = [
       { speaker: '小霞', text: '你听，放学的铃声里，好像混进了风铃的声音。' },
       { text: '一阵风吹过，窗台上的明信片翻了个面。背面只有一行字——' },
       { speaker: '小霞', text: '「今天傍晚，老车站见。」\n咦？这不是我小时候的笔迹吗？' }
     ]
-    return { step, lines }
+    return { step, lines, page, open, stamp }
   }, 'dialog'),
   example('novel-choices', '剧情选项', 'NovelChoices', `
+  <k-space>
+    <k-button tone="primary" @click="open = true">全屏体验</k-button>
+    <k-button tone="danger" plain @click="confirming = true">删除存档</k-button>
+    <span role="status">{{ result }}</span>
+  </k-space>
+  <k-novel-stage v-model="open" label="选择去向" class="novel-art">
+    <k-novel-choices :options="options" @select="route = $event; open = false" />
+  </k-novel-stage>
+  <k-novel-stage v-model="confirming" label="你真的要删除吗？" @open="result = ''">
+    <k-novel-choices :options="actions" @select="choose" />
+    <k-novel-dialog speaker="删除确认" text="你真的要删除吗？" :interval="0" wait-for-choice>
+      <k-space><k-tag tone="danger">存档 01</k-tag><strong>老车站的约定</strong></k-space>
+    </k-novel-dialog>
+  </k-novel-stage>
   <div class="novel-scene">
     <k-novel-choices v-if="!route" :options="options" @select="route = $event" />
     <k-novel-dialog v-else speaker="小霞" :text="replies[route]" @next="route = ''" />
   </div>
   <p>选择去向，读完回应后点击对话框重新选择。</p>`, function novelChoices() {
     const route = ref('')
+    const open = ref(false)
+    const confirming = ref(false)
+    const result = ref('')
+    const actions = [{ label: '是', value: 'delete', tone: 'danger' }, { label: '点错了', value: 'cancel' }]
+    /** 根据选项值展示模拟删除结果并退出，无返回值。 */
+    function choose(value) {
+      result.value = value === 'delete' ? '已触发删除事件（演示）' : '已取消，存档保留'
+      confirming.value = false
+    }
     const options = [
       { label: '陪小霞去老车站', value: 'station' },
       { label: '先去问问寄信的邮差', value: 'post' },
       { label: '打开储物柜（还没有钥匙）', value: 'locker', disabled: true }
     ]
     const replies = { station: '那就跑过去吧！赶在最后一班列车进站之前。', post: '好主意！这个时间，他应该还在桥边的邮筒旁。' }
-    return { route, options, replies }
+    return { route, options, replies, open, confirming, result, actions, choose }
   }, 'book')
 ]
 

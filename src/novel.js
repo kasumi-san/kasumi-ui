@@ -1,16 +1,51 @@
 import { h, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { reducedMotion } from './motion.js'
+import { closeControl } from './close.js'
+
+export const KNovelStage = {
+  name: 'KNovelStage',
+  props: { modelValue: Boolean, label: { type: String, default: '视觉小说' } },
+  emits: ['update:modelValue', 'open', 'close'],
+  /** 根据显示状态与插槽生成全屏舞台，交由原生模态框管理焦点。 */
+  setup(props, { slots, emit }) {
+    const stage = ref(null)
+    /** 同步外部开关并发送实际显隐事件，无参数和返回值。 */
+    function sync() {
+      if (props.modelValue === stage.value.open) return
+      if (props.modelValue) stage.value.showModal()
+      else stage.value.close()
+      emit(props.modelValue ? 'open' : 'close')
+    }
+
+    /** 通过关闭按钮或原生取消事件请求退出，无返回值。 */
+    function dismiss(event) {
+      event.preventDefault()
+      emit('update:modelValue', false)
+    }
+
+    onMounted(sync)
+    watch(() => props.modelValue, sync, { flush: 'post' })
+    onBeforeUnmount(() => stage.value.close())
+    return () => h('dialog', {
+      ref: stage, class: 'k-novel-stage', 'aria-label': props.label, onCancel: dismiss
+    }, props.modelValue ? [
+      closeControl('退出全屏', dismiss, { autofocus: true }),
+      h('div', { class: 'k-novel-content' }, slots.default?.())
+    ] : [])
+  }
+}
 
 export const KNovelDialog = {
   name: 'KNovelDialog',
   props: {
     speaker: String,
     text: { type: String, default: '' },
-    interval: { type: Number, default: 45 }
+    interval: { type: Number, default: 45 },
+    waitForChoice: Boolean
   },
   emits: ['finish', 'next'],
-  /** 根据台词属性与事件上下文返回可跳过打字的对话按钮。 */
-  setup(props, { emit }) {
+  /** 根据台词、附加内容与事件上下文返回可跳过打字的对话框。 */
+  setup(props, { emit, slots }) {
     const visible = ref(props.text)
     let timer
 
@@ -36,20 +71,27 @@ export const KNovelDialog = {
     /** 补全台词或请求下一句，无入参和返回值。 */
     function advance() {
       if (visible.value !== props.text) finish()
-      else emit('next')
+      else if (!props.waitForChoice) emit('next')
     }
 
     onMounted(play)
     watch(() => [props.text, props.speaker, props.interval], play)
     onBeforeUnmount(() => clearInterval(timer))
-    return () => h('button', {
-      type: 'button', class: 'k-novel-dialog', onClick: advance,
-      'aria-label': [props.speaker, props.text, visible.value === props.text ? '继续' : '显示全文'].filter(Boolean).join('，')
-    }, [
-      props.speaker && h('span', { class: 'k-novel-speaker' }, props.speaker),
-      h('span', { class: 'k-novel-line' }, visible.value),
-      visible.value === props.text && h('span', { class: 'k-novel-flower', 'aria-hidden': true })
-    ])
+    return () => {
+      const done = visible.value === props.text
+      const waiting = done && props.waitForChoice
+      return h('div', { class: 'k-novel-dialog' }, [
+        props.speaker && h('span', { class: 'k-novel-speaker' }, props.speaker),
+        !waiting && h('button', {
+          type: 'button', class: 'k-novel-advance', onClick: advance,
+          'aria-label': [props.speaker, props.text, done ? '继续' : '显示全文'].filter(Boolean).join('，')
+        }, done && h('span', { class: 'k-novel-flower', 'aria-hidden': true })),
+        h('div', { class: 'k-novel-line' }, [
+          props.text && h('span', { class: 'k-novel-text', 'aria-hidden': !waiting }, visible.value),
+          slots.default && h('div', { class: 'k-novel-extra' }, slots.default({ done }))
+        ])
+      ])
+    }
   }
 }
 
@@ -61,7 +103,8 @@ export const KNovelChoices = {
   setup(props, { emit }) {
     return () => h('div', { class: 'k-novel-choices', role: 'group', 'aria-label': '剧情选项' },
       props.options.map(option => h('button', {
-        type: 'button', class: 'k-novel-option', key: option.value, disabled: option.disabled,
+        type: 'button', class: ['k-novel-option', { 'is-warning': option.tone === 'warning', 'is-danger': option.tone === 'danger' }],
+        key: option.value, disabled: option.disabled,
         onClick: () => emit('select', option.value)
       }, option.label)))
   }
