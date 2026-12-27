@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import model from '../setup/carousel.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -10,13 +10,7 @@ export default [
         <img decoding="async" loading="lazy" :src="'/demo/sakura-cel-' + color + '-small.webp'" :alt="color"/>
       </k-carousel-item>
     </k-carousel>
-  </k-space>`, function carouselDemo() {
-    const colors = ['blue', 'pink', 'orange', 'green']
-    const auto = ref(false)
-    const effect = ref('slide')
-    const index = ref(0)
-    return { colors, auto, effect, index }
-  }),
+  </k-space>`, model),
   variant('非循环切换', `
   <k-carousel v-model="value" height="140px" :loop="false" :indicators="false">
     <k-carousel-item v-for="n in 3" :key="n"><k-frame tone="primary" background="pale">第 {{ n }} 幕</k-frame></k-carousel-item>

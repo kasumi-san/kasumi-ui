@@ -12,8 +12,8 @@
   column-gap: min(var(--k-grid-gap), 2%);
 }
 .k-col { min-width: 0; grid-column: span var(--k-cols-xs); }
-@media (min-width: 576px) { .k-col { grid-column: span var(--k-cols-compact); } }
-@media (width > 640px) { .k-col { grid-column: span var(--k-cols-sm); } }
+@media (min-width: 576px) { .k-col { grid-column: span var(--k-cols-sm); } }
+@media (min-width: 576px) and (max-width: 640px) { .k-col { grid-column: span var(--k-cols-sm-mobile); } }
 @media (min-width: 768px) { .k-col { grid-column: span var(--k-cols-md); } }
 @media (min-width: 992px) { .k-col { grid-column: span var(--k-cols-lg); } }
 @media (min-width: 1200px) { .k-col { grid-column: span var(--k-cols-xl); } }

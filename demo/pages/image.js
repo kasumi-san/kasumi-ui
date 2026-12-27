@@ -1,3 +1,4 @@
+import model from '../setup/image.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -7,10 +8,7 @@ export default [
       <k-image lazy :src="src" :srcset="src.replace('.webp','-small.webp') + ' 1280w, ' + src + ' 2800w'"
         sizes="(max-width: 640px) 100vw, 45vw" :preview-src-list="sources" alt="点击预览主题插画"/>
     </k-col>
-  </k-row>`, function imagesDemo() {
-    const sources = ['/demo/sakura-cel-blue.webp', '/demo/sakura-cel-pink.webp']
-    return { sources }
-  }),
+  </k-row>`, model),
   variant('图片填充方式', `
   <k-space vertical>
     <k-segmented v-model="value" :options="['contain','cover','fill']"/>

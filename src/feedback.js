@@ -107,6 +107,11 @@ export const KDialog = {
     }
     onMounted(sync)
     onBeforeUnmount(() => { version++ })
+    watch(() => props.fullscreen, enabled => {
+      if (!enabled) return
+      drag = null
+      for (const key of ['top', 'left', 'margin']) dialog.value.style.removeProperty(key)
+    })
     watch(() => props.modelValue, sync, { flush: 'post' })
     return () => h('dialog', {
       ref: dialog, class: ['k-dialog', { 'is-fullscreen': props.fullscreen }], 'aria-label': props.title,

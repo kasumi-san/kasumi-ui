@@ -106,9 +106,11 @@ async function copy(text) {
   timeout = setTimeout(() => { notice.value = '' }, 1800)
 }
 
-/** 返回示例源码，色板按实际主题输出 CSS。 */
+const sources = reactive({})
+
+/** 返回已载入的示例源码，色板按实际主题输出 CSS。 */
 function source(item) {
-  if (item.id !== 'color') return item.code
+  if (item.id !== 'color') return sources[item.id] ?? item.code
   return `:root {\n${colors.value.map(c => `  --k-${c.key}: ${c.hex};`).join('\n')}\n}`
 }
 
@@ -141,6 +143,24 @@ const app = createApp({
     const drawer = ref(false)
     const sidebar = ref(null)
     const expanded = reactive({})
+    /** 展开或收起指定区块，首次查看时读取其运行模块原文，返回加载任务。 */
+    async function toggleCode(item) {
+      if (item.needsScript && !sources[item.id]) {
+        try {
+          const [response, { componentSource }] = await Promise.all([
+            fetch(`/demo/setup/${item.id}.js`, { cache: 'force-cache' }), import('./sections.js')
+          ])
+          if (!response.ok) throw new Error('无法读取示例')
+          sources[item.id] = componentSource(item, await response.text())
+        } catch {
+          notice.value = '示例源码加载失败，请重试'
+          clearTimeout(timeout)
+          timeout = setTimeout(() => { notice.value = '' }, 1800)
+          return
+        }
+      }
+      expanded[item.id] = !expanded[item.id]
+    }
     const collapsed = reactive({})
     const themeCode = computed(() => [
       `import { setTheme } from 'kasumi-ui'`,
@@ -219,7 +239,7 @@ const app = createApp({
     return {
       groups, items, collapsed, expanded, current, drawer, sidebar, jump, pageUrl, page, index, category, sections, locate,
       themes, theme, dark, radius, motion, reduced, changeTheme, toggleDark, themeCode, guide, titles,
-      panel, query, results, openSearch, copy, notice, source, api, failed
+      panel, query, results, openSearch, copy, notice, source, api, failed, toggleCode
     }
   }
 })

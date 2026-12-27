@@ -1,12 +1,9 @@
-import { ref } from 'vue'
+import model from '../setup/colorpicker.js'
 import { section, variant } from '../sections.js'
 
 export default [
   section('基础用法', `
-  <k-space><k-color-picker v-model="color" clearable/><k-icon name="heart" :color="color" :size="28"/></k-space>`, function colorsDemo() {
-    const color = ref('#397afa')
-    return { color }
-  }),
+  <k-space><k-color-picker v-model="color" clearable/><k-icon name="heart" :color="color" :size="28"/></k-space>`, model),
   variant('自定义预设色', `
   <k-space>
     <k-color-picker v-model="value" :colors="['#186B65','#924A79','#56449A']"/>

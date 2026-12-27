@@ -1,7 +1,12 @@
 import { h, ref, onBeforeUnmount, TransitionGroup } from 'vue'
 import { KButton } from './basic.js'
 
-/** 输入文件及逗号分隔的扩展名或 MIME 类型，返回是否符合约束。 */
+/**
+ * 检查候选文件与选择器限制。
+ * @param {{name:string,type:string}} file 文件名与 MIME 类型。
+ * @param {string} [accept] 逗号分隔的扩展名或 MIME 类型。
+ * @returns {boolean} 是否接受该文件。
+ */
 export function accepts(file, accept) {
   if (!accept) return true
   return accept.toLowerCase().split(',').some(part => {

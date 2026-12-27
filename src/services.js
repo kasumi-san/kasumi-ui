@@ -7,12 +7,11 @@ import { toneNames } from './theme.js'
 let serial = 0
 const stacks = new Map()
 
-/** 根据消息位置创建共享容器，返回可响应更新的队列。 */
+/** 根据消息位置创建共享容器，返回响应式队列和清理函数。 */
 function stackAt(position) {
   if (stacks.has(position)) return stacks.get(position)
   const host = document.createElement('div')
   const queue = ref([])
-  stacks.set(position, queue)
   document.body.append(host)
   /** 队列为空且最后一条已完成离场时回收根容器。 */
   function cleanup() {
@@ -21,7 +20,8 @@ function stackAt(position) {
     host.remove()
     stacks.delete(position)
   }
-  queue.cleanup = cleanup
+  const stack = { queue, cleanup }
+  stacks.set(position, stack)
   render(h({
     /** 根据响应式队列返回可关闭的通知堆栈。 */
     render() {
@@ -35,7 +35,7 @@ function stackAt(position) {
       ])))
     }
   }), host)
-  return queue
+  return stack
 }
 
 /** 按消息种类创建命令式入口，返回含各状态快捷方法的函数。 */
@@ -45,7 +45,7 @@ function service(notification) {
   function show(input) {
     const options = typeof input === 'string' ? { message: input } : input
     const position = options.position || (notification ? 'top-right' : 'top')
-    const queue = stackAt(position)
+    const { queue, cleanup } = stackAt(position)
     const id = ++serial
     const duration = options.duration ?? (notification ? 4500 : 3000)
     let timer
@@ -61,7 +61,7 @@ function service(notification) {
       if (!handles.delete(close)) return
       pause()
       queue.value = queue.value.filter(item => item.id !== id)
-      nextTick(queue.cleanup)
+      nextTick(cleanup)
       options.onClose?.()
     }
     handles.add(close)

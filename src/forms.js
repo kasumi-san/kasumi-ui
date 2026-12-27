@@ -184,7 +184,11 @@ export const KInputNumber = {
       if (reducedMotion()) return
       input.value?.animate([{ translate: `0 ${value > previous ? 5 : -5}px`, opacity: .5 }, { translate: '0 0', opacity: 1 }], 160)
     })
-    /** 限定数值精度和范围并通知父组件，返回实际值。 */
+    /**
+     * 限定数值精度和范围，仅在输入有效时通知父组件。
+     * @param {number} value 原生数值或步进后的值。
+     * @returns {number|string|boolean} 应回写到原生控件的值，非法输入恢复原模型。
+     */
     function update(value) {
       if (!Number.isFinite(value)) return props.modelValue ?? ''
       const rounded = Number(value.toFixed(Math.max(0, Math.min(20, props.precision))))

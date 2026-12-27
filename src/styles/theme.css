@@ -59,7 +59,12 @@
   --k-spin-duration: calc(.7s + var(--k-reduce, 0) * .9s);
   --k-flower-duration: calc(2s + var(--k-reduce, 0) * 1.6s);
 }
-:where([class^="k-"], [class*=" k-"]) { box-sizing: border-box; }
+:where(
+  [class^="k-"], [class*=" k-"], .k-table > table, .k-table > table > :is(thead,tbody) > tr > :is(td,th),
+  .k-dialog > :is(header,footer), .k-form > fieldset, .k-number > button, .k-field > :is(input,textarea),
+  .k-select-box > input, .k-options > [role=option], .k-tabs > button, .k-pages > button, .k-segmented > button,
+  .k-badge > sup, .k-tooltip > [role=tooltip], .k-time button, .k-days button, .k-calendar > header
+) { box-sizing: border-box; }
 :where([class^="k-"], [class*=" k-"], .k-choice input, .k-pages button, .k-tabs button):focus-visible {
   outline: 3px solid color-mix(in srgb, var(--k-primary) 48%, transparent);
   outline-offset: 2px;

@@ -1,4 +1,4 @@
-import { KNotification } from '../../src/services.js'
+import model from '../setup/notification.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -6,9 +6,7 @@ export default [
   <k-space>
     <k-button v-for="position in ['top-left','top-right','bottom-left','bottom-right']" :key="position"
       @click="KNotification.success({ title: '同步完成', message: '已保存所有更改', position })">{{ position }}</k-button>
-  </k-space>`, function notifications() {
-    return { KNotification }
-  }),
+  </k-space>`, model),
   variant('语义色与时长', `
   <k-space>
     <k-button v-for="tone in toneNames" :key="tone" :tone="tone" plain

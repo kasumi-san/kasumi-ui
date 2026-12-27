@@ -68,8 +68,7 @@ svg { flex-shrink: 0; }
 }
 .topbar .mobile { display: none; }
 .brand { width: var(--rail); padding-left: 26px; color: var(--k-ink); font-size: 23px; font-weight: 750; letter-spacing: -.7px; }
-.brand img { width: 39px; margin-right: 9px; }
-.brand img { filter: var(--k-flower-filter); }
+.brand img { width: 39px; margin-right: 9px; filter: var(--k-flower-filter); }
 .brand span { margin-left: 5px; color: var(--k-primary); }
 .nav { height: 100%; gap: 34px; margin-left: var(--pad); }
 .nav button { height: 100%; gap: 8px; font-size: 15px; font-weight: 500; position: relative; }
@@ -161,8 +160,18 @@ h1 span { color: var(--k-primary); }
 .one { left: 37%; top: 19%; }
 .two { left: 39%; top: 14%; width: 9px; }
 .three { left: 28%; bottom: 15%; width: 12px; }
-.notice { position: fixed; background: var(--k-surface); box-shadow: 0 3px 18px #19355e20; border: 1px solid var(--k-line); border-radius: 8px; z-index: 2; }
-.notice { top: 85px; left: 50%; transform: translateX(-50%); padding: 12px 18px; }
+.notice {
+  position: fixed;
+  top: 85px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 18px;
+  background: var(--k-surface);
+  box-shadow: 0 3px 18px #19355e20;
+  border: 1px solid var(--k-line);
+  border-radius: 8px;
+  z-index: 2;
+}
 .popup { width: min(560px,92vw); }
 .popup p { margin: 16px 0; }
 .motion-setting { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 12px; }

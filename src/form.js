@@ -14,7 +14,14 @@ function matches(rule, value) {
   return cached.regex.test(value)
 }
 
-/** 校验字段值，依次应用规则并返回首条错误或空字符串。 */
+/**
+ * 按顺序执行内置约束与异步校验器。
+ * @param {unknown} value 字段当前值。
+ * @param {object|object[]} rules 单条规则或规则数组。
+ * @param {object} [model] 跨字段校验所需的模型。
+ * @param {'change'|'blur'} [trigger] 留空时校验全部规则。
+ * @returns {Promise<string>} 第一条错误信息，通过时为空字符串。
+ */
 export async function validateRules(value, rules, model = {}, trigger) {
   for (const rule of [rules].flat().filter(Boolean)) {
     if (trigger && rule.trigger && ![rule.trigger].flat().includes(trigger)) continue
@@ -55,7 +62,12 @@ export const KForm = {
     function targets(names) {
       return [...fields].filter(field => !names || [names].flat().includes(field.name()))
     }
-    /** 在同一模型版本上校验指定字段，返回是否通过；仅最新提交发布事件。 */
+    /**
+     * 在同一模型版本上校验指定字段，仅最新提交发布事件。
+     * @param {string|string[]} [names] 字段名，默认全部。
+     * @param {number} [ticket] 内部提交序号，普通校验不传。
+     * @returns {Promise<boolean>} 完成且全部通过时为真，失败或取消为假。
+     */
     async function validate(names, ticket) {
       const epoch = cancellation.value
       // 全量规则可以跨字段读 model，仅在校验期间监测整份模型，变化后丢弃整轮结果。
@@ -91,7 +103,9 @@ export const KForm = {
       cancellation.value++
       targets(names).forEach(field => field.clear())
     }
-    expose({ validate, validateField: validate, resetFields, clearValidate })
+    /** 执行公开的指定字段校验，返回是否通过的 Promise。 */
+    function check(names) { return validate(names) }
+    expose({ validate: check, validateField: check, resetFields, clearValidate })
     return () => h('form', {
       class: 'k-form', novalidate: true,
       onSubmit: event => {
@@ -101,8 +115,8 @@ export const KForm = {
       onReset: event => { event.preventDefault(); resetFields() }
     }, h('fieldset', {
       disabled: props.disabled, class: { 'is-inline': props.inline },
-      style: { '--label-width': props.labelWidth ? `${props.labelWidth} minmax(0,1fr)` : undefined }
-    }, slots.default?.({ validate, resetFields })))
+      style: { '--form-columns': props.labelWidth ? `${props.labelWidth} minmax(0,1fr)` : undefined }
+    }, slots.default?.({ validate: check, resetFields })))
   }
 }
 

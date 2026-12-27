@@ -30,6 +30,10 @@ function paint() {
 
 /** 校验输入法、只读、数字、缺失选项和高亮保持，无入参，返回测试任务。 */
 async function inputs() {
+  let clicks = 0
+  await mount(() => h(K.KLink, { href: '#disabled', disabled: true, onClick: () => clicks++ }, () => '不可用'))
+  find('a').click()
+  check(!clicks && !find('a').hasAttribute('href'), '禁用链接不导航也不触发点击')
   for (const Tag of [K.KInput, K.KTextarea]) {
     const values = []
     await mount(() => h(Tag, { modelValue: 'a', readonly: false, clearable: true, 'onUpdate:modelValue': v => values.push(v) }))
@@ -67,6 +71,20 @@ async function inputs() {
 
 /** 用可控异步规则验证两种提交竞态及重置，无入参，返回测试任务。 */
 async function forms() {
+  const sample = reactive({ text: '' })
+  const calls = []
+  const instance = ref(null)
+  await mount(() => h(K.KForm, { ref: instance, model: sample, validateDebounce: 100 }, () =>
+    h(K.KFormItem, { prop: 'text', rules: { validator: v => { calls.push(v); return true } } })))
+  sample.text = 'a'
+  await nextTick()
+  sample.text = 'ab'
+  await nextTick()
+  check(!calls.length, '交互校验延迟触发')
+  await instance.value.validate()
+  instance.value.resetFields()
+  await new Promise(resolve => setTimeout(resolve, 120))
+  check(calls.join() === 'ab' && sample.text === '', '手动校验立即执行，重置取消延迟调用')
   for (const action of ['合法修改', '清空必填', '重置', '重复提交']) {
     const model = reactive({ fast: '1', slow: '2' })
     const events = []
@@ -129,6 +147,15 @@ async function layers() {
   find('dialog').close()
   await paint()
   check(!open.value && events.join() === 'confirm,cancel', '外部原生关闭同步')
+  await mount(() => h('div', { style: 'overflow:hidden;height:32px;transform:translateX(8px)' }, [
+    h(K.KTooltip, { text: '说明' }, () => h('button', '触发'))
+  ]))
+  find('button').dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+  await paint()
+  check(find('[role=tooltip]')?.matches(':popover-open'), '键盘聚焦时提示进入顶层')
+  find('button').dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+  await nextTick()
+  check(!find('[role=tooltip]'), '失焦后关闭文字提示')
 }
 
 /** 验证命令式消息框的守卫和回调，无入参，返回测试任务。 */

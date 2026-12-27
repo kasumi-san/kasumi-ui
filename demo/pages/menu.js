@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import model from '../setup/menu.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -49,12 +49,7 @@ export default [
       </k-sub-menu>
       <k-menu-item index="other" disabled>禁用</k-menu-item>
     </k-menu>
-  `, function menuDemo() {
-    const active = ref('button')
-    const nested = ref('users')
-    const horizontal = ref('home')
-    return { active, nested, horizontal }
-  }),
+  `, model),
   variant('禁用与选中状态', `
   <k-menu v-model="value" mode="horizontal">
     <k-menu-item index="1">作品</k-menu-item><k-menu-item index="2">收藏</k-menu-item><k-menu-item index="3" disabled>草稿</k-menu-item>

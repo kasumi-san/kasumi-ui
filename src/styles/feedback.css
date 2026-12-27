@@ -14,7 +14,7 @@
   max-height: 85dvh;
 }
 .k-dialog::backdrop { background: #13223c59; }
-.k-dialog.is-fullscreen { width: 100vw; height: 100dvh; max-height: none; max-width: none; border-radius: 0; inset: 0 !important; }
+.k-dialog.is-fullscreen { width: 100vw; height: 100dvh; max-height: none; max-width: none; border-radius: 0; inset: 0; }
 .k-dialog .is-draggable { cursor: move; touch-action: none; user-select: none; }
 .k-dialog header { margin-bottom: 18px; font-size: 18px; color: var(--k-ink); font-weight: 600; }
 .k-dialog footer { margin-top: 24px; justify-content: flex-end; }

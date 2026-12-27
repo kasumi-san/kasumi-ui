@@ -2,16 +2,15 @@ import { ref } from 'vue'
 import { KMessage, KMessageBox, KNotification } from '../src/services.js'
 import { toneNames } from '../src/theme.js'
 
-/** 从标题、模板、初始化函数和可选声明生成运行视图与复制代码。 */
-export function section(label, template, setup, declarations) {
+/** 从标题、模板和可选的 Vue 选项模块创建示例，返回视图及模板源码。 */
+export function section(label, template, model = {}) {
   const source = template.trimEnd().replace(/^\n/, '')
-  const body = declarations ?? setup?.toString().split(/\r?\n/).slice(1, -2).map(line => line.slice(4)).join('\n')
-  const bindings = ['ref', 'reactive', 'computed', 'inject'].filter(name => body?.includes(`${name}(`))
-  const services = ['KMessage', 'KMessageBox', 'KNotification', 'toneNames'].filter(name => new RegExp(`\\b${name}\\b`).test(source + body))
-  const imports = [bindings.length && `import { ${bindings.join(', ')} } from 'vue'`,
-    services.length && `import { ${services.join(', ')} } from 'kasumi-ui'`].filter(Boolean).join('\n')
-  const script = imports || body ? `<script setup>\n${[imports, body].filter(Boolean).join('\n')}\n</script>\n\n` : ''
-  return { label, view: { template: source, setup }, code: `${script}<template>\n${source}\n</template>` }
+  return { label, view: { template: source, ...model }, needsScript: !!model.setup, code: `<template>\n${source}\n</template>` }
+}
+
+/** 将基础示例与对应选项模块的完整源文合并为可复制的单文件组件。 */
+export function componentSource(item, script) {
+  return item.needsScript ? `<script>\n${script.trim()}\n</script>\n\n${item.code}` : item.code
 }
 
 /** 根据标题、模板和可选 JSON 初值创建独立的参数示例。 */
@@ -21,5 +20,13 @@ export function variant(label, template, initial) {
   function setup() {
     return { value: ref(seed === undefined ? undefined : JSON.parse(seed)), KMessage, KMessageBox, KNotification, toneNames }
   }
-  return section(label, template, setup, seed === undefined ? '' : `const value = ref(${seed})`)
+  const item = section(label, template)
+  item.view.setup = setup
+  const services = ['KMessage', 'KMessageBox', 'KNotification', 'toneNames'].filter(name => new RegExp(`\\b${name}\\b`).test(template))
+  const lines = []
+  if (seed !== undefined) lines.push("import { ref } from 'vue'")
+  if (services.length) lines.push(`import { ${services.join(', ')} } from 'kasumi-ui'`)
+  if (seed !== undefined) lines.push(`const value = ref(${seed})`)
+  if (lines.length) item.code = `<script setup>\n${lines.join('\n')}\n</script>\n\n${item.code}`
+  return item
 }

@@ -1,6 +1,6 @@
 # 表单组件
 
-从 `kasumi-ui/forms` 导入或注册插件，加载 `kasumi-ui/style.css`。所有控件支持 `disabled` 和 `v-model`，小号、大号用 `size="small"`、`size="large"`（滑块按容器宽度自适应）。`tone` 取值见[基础组件](components.md)。
+从 `kasumi-ui/forms` 导入表单组件或注册插件，加载 `kasumi-ui/style.css`。多数输入控件支持 `disabled` 和 `v-model`；KUpload 通过事件和实例方法管理队列。输入框、选择器等可用 `size="small"`、`size="large"`，KRate、KTransfer、KTree 不提供统一尺寸参数。`tone` 取值见[语义色](components.md#语义色)。
 
 ## 下拉选择
 
@@ -60,4 +60,9 @@ beforeUpload(file) 可异步返回 false 拒绝发送，此时保留为待上传
 
 `KForm.validateDebounce` 设置 change 校验延迟（毫秒，默认 0），不延迟失焦或提交。提交期间模型或字段集合变化时，重新检查全套规则，仅最新提交可以发事件；重置、清除校验和卸载取消待提交结果。自定义校验函数应只读取模型，避免写回导致重复校验。
 
-`<k-form :model="model" :rules="rules" @submit="save">` 内以 `<k-form-item prop="name" label="姓名" required>` 包裹双向绑定到 model.name 的控件。prop 对应顶层字段，rules 是以字段名为键的规则对象或数组，单项 rules 优先。规则支持 required、min/max（数字大小或长度）、pattern、message、trigger（change 或 blur）及异步 validator(value, model)，返回 false、错误文字或抛错表示失败。提交校验全部规则，成功触发 submit，失败触发 invalid；两者均带 model。组件 ref 的 validate、validateField 返回 Promise<boolean>，resetFields 恢复初始可结构化克隆值，clearValidate 清除错误，均可传字段名或数组。支持 inline、disabled、labelWidth。KInput 增加 showPassword 和 prefix/suffix 插槽；KRadioButton 是按钮式单选。
+在 `<k-form :model="model" :rules="rules" @submit="save">` 内，以 `<k-form-item prop="name" label="姓名" required>` 包裹双向绑定到 `model.name` 的控件。表单支持 `inline`、`disabled` 和 `labelWidth`。
+
+- `prop` 对应顶层字段；表单 `rules` 按字段名映射到规则或规则数组，单项 `rules` 优先。
+- 规则支持 `required`、`min/max`（数字大小或长度）、`pattern`、`message`、`trigger`（change 或 blur）及异步 `validator(value, model)`。返回 false、非空错误文字或抛错表示失败。
+- 提交校验全部规则，成功触发 `submit`，失败触发 `invalid`；两者均带 model。
+- 组件 ref 的 `validate`、`validateField` 返回 `Promise<boolean>`；`resetFields` 恢复初始可结构化克隆值，`clearValidate` 清除错误，均可传字段名或数组。

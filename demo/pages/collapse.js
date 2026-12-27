@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import model from '../setup/collapse.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -16,10 +16,7 @@ export default [
   <k-collapse v-model="active" accordion>
     <k-collapse-item name="a" title="受控手风琴 A">点击 B 可切换。</k-collapse-item>
     <k-collapse-item name="b" title="受控手风琴 B">点击 A 可切换。</k-collapse-item>
-  </k-collapse>`, function collapseDemo() {
-    const active = ref('a')
-    return { active }
-  }),
+  </k-collapse>`, model),
   variant('允许同时展开', `
   <k-collapse v-model="value">
     <k-collapse-item name="a" title="第一章">樱花车站</k-collapse-item>

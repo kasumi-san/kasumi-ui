@@ -3,7 +3,13 @@ import { KCheckbox } from './forms.js'
 import { KIcon } from './icons.js'
 import { transition } from './motion.js'
 
-/** 按叶子选中状态向上汇总全选与半选键，禁用分支不参与联动。 */
+/**
+ * 按叶子选中状态向上汇总，禁用分支不参与联动。
+ * @param {object[]} nodes 顶层节点。
+ * @param {Iterable<string|number>} checked 已选键。
+ * @param {string} [key] 节点主键属性。
+ * @returns {{full:Set,half:Set}} 全选与半选键集合。
+ */
 export function treeState(nodes, checked, key = 'id') {
   const full = new Set(checked)
   const half = new Set()

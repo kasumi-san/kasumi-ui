@@ -1,4 +1,4 @@
-import { reactive, ref } from 'vue'
+import model from '../setup/form.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -14,12 +14,7 @@ export default [
       <k-select v-model="model.season" clearable><k-option label="春日" value="spring"/><k-option label="盛夏" value="summer"/></k-select>
     </k-form-item>
     <k-space><k-button type="submit" tone="primary">提交</k-button><k-button type="reset" @click="result = ''">重置</k-button>{{ result }}</k-space>
-  </k-form>`, function formDemo() {
-    const model = reactive({ name: '', password: '', season: null })
-    const result = ref('')
-    const rules = { name: { required: true, message: '请输入昵称' }, password: { required: true, min: 6, message: '请输入至少 6 位密码' } }
-    return { model, result, rules }
-  }),
+  </k-form>`, model),
   variant('行内查询', `
   <k-form inline :model="value" @submit="KMessage('查询：' + value.name)">
     <k-form-item label="名称" prop="name" required><k-input v-model="value.name" clearable/></k-form-item>

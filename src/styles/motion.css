@@ -15,7 +15,10 @@
 @keyframes k-ripple { from { scale: 0; opacity: .25; } to { scale: 1; opacity: 0; } }
 @keyframes k-float { 50% { translate: 0 -3px; } }
 @keyframes k-breathe { 50% { scale: .92; } }
-.k-button { position: relative; overflow: hidden; transition: filter var(--k-duration-color), transform var(--k-duration-fast), border-color var(--k-duration-color); }
+.k-button {
+  transition: filter var(--k-duration-color), translate var(--k-duration-fast),
+    scale var(--k-duration-fast), border-color var(--k-duration-color);
+}
 .k-button:enabled:active { scale: calc(1 - .03 * var(--k-motion-scale)); }
 .k-ripple { position: absolute; border-radius: 50%; background: currentColor; pointer-events: none; animation: k-ripple var(--k-duration-progress) ease-out forwards; }
 .k-link, .k-pages button, .k-tabs button, .k-table tbody tr, .k-choice, .k-choice input, .k-field, .k-select-box, .k-number {

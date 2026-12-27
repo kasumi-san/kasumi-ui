@@ -41,8 +41,8 @@ function columnSpans(props) {
     span = props[point] ?? span
     style[`--k-cols-${point}`] = span
   }
-  // 旧版 mobile 仅覆盖 640px 以内，显式新断点优先。
-  style['--k-cols-compact'] = props.sm ?? props.xs ?? props.mobile ?? props.span
+  // 576–640px 兼容区间：sm、xs 显式断点均优先于旧版 mobile。
+  style['--k-cols-sm-mobile'] = props.sm ?? props.xs ?? props.mobile ?? props.span
   style['--k-cols-xs'] = props.xs ?? props.mobile ?? props.span
   return style
 }

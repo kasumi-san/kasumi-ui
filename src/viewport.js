@@ -18,7 +18,7 @@ export function observeViewport(position, ...elements) {
   const observer = new ResizeObserver(schedule)
   /** 当锚点祖先的位移过渡结束时修正位置，无返回值。 */
   function settled(event) {
-    if (event.target.contains?.(elements[1])) schedule()
+    if (elements.some(el => event.target.contains?.(el))) schedule()
   }
   document.addEventListener('transitionend', settled, true)
   for (const el of elements) observer.observe(el)

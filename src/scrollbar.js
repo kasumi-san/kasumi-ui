@@ -1,7 +1,14 @@
 import { h, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { reducedMotion } from './motion.js'
 
-/** 输入可视长度、内容长度、轨道长度和最小滑块长度，返回滚动与拖动范围。 */
+/**
+ * 计算单个方向的滚动与拖动范围，单位均为像素。
+ * @param {number} view 视口长度。
+ * @param {number} total 内容总长度。
+ * @param {number} track 轨道长度。
+ * @param {number} minimum 最小滑块长度。
+ * @returns {{range:number,length:number,travel:number}} 滚动范围、滑块长度与行程。
+ */
 export function scrollMetrics(view, total, track, minimum) {
   const range = Math.max(0, total - view)
   const length = range && view > 0 ? Math.min(track * .9, Math.max(minimum, track * view / total)) : track

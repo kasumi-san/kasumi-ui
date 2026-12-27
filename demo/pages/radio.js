@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import model from '../setup/radio.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -13,14 +13,7 @@ export default [
     <div><small>尺寸对比</small><k-space>
       <k-radio v-for="size in ['small', 'default', 'large']" :key="size" :size="size" name="sizes" v-model="scale" :value="size">{{ size }}</k-radio>
     </k-space></div>
-  </div>`, function radio() {
-    const options = ['简约', '精致', '复古', '禁用'].map((label, value) => ({ label, value, disabled: value === 3 }))
-    const picked = ref(1)
-    const framed = ref(0)
-    const mode = ref(2)
-    const scale = ref('default')
-    return { options, picked, framed, mode, scale }
-  }),
+  </div>`, model),
   variant('单项覆盖组颜色', `
   <k-radio-group v-model="value" button tone="success">
     <k-radio value="save">保存</k-radio><k-radio value="later" tone="warning">稍后</k-radio><k-radio value="discard" tone="danger">放弃</k-radio>

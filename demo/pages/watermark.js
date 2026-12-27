@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import model from '../setup/watermark.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -21,14 +21,7 @@ export default [
         </div>
       </k-card>
     </k-watermark>
-  </div>`, function watermarkDemo() {
-    const modes = ['单行', '多行', '图片'].map(value => ({ label: value, value }))
-    const mode = ref('单行')
-    const text = ref('Kasumi UI')
-    const angle = ref(-22)
-    const liked = ref(false)
-    return { modes, mode, text, angle, liked }
-  }),
+  </div>`, model),
   variant('控制水印密度', `
   <k-slider v-model="value" :min="8" :max="120" aria-label="水印间距"/>
   <k-watermark content="Kasumi" :gap="[value,value]" :rotate="-35" style="height:180px"/>`, 40)

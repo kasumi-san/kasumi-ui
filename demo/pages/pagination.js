@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import model from '../setup/pagination.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -7,10 +7,7 @@ export default [
     <k-pagination v-model="page" :pages="20"/>
     <k-pagination v-model="page" :pages="20" size="small" simple/>
     <k-pagination :pages="4" disabled/>
-  </k-space>`, function pages() {
-    const page = ref(1)
-    return { page }
-  }),
+  </k-space>`, model),
   variant('单页自动隐藏', `
   <k-space vertical>
     <k-switch v-model="value.single" @change="value.page = 1">仅一页</k-switch>

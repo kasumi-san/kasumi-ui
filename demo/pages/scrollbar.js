@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import model from '../setup/scrollbar.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -37,15 +37,7 @@ export default [
     <k-scrollbar :max-height="120" :show-star="showStar" tone="success" always label="动态列表">
       <div v-for="n in rows" :key="n" class="diary-row">第 {{ n }} 条记录</div>
     </k-scrollbar>
-  </k-space>`, function scrollbarDemo() {
-    const list = ref(null)
-    const always = ref(true)
-    const showStar = ref(true)
-    const offset = ref(0)
-    const rows = ref(5)
-    const diary = ['初遇晴空', '月下花园', '流星来信', '海边的风', '盛夏回响', '星夜列车', '晚霞小径', '樱花物语', '云端漫步', '银河彼岸']
-    return { list, always, showStar, offset, rows, diary }
-  }),
+  </k-space>`, model),
   variant('调节轨道粗细', `
   <k-space vertical>
     <k-slider v-model="value" :min="6" :max="24" aria-label="轨道粗细"/>

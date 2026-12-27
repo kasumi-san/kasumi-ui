@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import model from '../setup/drawer.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -8,12 +8,7 @@ export default [
     <k-drawer v-model="open" title="偏好设置" :direction="direction" size="320px">
       <k-switch v-model="enabled">开启通知</k-switch>
     </k-drawer>
-  </k-space>`, function drawer() {
-    const open = ref(false)
-    const direction = ref('right')
-    const enabled = ref(true)
-    return { open, direction, enabled }
-  }),
+  </k-space>`, model),
   variant('自适应宽度', `
   <k-button @click="value = true">打开宽抽屉</k-button>
   <k-drawer v-model="value" size="70vw" title="章节目录">

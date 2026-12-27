@@ -1,5 +1,4 @@
-import { ref } from 'vue'
-import { toneNames } from '../../src/theme.js'
+import model from '../setup/novel-choices.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -25,28 +24,7 @@ export default [
   <div class="novel-scene">
     <k-novel-choices v-if="!route" :options="options" :tone="tone" @select="route = $event" />
     <k-novel-dialog v-else speaker="小霞" :text="replies[route]" @next="route = ''" />
-  </div>`, function novelChoices() {
-    const route = ref('')
-    const palette = ref(false)
-    const tone = ref('primary')
-    const colors = toneNames.map(value => ({ label: value, value, tone: value }))
-    const open = ref(false)
-    const confirming = ref(false)
-    const result = ref('')
-    const actions = [{ label: '是', value: 'delete', tone: 'danger' }, { label: '点错了', value: 'cancel' }]
-    /** 根据选项值展示模拟删除结果并退出，无返回值。 */
-    function choose(value) {
-      result.value = value === 'delete' ? '已触发删除事件（演示）' : '已取消，存档保留'
-      confirming.value = false
-    }
-    const options = [
-      { label: '陪小霞去老车站', value: 'station' },
-      { label: '先去问问寄信的邮差', value: 'post' },
-      { label: '打开储物柜（还没有钥匙）', value: 'locker', disabled: true }
-    ]
-    const replies = { station: '那就跑过去吧！赶在最后一班列车进站之前。', post: '好主意！这个时间，他应该还在桥边的邮筒旁。' }
-    return { route, options, replies, open, confirming, result, actions, choose, palette, tone, colors }
-  }),
+  </div>`, model),
   variant('对话与选项同屏', `
   <k-space vertical :gap="20">
     <k-novel-choices :options="[{label:'保存进度',value:'已保存',tone:'success'},{label:'稍后再说',value:'已暂存',tone:'warning'}]" @select="value = $event"/>

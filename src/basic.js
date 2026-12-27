@@ -5,7 +5,11 @@ import { reducedMotion } from './motion.js'
 export { KButtonGroup, KFrame, KSegmented, KBacktop } from './essentials.js'
 export { KWatermark } from './watermark.js'
 
-/** 根据按下位置生成一次性水波纹，结束后释放节点。 */
+/**
+ * 根据按下位置生成一次性水波纹，结束后释放节点。
+ * @param {PointerEvent} event 按钮主指针事件。
+ * @returns {void}
+ */
 function ripple(event) {
   if (reducedMotion() || event.button !== 0) return
   const button = event.currentTarget

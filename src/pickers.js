@@ -7,7 +7,11 @@ import { closeControl } from './close.js'
 const props = { modelValue: String, disabled: Boolean, clearable: Boolean, placeholder: String, size: String }
 const emits = ['update:modelValue', 'change', 'clear']
 
-/** 将本地日期转为不受时区换日影响的日历字符串。 */
+/**
+ * 按本地日期生成日历键，避免 UTC 换日。
+ * @param {Date} date 本地日期。
+ * @returns {string} YYYY-MM-DD 格式日期。
+ */
 export function dateKey(date) {
   return [date.getFullYear().toString().padStart(4, '0'), pad(date.getMonth() + 1), pad(date.getDate())].join('-')
 }
@@ -15,7 +19,11 @@ export function dateKey(date) {
 /** 将数字补齐两位，返回字符串。 */
 function pad(number) { return String(number).padStart(2, '0') }
 
-/** 根据当月任意日期生成从周一开始的六周日历。 */
+/**
+ * 按月生成周一起始的六周日历。
+ * @param {Date} date 当月任意日期。
+ * @returns {Date[]} 包含前后补齐日期的 42 天。
+ */
 export function calendarDays(date) {
   const first = new Date(date.getFullYear(), date.getMonth(), 1)
   const offset = (first.getDay() + 6) % 7

@@ -1,4 +1,4 @@
-import { reactive, ref } from 'vue'
+import model from '../setup/table.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -14,17 +14,7 @@ export default [
     <k-table-column prop="name" label="主题" sortable/>
     <k-table-column prop="type" label="类型"/>
     <k-table-column prop="status" label="状态"><template #default="{ row }"><k-tag :tone="row.tone">{{ row.status }}</k-tag></template></k-table-column>
-  </k-table></k-space>`, function table() {
-    const style = reactive({ stripe: true, border: false, small: false, empty: false })
-    const selected = ref([])
-    const rows = [
-      { name: '晴空蓝', type: '默认主题', status: '可用', tone: 'primary' },
-      { name: '樱花粉', type: '可选主题', status: '可用', tone: 'success' },
-      { name: '蜜柑橙', type: '可选主题', status: '可用', tone: 'success' },
-      { name: '薄荷绿', type: '可选主题', status: '可用', tone: 'success' }
-    ]
-    return { selected, rows, style }
-  }),
+  </k-table></k-space>`, model),
   variant('列配置与空状态', `
   <k-switch v-model="value">只看未读</k-switch>
   <k-table size="small" border empty-text="所有消息均已读" :rows="value ? [] : [{title:'活动通知',status:'已读'}]"

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/src/style.css">
   <link rel="stylesheet" href="/demo/examples.css">
   <link rel="stylesheet" href="/demo/main.css">
-  <script type="importmap">{"imports":{"vue":"/node_modules/vue/dist/vue.esm-browser.prod.js"}}</script>
+  <script type="importmap">{"imports":{"vue":"/node_modules/vue/dist/vue.esm-browser.prod.js","kasumi-ui":"/src/index.js"}}</script>
   <script type="module" src="/demo/main.js"></script>
 </head>
 <body>
@@ -43,57 +43,57 @@
     </aside>
     <main class="content" id="top">
       <template v-if="!page">
-      <div class="hero">
-        <div class="hero-title"><h1>Kasumi <span>UI</span></h1><b>v1.0.0</b></div>
-        <p>轻盈、灵动的 Vue 3 <span>二次元组件库</span></p>
-        <k-button tone="primary" @click="panel = 'guide'"><icon name="rocket"></icon>快速开始<icon name="arrow" :size="16"></icon></k-button>
-        <i class="spark one"></i><i class="spark two"></i><i class="spark three"></i>
-      </div>
-      <section class="catalog" v-for="group in groups" :key="group.title">
-        <h2>{{ group.title }} <small>{{ group.items.length }}</small></h2>
-        <div class="catalog-grid">
-          <a v-for="item in group.items" :key="item.id" :href="pageUrl(item)" @click="jump(item, $event)">
-            <icon :name="item.icon" :size="22"></icon><span>{{ item.label }}<small>{{ item.name }}</small></span>
-          </a>
+        <div class="hero">
+          <div class="hero-title"><h1>Kasumi <span>UI</span></h1><b>v1.0.0</b></div>
+          <p>轻盈、灵动的 Vue 3 <span>二次元组件库</span></p>
+          <k-button tone="primary" @click="panel = 'guide'"><icon name="rocket"></icon>快速开始<icon name="arrow" :size="16"></icon></k-button>
+          <i class="spark one"></i><i class="spark two"></i><i class="spark three"></i>
         </div>
-      </section>
+        <section class="catalog" v-for="group in groups" :key="group.title">
+          <h2>{{ group.title }} <small>{{ group.items.length }}</small></h2>
+          <div class="catalog-grid">
+            <a v-for="item in group.items" :key="item.id" :href="pageUrl(item)" @click="jump(item, $event)">
+              <icon :name="item.icon" :size="22"></icon><span>{{ item.label }}<small>{{ item.name }}</small></span>
+            </a>
+          </div>
+        </section>
       </template>
       <p v-else-if="failed" role="alert">示例加载失败，请刷新重试。</p>
       <p v-else-if="!sections.length" role="status">正在加载示例…</p>
       <template v-else>
-      <header class="doc-heading">
-        <div><a href="/" @click="jump(null, $event)">组件总览</a> / {{ category.title }}</div>
-        <h1>{{ page.label }} <span>{{ page.name }}</span></h1>
-        <nav aria-label="本页目录">
-          <button v-for="item in sections" :key="item.id" @click="locate(item.id)">{{ item.label }}</button>
-          <button @click="locate('api')">参数 API</button>
+        <header class="doc-heading">
+          <div><a href="/" @click="jump(null, $event)">组件总览</a> / {{ category.title }}</div>
+          <h1>{{ page.label }} <span>{{ page.name }}</span></h1>
+          <nav aria-label="本页目录">
+            <button v-for="item in sections" :key="item.id" @click="locate(item.id)">{{ item.label }}</button>
+            <button @click="locate('api')">参数 API</button>
+          </nav>
+        </header>
+        <k-card v-for="item in sections" :key="item.id" :id="item.id" class="showcase">
+          <template #header>
+            <h2>{{ item.label }}</h2>
+            <button class="code-toggle" :aria-expanded="!!expanded[item.id]" @click="toggleCode(item)">
+              <icon name="code" :size="17"></icon>{{ expanded[item.id] ? '收起代码' : '查看代码' }}
+            </button>
+          </template>
+          <k-space v-if="item.id === current && reduced && (item.id === 'collapse' || item.id.startsWith('novel-'))" class="motion-hint">
+            <k-text size="small" tone="info">减少动画效果已开启，{{ item.id === 'collapse' ? '面板会立即展开或收起。' : '台词会整句显示，花朵静止。' }}</k-text>
+            <button class="k-action" @click="panel = 'theme'">主题配置</button>
+          </k-space>
+          <component :is="item.view"></component>
+          <div class="source" v-if="expanded[item.id]">
+            <button @click="copy(source(item))"><icon name="copy" :size="15"></icon>复制</button>
+            <pre class="k-scroll-style">{{ source(item) }}</pre>
+          </div>
+        </k-card>
+        <k-card id="api" class="showcase" :key="'api-'+current">
+          <template #header><h2>参数 API</h2><span>{{ page.name }}</span></template>
+          <k-table class="params" :columns="api.columns" :rows="api.rows" size="small"></k-table>
+        </k-card>
+        <nav class="page-links" aria-label="相邻组件">
+          <a v-if="index > 0" :href="pageUrl(items[index-1])" @click="jump(items[index-1], $event)">← {{ items[index-1].label }}</a>
+          <a v-if="items[index+1]" class="next" :href="pageUrl(items[index+1])" @click="jump(items[index+1], $event)">{{ items[index+1].label }} →</a>
         </nav>
-      </header>
-      <k-card v-for="item in sections" :key="item.id" :id="item.id" class="showcase">
-        <template #header>
-          <h2>{{ item.label }}</h2>
-          <button class="code-toggle" :aria-expanded="!!expanded[item.id]" @click="expanded[item.id] = !expanded[item.id]">
-            <icon name="code" :size="17"></icon>{{ expanded[item.id] ? '收起代码' : '查看代码' }}
-          </button>
-        </template>
-        <k-space v-if="item.id === current && reduced && (item.id === 'collapse' || item.id.startsWith('novel-'))" class="motion-hint">
-          <k-text size="small" tone="info">减少动画效果已开启，{{ item.id === 'collapse' ? '面板会立即展开或收起。' : '台词会整句显示，花朵静止。' }}</k-text>
-          <button class="k-action" @click="panel = 'theme'">主题配置</button>
-        </k-space>
-        <component :is="item.view"></component>
-        <div class="source" v-if="expanded[item.id]">
-          <button @click="copy(source(item))"><icon name="copy" :size="15"></icon>复制</button>
-          <pre class="k-scroll-style">{{ source(item) }}</pre>
-        </div>
-      </k-card>
-      <k-card id="api" class="showcase" :key="'api-'+current">
-        <template #header><h2>参数 API</h2><span>{{ page.name }}</span></template>
-        <k-table class="params" :columns="api.columns" :rows="api.rows" size="small"></k-table>
-      </k-card>
-      <nav class="page-links" aria-label="相邻组件">
-        <a v-if="index > 0" :href="pageUrl(items[index-1])" @click="jump(items[index-1], $event)">← {{ items[index-1].label }}</a>
-        <a v-if="items[index+1]" class="next" :href="pageUrl(items[index+1])" @click="jump(items[index+1], $event)">{{ items[index+1].label }} →</a>
-      </nav>
       </template>
     </main>
     <k-dialog :model-value="!!panel" @update:model-value="panel = ''" :title="titles[panel]" class="popup">
@@ -116,7 +116,7 @@
           <k-button v-for="(label,key) in themes" :key="key" :tone="theme === key ? 'primary' : ''" @click="changeTheme(key)">{{ label }}</k-button>
         </k-space>
         <p>组件圆角 · {{ radius }} px</p>
-        <k-slider v-model="radius" aria-label="圆角" min="0" max="14"></k-slider>
+        <k-slider v-model="radius" aria-label="圆角" :min="0" :max="14"></k-slider>
         <div class="motion-setting">
           <k-switch v-model="reduced">减少动画效果</k-switch>
           <button :disabled="motion === 'system'" @click="motion = 'system'">{{ motion === 'system' ? '跟随系统' : '恢复跟随系统' }}</button>

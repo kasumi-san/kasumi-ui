@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import model from '../setup/date.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -7,11 +7,7 @@ export default [
     <k-date-picker v-model="date" clearable/>
     <k-date-picker v-model="weekday" :disabled-date="d => [0, 6].includes(d.getDay())" placeholder="仅工作日"/>
     <k-date-picker disabled placeholder="不可选"/>
-  </k-space>`, function dates() {
-    const date = ref('')
-    const weekday = ref('')
-    return { date, weekday }
-  }),
+  </k-space>`, model),
   variant('限制日期范围', `
   <k-space>
     <k-date-picker v-model="value" min="2026-04-01" max="2026-04-15"/>

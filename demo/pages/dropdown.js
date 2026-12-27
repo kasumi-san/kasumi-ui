@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import model from '../setup/dropdown.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -13,10 +13,7 @@ export default [
       </k-dropdown-menu></template>
     </k-dropdown>
     当前操作：{{ command }}
-  </k-space>`, function dropdownDemo() {
-    const command = ref('无')
-    return { command }
-  }),
+  </k-space>`, model),
   variant('悬停展开', `
   <k-dropdown trigger="hover" placement="top" @command="value = $event">
     <k-button>排序：{{ value }}</k-button>

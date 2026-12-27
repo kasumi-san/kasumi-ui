@@ -1,5 +1,4 @@
-import { ref } from 'vue'
-import { toneNames } from '../../src/theme.js'
+import model from '../setup/tag.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -14,11 +13,7 @@ export default [
       </transition-group>
       <k-button size="small" @click="tags = ['樱花', '晴空', '星辰']">重置</k-button>
     </k-space>
-  </k-space>`, function tagsDemo() {
-    const tones = toneNames
-    const tags = ref(['樱花', '晴空', '星辰'])
-    return { tones, tags }
-  }),
+  </k-space>`, model),
   variant('动态增删', `
   <k-space>
     <k-tag v-for="n in value" :key="n" tone="success" closable @close="value.splice(value.indexOf(n),1)">标签 {{ n }}</k-tag>

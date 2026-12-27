@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import model from '../setup/select.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -16,20 +16,7 @@ export default [
     </div>
     <div><small>小尺寸</small><k-select v-model="small" size="small" :options="options"/></div>
     <div><small>大尺寸</small><k-select v-model="large" size="large" :options="options"/></div>
-  </div>`, function select() {
-    const options = [
-      { label: '春日樱花', value: 0, icon: 'heart' },
-      { label: '盛夏晴空', value: 1, icon: 'sun' },
-      { label: '秋日红叶', value: 2, icon: 'star' },
-      { label: '冬日初雪', value: 3, icon: 'moon', disabled: true }
-    ]
-    const value = ref(1)
-    const search = ref(null)
-    const many = ref([0, 2])
-    const small = ref(0)
-    const large = ref(null)
-    return { value, options, search, many, small, large }
-  }),
+  </div>`, model),
   variant('异步加载与空状态', `
   <k-space>
     <k-switch v-model="value">加载中</k-switch>

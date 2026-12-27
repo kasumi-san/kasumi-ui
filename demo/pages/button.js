@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import model from '../setup/button.js'
 import { section, variant } from '../sections.js'
 
 export default [
@@ -39,10 +39,7 @@ export default [
       <k-button loading>加载中</k-button>
       <k-button disabled>禁用按钮</k-button>
     </k-space>
-  </div>`, function buttons() {
-    const liked = ref(false)
-    return { liked }
-  }),
+  </div>`, model),
   variant('尺寸与形状', `
   <k-space vertical>
     <k-switch v-model="value">胶囊圆角</k-switch>

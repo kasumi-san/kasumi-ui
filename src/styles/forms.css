@@ -1,6 +1,6 @@
 .k-form fieldset { border: 0; min-width: 0; margin: 0; padding: 0; display: grid; gap: 18px; }
 .k-form fieldset.is-inline { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
-.k-form-item { display: grid; gap: 8px; grid-template-columns: var(--label-width, minmax(0,1fr)); align-items: baseline; }
+.k-form-item { display: grid; gap: 8px; grid-template-columns: var(--form-columns, minmax(0,1fr)); align-items: baseline; }
 .k-form-item > div { min-width: 0; }
 .k-form-item > div:only-child { grid-column: 1/-1; }
 .k-form-item b, .k-form-item [role=alert] { color: var(--k-danger); }
@@ -19,7 +19,6 @@
   background: var(--k-surface);
   color: var(--k-muted);
   font-size: var(--font, 14px);
-  transition: border-color .18s, box-shadow .18s;
 }
 :is(.k-field, .k-select-box, .k-number):hover { border-color: var(--k-info); }
 :is(.k-field, .k-select-box, .k-number):focus-within, .k-select.is-open .k-select-box {
@@ -63,7 +62,6 @@
   cursor: pointer;
   font-size: var(--font, 14px);
   color: var(--k-text);
-  transition: color .16s, background .16s, border-color .16s;
 }
 .k-choice input {
   appearance: none;
@@ -79,7 +77,6 @@
   border-radius: 4px;
   border: 1px solid color-mix(in srgb, var(--k-info) 60%, var(--k-line));
   background: var(--k-surface);
-  transition: background .16s, border-color .16s, box-shadow .16s;
 }
 .k-choice input[type=radio] { border-radius: 50%; }
 .k-choice input::before { content: ''; transform: scale(0); transition: transform calc(.15s * var(--k-motion-scale)); }
