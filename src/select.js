@@ -2,7 +2,7 @@ import { computed, h, mergeProps, nextTick, ref, useId, watch } from 'vue'
 import { KIcon } from './icons.js'
 import { closeControl } from './close.js'
 import { transition } from './motion.js'
-import { observeViewport, viewportBounds } from './viewport.js'
+import { mountLayer } from './viewport.js'
 import { children, declaration } from './slots.js'
 
 export const KOption = declaration('KOption')
@@ -31,7 +31,6 @@ const SelectControl = {
     const input = ref(null)
     const list = ref(null)
     const open = ref(false)
-    const above = ref(false)
     const query = ref('')
     const active = ref(-1)
     const values = computed(() => {
@@ -53,21 +52,17 @@ const SelectControl = {
     /** 将索引设为键盘活动项，并在更新后滚入面板可视区。 */
     function highlight(index) {
       active.value = index
-      nextTick(() => list.value?.children[index]?.scrollIntoView({ block: 'nearest' }))
-    }
-
-    /** 按实际可见区域更新下拉方向和可用高度，兼容软键盘和屏幕旋转。 */
-    function position() {
-      if (!input.value || !list.value) return
-      const rect = input.value.parentElement.getBoundingClientRect()
-      const { top, bottom } = viewportBounds()
-      const below = bottom - rect.bottom
-      const upper = rect.top - top
-      above.value = below < 244 && upper > below
-      list.value.style.setProperty('--available', `${Math.max(44, (above.value ? upper : below) - 14)}px`)
+      nextTick(() => {
+        const el = list.value
+        const row = el?.children[index]
+        if (!row) return
+        const bottom = row.offsetTop + row.offsetHeight
+        if (row.offsetTop < el.scrollTop) el.scrollTop = row.offsetTop
+        else if (bottom > el.scrollTop + el.clientHeight) el.scrollTop = bottom - el.clientHeight
+      })
     }
     watch(list, (el, _, cleanup) => {
-      if (el) cleanup(observeViewport(position, input.value.parentElement))
+      if (el) cleanup(mountLayer(input.value.parentElement, el, { matchWidth: true, dismiss: () => show(false) }))
     }, { flush: 'post' })
 
     /** 根据目标状态开合列表并复位检索，无返回值。 */
@@ -192,7 +187,7 @@ const SelectControl = {
         props.name && selected.value.map(item => h('input', { key: item.value, type: 'hidden', name: props.name, value: item.value, disabled: props.disabled })),
         transition('k-pop', open.value && h('div', {
           ref: list, id, role: 'listbox', 'aria-multiselectable': props.multiple,
-          class: ['k-options', { 'is-above': above.value }], onMousedown: event => event.preventDefault()
+          class: 'k-options', onMousedown: event => event.preventDefault()
         }, matches.value.length ? matches.value.map(option) : h('div', { class: 'k-no-options' },
           props.loading ? '加载中…' : slots.empty?.() ?? props.emptyText)))
       ])

@@ -26,7 +26,7 @@ const options = [
 
 KSelect 采用组合框与自绘列表，以便主题化选中标记、禁用项、标签和搜索结果。`options` 要求唯一的字符串、数字或布尔 value，单选绑定一个值，多选绑定数组。`multipleLimit` 为正时限制最多选择数量，达到限制仍可取消已选项。`name` 会为选中项生成同名隐藏表单字段。`clearable` 清空后单选为 null、多选为 []。`loading` 显示加载状态，`emptyText` 设置无匹配提示，`#option` 接收 `{item, checked}`，`#empty` 替换无结果内容。
 
-点击或按方向键展开，输入文字按 label 筛选（需 `filterable`），上下键循环定位，Enter 选择，Esc 或焦点移出时关闭。菜单根据视口余量选择上方或下方，挂载在控件内，父容器应允许溢出。事件：`change` 发送新值，`clear` 通知清空，`visible-change` 发送展开布尔值。
+点击或按方向键展开，输入文字按 label 筛选（需 `filterable`），上下键循环定位，Enter 选择，Esc 或焦点移出时关闭。菜单根据视口余量选择上方或下方，通过原生 Popover 顶层绘制，保留原表单与主题归属。事件：`change` 发送新值，`clear` 通知清空，`visible-change` 发送展开布尔值。
 
 ## 单选、复选与开关
 

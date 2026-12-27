@@ -89,9 +89,68 @@ async function forms() {
   }
 }
 
+/** 在裁剪容器、滤镜和原生模态框内验证定位、点击和键盘关闭，返回测试任务。 */
+async function layers() {
+  const items = Array.from({ length: 12 }, (_, value) => ({ label: `选项${value}`, value }))
+  const value = ref(null)
+  await mount(() => h(K.KTable, { columns: [{ key: 'a' }], rows: [{ id: 1 }] }, {
+    a: () => h(K.KSelect, { options: items, 'onUpdate:modelValue': v => { value.value = v } })
+  }))
+  find('.k-select-box').click()
+  await paint()
+  const option = find('[role=option]:nth-child(3)')
+  const rect = option.getBoundingClientRect()
+  const hit = document.elementFromPoint(rect.left + 12, rect.top + 12)
+  check(option.contains(hit), '表格外部选项命中')
+  hit.click()
+  check(value.value === 2, '表格内下拉可选')
+  const open = ref(true)
+  const events = []
+  await mount(() => h(K.KDialog, {
+    modelValue: open.value, 'onUpdate:modelValue': v => { open.value = v }, onClose: action => events.push(action)
+  }, () => [h(K.KNovelDialog, { waitForChoice: true }, () => h(K.KPopover, {}, {
+    reference: () => h('button', '浮层'), default: () => h('button', '内部按钮')
+  })), h('form', { method: 'dialog' }, [h('button', '提交')])]))
+  await paint()
+  find('.k-trigger button').click()
+  await paint()
+  const anchor = find('.k-float').getBoundingClientRect()
+  const popup = find('.k-floating')
+  const box = popup.getBoundingClientRect()
+  check(Math.abs(box.left - anchor.left) < 4 && popup.contains(document.elementFromPoint(box.left + 5, box.top + 5)), '模态滤镜内浮层定位与命中')
+  popup.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+  await nextTick()
+  check(find('dialog').open && find('.k-trigger').getAttribute('aria-expanded') === 'false', 'Esc 只关内层')
+  find('form button').click()
+  await paint()
+  check(!open.value && events.join() === 'confirm', '原生 dialog 表单同步且不重复关闭')
+  open.value = true
+  await nextTick()
+  find('dialog').close()
+  await paint()
+  check(!open.value && events.join() === 'confirm,cancel', '外部原生关闭同步')
+}
+
+/** 验证命令式消息框的守卫和回调，无入参，返回测试任务。 */
+async function boxes() {
+  let allowed = false
+  const events = []
+  const result = K.KMessageBox.alert('测试', { beforeClose: () => allowed, onClose: v => events.push(v) })
+  const ok = document.querySelector('dialog:modal footer button')
+  ok.click()
+  await paint()
+  check(!events.length && ok.closest('dialog').open, '消息框确认尊重关闭守卫')
+  allowed = true
+  ok.click()
+  check(await result === 'confirm' && events.join() === 'confirm', '消息框回调只触发一次')
+}
+
+document.documentElement.dataset.kMotion = 'reduce'
 try {
   await inputs()
   await forms()
+  await layers()
+  await boxes()
   results.textContent = `通过 ${passed.length} 项\n${passed.join('\n')}`
 } catch (error) {
   results.textContent = `失败：${error.stack}`

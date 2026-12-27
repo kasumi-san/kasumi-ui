@@ -1,4 +1,5 @@
-import { h, ref, watch, onMounted, Teleport } from 'vue'
+import { h, ref, watch, onMounted, onBeforeUnmount, Teleport, useId } from 'vue'
+import { mountLayer } from './viewport.js'
 import { KButton } from './basic.js'
 import { KIcon } from './icons.js'
 import { closeControl } from './close.js'
@@ -85,13 +86,14 @@ export const KDialog = {
       } else dialog.value.close()
     }
     /** 按操作来源执行关闭守卫，只有当前弹窗的允许结果才能关闭。 */
-    async function close(action = 'cancel') {
+    async function close(action = 'cancel', returnValue) {
       if (pending.value) return
       const token = version
       pending.value = true
       try {
         if (props.beforeClose && await props.beforeClose(action) === false) return
         if (token !== version) return
+        if (returnValue !== undefined) dialog.value.returnValue = returnValue
         if (action === 'confirm') emit('confirm')
         emit('update:modelValue', false)
         emit('close', action)
@@ -102,10 +104,26 @@ export const KDialog = {
       }
     }
     onMounted(sync)
+    onBeforeUnmount(() => { version++ })
     watch(() => props.modelValue, sync, { flush: 'post' })
     return () => h('dialog', {
       ref: dialog, class: ['k-dialog', { 'is-fullscreen': props.fullscreen }], 'aria-label': props.title,
-      style: props.fullscreen ? {} : { width: props.width, maxWidth: '92vw' },
+      style: props.fullscreen ? {} : { width: props.width },
+      onSubmit: event => {
+        if (event.defaultPrevented || event.target.closest('dialog') !== dialog.value) return
+        const button = event.submitter
+        const method = button?.hasAttribute('formmethod') ? button.formMethod : event.target.method
+        if (method !== 'dialog') return
+        event.preventDefault()
+        close('confirm', button?.value ?? '')
+      },
+      onClose: () => {
+        if (!props.modelValue || !dialog.value || dialog.value.open) return
+        version++
+        pending.value = false
+        emit('update:modelValue', false)
+        emit('close', 'cancel')
+      },
       onClick: event => {
         if (!props.closeOnClickModal || event.target !== event.currentTarget) return
         const rect = event.currentTarget.getBoundingClientRect()
@@ -121,7 +139,7 @@ export const KDialog = {
         onPointermove: move, onLostpointercapture: () => { drag = null }
       }, [props.title, props.showClose && closeControl('关闭', () => close())]),
       slots.default?.(),
-      h('footer', slots.footer?.({ close: () => close() }) ?? [
+      h('footer', slots.footer?.({ close: () => close(), confirm: () => close('confirm'), pending: pending.value }) ?? [
         h(KButton, { onClick: () => close() }, () => props.cancelText ?? '取消'),
         h(KButton, { tone: 'primary', loading: pending.value, onClick: () => close('confirm') }, () => props.confirmText ?? '确定')
       ])
@@ -133,9 +151,29 @@ export const KTooltip = {
   props: { text: String, placement: String, light: Boolean, disabled: Boolean },
   /** 从提示文本及触发器插槽创建悬停与焦点提示。 */
   setup(props, { slots }) {
-    return () => h('span', { class: 'k-tooltip', tabindex: 0, 'aria-label': props.text }, [
-      slots.default?.(), !props.disabled && h('span', {
-        role: 'tooltip', class: [props.placement && `is-${props.placement}`, { 'is-light': props.light }]
+    const root = ref(null)
+    const tip = ref(null)
+    const hover = ref(false)
+    const focus = ref(false)
+    const id = useId()
+    /** 清除提示的交互状态，无参数和返回值。 */
+    function dismiss() { hover.value = focus.value = false }
+    watch(tip, (el, _, cleanup) => {
+      if (el) cleanup(mountLayer(root.value, el, { placement: () => props.placement || 'top', center: true, dismiss }))
+    }, { flush: 'post' })
+    return () => h('span', {
+      ref: root, class: 'k-tooltip', tabindex: 0, 'aria-describedby': tip.value ? id : undefined,
+      onMouseenter: () => { hover.value = true }, onMouseleave: () => { hover.value = false },
+      onFocusin: () => { focus.value = true }, onFocusout: () => { focus.value = false },
+      onKeydown: event => {
+        if (event.key !== 'Escape' || !tip.value) return
+        event.preventDefault()
+        event.stopPropagation()
+        dismiss()
+      }
+    }, [
+      slots.default?.(), !props.disabled && (hover.value || focus.value) && h('span', {
+        ref: tip, id, role: 'tooltip', class: { 'is-light': props.light }
       }, slots.content?.() ?? props.text)
     ])
   }

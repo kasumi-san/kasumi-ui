@@ -106,6 +106,10 @@ function choose(value) {
 
 ## 表单与交互
 
+气泡、下拉、选择器及文字提示共享 `viewport.js` 的顶层定位。支持原生 Popover API 的浏览器使用 manual 模式，避免祖先滤镜改变坐标系、表格溢出裁剪和模态框外部不可交互；旧浏览器退回普通 fixed，需避开裁剪和变换祖先。滚动与尺寸变化按帧合并。
+
+`KDialog` 保持受控。内部原生 `method="dialog"` 提交按确认动作通过 `beforeClose`，直接调用原生 `close()` 则以取消动作回写（此时浏览器已关闭，无法再拦截）。页脚插槽接收 `{ close, confirm, pending }`。`KMessageBox` 同样走关闭守卫，支持 `footer` 函数、`onClose(action)`、`inputValue` 和 `inputPlaceholder`；Promise 在动作确定时结算，离场完成后销毁宿主。
+
 以下双向绑定均为 `modelValue` 与 `update:modelValue`。布尔属性使用 `:属性="false"` 显式关闭。
 
 - forms：输入、数字、下拉选择、单选、复选、开关与滑块，详见[表单组件与键盘交互](forms.md)。

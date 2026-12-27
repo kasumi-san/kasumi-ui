@@ -10,7 +10,7 @@
   max-width: calc(100vw - 24px);
   overflow-wrap: anywhere;
 }
-.k-floating { position: fixed; z-index: 1100; width: max-content; max-height: 75dvh; overflow: auto; }
+.k-floating { position: fixed; inset: auto; margin: 0; z-index: 1100; width: max-content; max-height: 75dvh; overflow: auto; }
 .k-floating strong, .k-toast strong { display: block; color: var(--k-ink); margin-bottom: 6px; }
 .k-confirm-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 .k-stack {
@@ -48,7 +48,7 @@
   transition-duration: var(--k-duration-slow);
 }
 .k-drawer.from-left { inset: 0 auto 0 0; --exit: -100% 0; }
-.k-drawer:is(.from-top,.from-bottom) { width: 100vw; max-width: 100vw !important; height: var(--drawer-size); inset: 0 0 auto; --exit: 0 -100%; }
+.k-drawer:is(.from-top,.from-bottom) { width: 100vw; max-width: 100vw; height: var(--drawer-size); inset: 0 0 auto; --exit: 0 -100%; }
 .k-drawer.from-bottom { inset: auto 0 0; --exit: 0 100%; }
 .k-dialog.k-drawer:not([open]) { translate: var(--exit); scale: 1; }
 @starting-style {

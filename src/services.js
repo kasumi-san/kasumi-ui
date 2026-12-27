@@ -85,24 +85,43 @@ function box(type, message, title, options = {}) {
   if (typeof title === 'object') { options = title; title = options.title }
   return new Promise((resolve, reject) => {
     const host = document.createElement('div')
-    const value = ref(options.inputValue ?? '')
+    const { inputValue, inputPlaceholder, footer, onClose, ...config } = options
+    const value = ref(inputValue ?? '')
+    const visible = ref(true)
+    const dialogProps = Object.fromEntries(Object.entries(config).filter(([key]) =>
+      Object.hasOwn(KDialog.props, key) || ['onConfirm', 'onError', 'class', 'style'].includes(key)))
     document.body.append(host)
     /** 结束弹窗并释放 Vue 根节点，按动作完成 Promise。 */
-    function finish(action) {
-      render(null, host)
-      host.remove()
+    async function finish(action) {
+      if (!visible.value) return
+      visible.value = false
       if (action === 'confirm') resolve(type === 'prompt' ? { value: value.value, action } : action)
       else reject('cancel')
+      try {
+        onClose?.(action)
+      } finally {
+        await nextTick()
+        const animations = host.querySelector('dialog')?.getAnimations?.() ?? []
+        await Promise.allSettled(animations.filter(a => a.transitionProperty).map(a => a.finished))
+        render(null, host)
+        host.remove()
+      }
     }
-    render(h(KDialog, {
-      ...options, modelValue: true, title: title || '提示', onClose: finish
-    }, {
-      default: () => [message, type === 'prompt' && h(KInput, {
-        autofocus: true, modelValue: value.value, placeholder: options.inputPlaceholder,
-        'aria-label': message, 'onUpdate:modelValue': next => { value.value = next },
-        onKeydown: event => { if (event.key === 'Enter' && !event.isComposing) event.target.closest('dialog').querySelector('footer .k-primary').click() }
-      })],
-      ...(type === 'alert' ? { footer: () => h('button', { class: 'k-button k-primary', type: 'button', onClick: () => finish('confirm') }, options.confirmText ?? '确定') } : {})
+    const slots = {
+      default: () => [message, type === 'prompt' && h('form', { method: 'dialog' }, h(KInput, {
+        autofocus: true, modelValue: value.value, placeholder: inputPlaceholder,
+        'aria-label': message, 'onUpdate:modelValue': next => { value.value = next }
+      }))]
+    }
+    if (typeof footer === 'function') slots.footer = footer
+    else if (type === 'alert') slots.footer = ({ confirm, pending }) => h('button', {
+      class: 'k-button k-primary', type: 'button', disabled: pending, onClick: confirm
+    }, options.confirmText ?? '确定')
+    render(h({
+      /** 通过受控状态驱动提示框及其离场，无入参，返回弹窗节点。 */
+      render() {
+        return h(KDialog, { ...dialogProps, modelValue: visible.value, title: title || '提示', onClose: finish }, slots)
+      }
     }), host)
   })
 }

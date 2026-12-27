@@ -9,7 +9,6 @@
 .k-slide-enter-from, .k-slide-leave-to { transform: translateY(-8px); }
 .k-pop-leave-active, .k-fade-leave-active, .k-slide-leave-active { pointer-events: none; }
 .k-options { transform-origin: top; }
-.k-options.is-above { transform-origin: bottom; }
 @keyframes k-appear { from { opacity: 0; } }
 @keyframes k-bump { from { scale: .65; opacity: 0; } }
 @keyframes k-rise { from { opacity: 0; translate: 0 5px; } }
@@ -86,7 +85,7 @@
   transition: opacity var(--k-duration-normal), translate var(--k-duration-normal), scale var(--k-duration-normal),
     display var(--k-duration-normal) allow-discrete, overlay var(--k-duration-normal) allow-discrete;
 }
-.k-dialog:not([open]), .k-tooltip:not(:hover,:focus-within) [role=tooltip] { opacity: 0; translate: 0 6px; scale: .97; }
+.k-dialog:not([open]) { opacity: 0; translate: 0 6px; scale: .97; }
 .k-dialog::backdrop { transition: opacity var(--k-duration-normal), display var(--k-duration-normal) allow-discrete, overlay var(--k-duration-normal) allow-discrete; }
 .k-dialog:not([open])::backdrop { opacity: 0; }
 @starting-style {

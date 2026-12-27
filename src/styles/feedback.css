@@ -4,6 +4,7 @@
 .k-alert > .k-remove svg, .k-dialog > header > .k-remove svg { width: 18px; height: 18px; }
 .k-dialog {
   width: min(420px, 90vw);
+  max-width: 92vw;
   padding: 24px;
   border: 0;
   border-radius: 10px;
@@ -20,11 +21,10 @@
 .k-dialog footer:empty { display: none; }
 .k-tooltip { display: inline-flex; position: relative; }
 .k-tooltip [role=tooltip] {
-  display: none;
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 8px);
-  transform: translateX(-50%);
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
   white-space: nowrap;
   background: var(--k-ink);
   color: var(--k-surface);
@@ -32,8 +32,6 @@
   border-radius: var(--k-radius);
   z-index: 1;
 }
-.k-tooltip:is(:hover,:focus-within) [role=tooltip] { display: block; }
-.k-tooltip [role=tooltip].is-bottom { bottom: auto; top: calc(100% + 8px); }
 .k-tooltip [role=tooltip].is-light { background: var(--k-surface); color: var(--k-text); border: 1px solid var(--k-line); box-shadow: var(--k-shadow); }
 .k-alert > div { flex: 1; }
 .k-alert strong { display: block; margin-bottom: 4px; }
