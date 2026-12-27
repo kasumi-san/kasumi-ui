@@ -802,8 +802,7 @@ const novel = [
   <div class="novel-scene">
     <k-novel-dialog :speaker="lines[step].speaker" :text="lines[step].text" :interval="65"
       @next="step = (step + 1) % lines.length" />
-  </div>
-  <p>点击对话框补全台词，花朵出现后再点继续。聚焦后也可以按空格或回车。</p>`, function novelDialog() {
+  </div>`, function novelDialog() {
     const step = ref(0)
     const page = ref(0)
     const stamp = ref(false)
@@ -837,8 +836,7 @@ const novel = [
   <div class="novel-scene">
     <k-novel-choices v-if="!route" :options="options" :tone="tone" @select="route = $event" />
     <k-novel-dialog v-else speaker="小霞" :text="replies[route]" @next="route = ''" />
-  </div>
-  <p>选择去向，读完回应后点击对话框重新选择。</p>`, function novelChoices() {
+  </div>`, function novelChoices() {
     const route = ref('')
     const palette = ref(false)
     const tone = ref('primary')
