@@ -1,0 +1,37 @@
+# 表单组件
+
+从 `kasumi-ui/forms` 导入或注册插件，加载 `kasumi-ui/style.css`。所有控件支持 `disabled` 和 `v-model`，小号、大号用 `size="small"`、`size="large"`（滑块按容器宽度自适应）。`tone` 取值见[基础组件](components.md)。
+
+## 下拉选择
+
+```vue
+<script setup>
+import { ref } from 'vue'
+const picked = ref([0])
+const options = [
+  { label: '晴空', value: 0 }, { label: '樱花', value: 1 },
+  { label: '未开放', value: 2, disabled: true }
+]
+</script>
+
+<template>
+  <k-select v-model="picked" :options="options" multiple filterable clearable
+    :multiple-limit="2" placeholder="选择主题" />
+</template>
+```
+
+KSelect 采用组合框与自绘列表，以便主题化选中标记、禁用项、标签和搜索结果。`options` 要求唯一的字符串、数字或布尔 value，单选绑定一个值，多选绑定数组。`multipleLimit` 为正时限制最多选择数量，达到限制仍可取消已选项。`name` 会为选中项生成同名隐藏表单字段。`clearable` 清空后单选为 null、多选为 []。`loading` 显示加载状态，`emptyText` 设置无匹配提示，`#option` 接收 `{item, checked}`，`#empty` 替换无结果内容。
+
+点击或按方向键展开，输入文字按 label 筛选（需 `filterable`），上下键循环定位，Enter 选择，Esc 或焦点移出时关闭。菜单根据视口余量选择上方或下方，挂载在控件内，父容器应允许溢出。事件：`change` 发送新值，`clear` 通知清空，`visible-change` 发送展开布尔值。
+
+## 单选、复选与开关
+
+KRadio 用 `value` 对比当前模型，同组使用相同 `name`。KCheckbox 支持布尔值或按 `value` 增删的数组；`indeterminate` 显示半选，由父层根据已选数计算。两者均可使用 `border`、`button`、`tone`。自绘外观保留原生 input 以支持 Tab、空格和同名单选方向键。
+
+KRadioGroup 和 KCheckboxGroup 传入与 KSelect 相同的 `options`，共享组级 `name`、`disabled`、`size`、`tone`、`vertical`、`border`、`button`。复选组用数组绑定，`min`、`max` 限制数量。KSwitch 绑定布尔值，支持 `tone`、`activeText`、`inactiveText` 和 `loading`，默认插槽优先。选择和开关变化同时触发 `change`。
+
+## 输入与滑动
+
+- KInput、KTextarea 绑定字符串，原生属性与输入事件传给内部控件，class 和 style 放在外层。`prefixIcon`、`suffixIcon` 使用图标名，`clearable` 清空时发出 clear，`showCount` 配合 `maxlength` 显示计数。
+- KInputNumber 绑定数字。点击加减或提交输入后按 `precision`（0–20，默认 10）舍入，再限制在 `min` 和 `max` 之间。`step` 默认 1，上下限默认不限制。
+- KSlider 绑定数值，可传 `tone`、`min`、`max` 和原生 `step`，范围默认 0–100。

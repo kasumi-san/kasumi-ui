@@ -1,34 +1,138 @@
-.k-field {
+@import './select.css';
+
+.k-field, .k-select-box, .k-number {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--height, 38px);
   width: 100%;
-  padding: 9px 12px;
+  padding: 5px 12px;
   border-radius: var(--k-radius);
-  border: 1px solid var(--k-line);
+  border: 1px solid color-mix(in srgb, var(--k-line) 78%, var(--k-muted));
   background: var(--k-surface);
+  color: var(--k-muted);
+  font-size: var(--font, 14px);
+  transition: border-color .18s, box-shadow .18s;
+}
+:is(.k-field, .k-select-box, .k-number):hover { border-color: var(--k-info); }
+:is(.k-field, .k-select-box, .k-number):focus-within, .k-select.is-open .k-select-box {
+  border-color: var(--k-primary);
+  box-shadow: 0 0 0 3px var(--k-soft);
+}
+:is(.k-field, .k-select-box, .k-number):has(input:disabled, textarea:disabled) {
+  background: var(--k-bg);
+  border-color: var(--k-line);
+  opacity: .68;
+  cursor: not-allowed;
+}
+:is(.k-field, .k-select-box, .k-number) :is(input, textarea) {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
   color: var(--k-text);
+  border: 0;
+  padding: 0;
+  outline: 0;
   font: inherit;
+  line-height: 1.6;
   resize: vertical;
 }
-.k-field:focus { outline: 0; border-color: var(--k-primary); box-shadow: 0 0 0 3px var(--k-soft); }
-.k-choice { display: inline-flex; gap: 7px; align-items: center; cursor: pointer; }
-.k-choice input, .k-slider { accent-color: var(--k-primary); cursor: inherit; margin: 0; }
-.k-choice input { width: 16px; height: 16px; }
-.k-choice input[role=switch] {
+:is(.k-field, .k-select-box, .k-number) :is(input, textarea):disabled { cursor: not-allowed; }
+:is(.k-field, .k-select-box) ::placeholder { color: var(--k-muted); opacity: .78; }
+.k-field:has(textarea) { align-items: flex-end; }
+.k-field input[type=search]::-webkit-search-cancel-button { appearance: none; }
+.k-number { display: inline-flex; width: 164px; max-width: 100%; padding: 0; align-items: stretch; overflow: hidden; }
+.k-number input { text-align: center; appearance: textfield; }
+.k-number input::-webkit-inner-spin-button { appearance: none; }
+.k-number button { width: var(--height, 36px); border: 0; color: var(--k-text); background: var(--k-bg); font-size: 18px; cursor: pointer; }
+.k-number button:enabled:hover { background: var(--k-soft); color: var(--k-primary); }
+.k-number button:disabled { opacity: .48; cursor: not-allowed; }
+.k-choices, .k-choice { display: inline-flex; align-items: center; gap: 8px; }
+.k-choices { gap: 12px 20px; flex-wrap: wrap; }
+.k-choices.is-vertical { flex-direction: column; align-items: flex-start; }
+.k-choices:has(.is-button, .is-bordered) { gap: 8px; }
+.k-choice {
+  --accent: var(--tone, var(--k-primary));
+  cursor: pointer;
+  font-size: var(--font, 14px);
+  color: var(--k-text);
+  transition: color .16s, background .16s, border-color .16s;
+}
+.k-choice input {
   appearance: none;
-  width: 38px;
-  height: 22px;
-  border-radius: 12px;
-  padding: 3px;
-  background: var(--k-info);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  cursor: inherit;
+  margin: 0;
+  width: 1.16em;
+  height: 1.16em;
+  font: inherit;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--k-info) 60%, var(--k-line));
+  background: var(--k-surface);
+  transition: background .16s, border-color .16s, box-shadow .16s;
 }
-.k-choice input[role=switch]::before {
-  content: '';
-  display: block;
+.k-choice input[type=radio] { border-radius: 50%; }
+.k-choice input::before { content: ''; transform: scale(0); transition: transform .15s; }
+.k-choice input[type=radio]::before { width: .52em; height: .52em; border-radius: 50%; background: white; }
+.k-choice input[type=checkbox]:not([role])::before {
+  width: .72em;
+  height: .58em;
   background: white;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  transition: transform .2s;
+  clip-path: polygon(0 48%,14% 31%,39% 57%,86% 0,100% 15%,40% 95%);
 }
-.k-choice input[role=switch]:checked { background: var(--k-primary); }
-.k-choice input[role=switch]:checked::before { transform: translateX(16px); }
-.k-slider { width: 100%; cursor: pointer; }
+.k-choice input[type=checkbox]:not([role]):indeterminate::before { clip-path: inset(37% 0 37%); }
+.k-choice input:is(:checked,[type=checkbox]:indeterminate) { background: var(--accent); border-color: var(--accent); }
+.k-choice input:is(:checked,[type=checkbox]:indeterminate)::before { transform: scale(1); }
+.k-choice:hover input:enabled { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent); }
+.k-choice:has(:checked), .k-choice:hover:has(:enabled) { color: var(--accent); }
+.k-choice:is(.is-bordered,.is-button) {
+  padding: 0 14px;
+  min-height: var(--height, 36px);
+  border-radius: var(--k-radius);
+  border: 1px solid var(--k-line);
+}
+.k-choice:is(.is-bordered,.is-button):is(:hover:has(:enabled),:has(:checked)) { border-color: currentColor; }
+.k-choice.is-bordered:has(:checked) { background: color-mix(in srgb, var(--accent) 7%, var(--k-surface)); }
+.k-choice.is-button input { position: absolute; opacity: 0; }
+.k-choice.is-button:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.k-choice.is-button:has(:checked) { color: white; background: var(--accent); border-color: var(--accent); }
+.k-choice input[role=switch] {
+  width: 2.8em;
+  height: 1.56em;
+  border-radius: 2em;
+  padding: .2em;
+  justify-items: start;
+  border: 0;
+}
+.k-choice input[role=switch]:not(:checked) { background: color-mix(in srgb, var(--k-info) 54%, var(--k-line)); }
+.k-choice input[role=switch]::before {
+  width: 1.16em;
+  height: 1.16em;
+  border-radius: 50%;
+  transform: none;
+  background: white;
+  box-shadow: 0 1px 4px #13245435;
+}
+.k-choice input[role=switch]:checked::before { transform: translateX(1.24em); }
+.k-slider {
+  --accent: var(--tone, var(--k-primary));
+  appearance: none;
+  width: 100%;
+  margin: 0;
+  height: 24px;
+  border: 0;
+  background: linear-gradient(to right, var(--accent) var(--progress), var(--k-line) var(--progress)) center / 100% 6px no-repeat;
+  cursor: pointer;
+}
+.k-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: var(--k-surface);
+  box-shadow: 0 2px 5px #15285924;
+}
+.k-slider::-moz-range-thumb { background: var(--k-surface); border: 3px solid var(--accent); border-radius: 50%; }

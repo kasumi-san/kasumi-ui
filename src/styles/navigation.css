@@ -1,5 +1,5 @@
 .k-crumb, .k-tabs, .k-pages { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.k-crumb > * + *::before { content: '/'; margin-right: 10px; color: var(--k-info); }
+.k-crumb > * + *::before { content: var(--separator); margin-right: 10px; color: var(--k-info); }
 .k-tabs { border-bottom: 1px solid var(--k-line); margin-bottom: 16px; }
 .k-tabs button, .k-pages button {
   font: inherit;
@@ -10,7 +10,23 @@
   border: 0;
   border-bottom: 2px solid transparent;
 }
-.k-tabs [aria-pressed=true] { border-color: var(--k-primary); color: var(--k-primary); }
+.k-tabs button { display: inline-flex; justify-content: center; align-items: center; gap: 6px; font-size: var(--font, 14px); min-height: var(--height, 40px); padding: 5px 12px; }
+.k-tabs button:enabled:hover { color: var(--k-primary); }
+.k-tabs [aria-selected=true] { border-color: var(--k-primary); color: var(--k-primary); font-weight: 600; }
+.k-tabs.is-stretch button { flex: 1; }
+.k-tabs.is-card { gap: 4px; }
+.k-tabs.is-card button { border: 1px solid var(--k-line); border-bottom: 0; border-radius: var(--k-radius) var(--k-radius) 0 0; }
+.k-tabs.is-card [aria-selected=true] { background: var(--k-soft); }
+.k-tabs.is-segment { width: fit-content; padding: 4px; gap: 3px; background: var(--k-bg); border: 0; border-radius: var(--k-radius); }
+.k-tabs.is-segment.is-stretch { width: 100%; }
+.k-tabs.is-segment button { border: 0; border-radius: var(--k-radius); min-height: var(--height, 32px); }
+.k-tabs.is-segment [aria-selected=true] { background: var(--k-surface); }
+.k-tabset.is-vertical { display: flex; gap: 18px; }
+.k-tabset.is-vertical .k-tabs { flex-direction: column; align-items: stretch; margin: 0; border-bottom: 0; }
+.k-tabset.is-vertical .k-tabs:not(.is-segment,.is-card) button { border-left: 2px solid transparent; border-bottom: none; }
+.k-tabset.is-vertical .k-tabs:not(.is-segment,.is-card) [aria-selected=true] { border-color: currentColor; }
+.k-pages { font-size: var(--font, 14px); }
+.k-pages.k-small button { min-width: 28px; padding: 4px; }
 .k-pages button { border: 1px solid var(--k-line); border-radius: var(--k-radius); min-width: 34px; padding: 7px; }
 .k-pages [aria-current] { background: var(--k-primary); color: white; border-color: transparent; }
-.k-pages button:enabled:hover, .k-tabs button:enabled:hover { box-shadow: 0 0 0 3px var(--k-soft); }
+.k-pages button:enabled:hover { border-color: var(--k-primary); }

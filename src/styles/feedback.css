@@ -30,3 +30,8 @@
   z-index: 1;
 }
 .k-tooltip:is(:hover,:focus-within) [role=tooltip] { display: block; }
+.k-tooltip [role=tooltip].is-bottom { bottom: auto; top: calc(100% + 8px); }
+.k-tooltip [role=tooltip].is-light { background: var(--k-surface); color: var(--k-text); border: 1px solid var(--k-line); box-shadow: var(--k-shadow); }
+.k-alert > div { flex: 1; }
+.k-alert strong { display: block; margin-bottom: 4px; }
+.k-alert.is-solid { background: var(--tone); color: white; }

@@ -1,52 +1,90 @@
-import { h } from 'vue'
+import { h, mergeProps, ref, useId } from 'vue'
+import { KIcon } from './icons.js'
+export { KSelect } from './select.js'
 
-const model = { modelValue: [String, Number, Boolean], disabled: Boolean }
+const scalar = [String, Number, Boolean]
+const model = { modelValue: { type: scalar, default: null }, disabled: Boolean, size: String }
 const emits = ['update:modelValue']
+
+/** 根据尺寸和语义色返回控件类名。 */
+function styleOf(props) {
+  return [props.size && `k-${props.size}`, props.tone && `k-${props.tone}`]
+}
 
 /** 按是否多行生成文本输入组件。 */
 function field(multiline) {
   return {
-    props: model, emits,
-    /** 绑定输入值与事件，返回原生表单控件。 */
-    setup(props, { emit }) {
-      return () => h(multiline ? 'textarea' : 'input', {
-        class: 'k-field', disabled: props.disabled, value: props.modelValue,
-        onInput: event => emit('update:modelValue', event.target.value)
-      })
+    inheritAttrs: false, emits: [...emits, 'clear'],
+    props: { ...model, clearable: Boolean, showCount: Boolean, prefixIcon: String, suffixIcon: String },
+    /** 绑定输入值、清空动作和字数显示，返回输入组件。 */
+    setup(props, { attrs, emit }) {
+      const control = ref(null)
+      return () => {
+        const { class: classes, style, ...native } = attrs
+        const count = String(props.modelValue ?? '').length
+        return h('div', { class: ['k-field', classes, styleOf(props)], style }, [
+          props.prefixIcon && h(KIcon, { name: props.prefixIcon }),
+          h(multiline ? 'textarea' : 'input', mergeProps(native, {
+            ref: control, disabled: props.disabled, value: props.modelValue,
+            onInput: event => emit('update:modelValue', event.target.value)
+          })),
+          props.showCount && h('small', native.maxlength ? `${count}/${native.maxlength}` : count),
+          props.clearable && count > 0 && !props.disabled && native.readonly == null && h('button', {
+            class: 'k-remove', type: 'button', 'aria-label': '清空输入',
+            onClick: () => {
+              emit('update:modelValue', '')
+              emit('clear')
+              control.value.focus()
+            }
+          }, h(KIcon, { name: 'close', size: 14 })),
+          props.suffixIcon && h(KIcon, { name: props.suffixIcon })
+        ])
+      }
     }
   }
 }
 
 export const KInput = field(false)
 export const KTextarea = field(true)
-export const KSelect = {
-  props: { ...model, options: { type: Array, required: true } }, emits,
-  /** 将选项数组和当前值映射为下拉框，保留选项原始值类型。 */
-  setup(props, { emit }) {
-    return () => h('select', {
-      class: 'k-field', disabled: props.disabled,
-      onChange: event => emit('update:modelValue', props.options[event.target.selectedIndex].value)
-    }, props.options.map(item => h('option', {
-      selected: item.value === props.modelValue, disabled: item.disabled, value: item.value
-    }, item.label)))
-  }
+const choiceProps = {
+  ...model, modelValue: { type: [...scalar, Array], default: false },
+  tone: String, border: Boolean, button: Boolean, min: Number, max: Number
 }
 
-/** 根据单选、多选或开关类型返回选择组件。 */
+/** 为单选、多选或开关创建保留原生焦点和键盘交互的组件。 */
 function choice(kind) {
   const radio = kind === 'radio'
   const toggle = kind === 'switch'
   return {
-    props: { ...model, value: [String, Number, Boolean] }, emits, inheritAttrs: false,
-    /** 从模型值与标签插槽生成可键盘操作的控件。 */
+    props: {
+      ...choiceProps, value: { type: scalar, default: undefined }, indeterminate: Boolean,
+      activeText: String, inactiveText: String, loading: Boolean
+    },
+    emits: [...emits, 'change'], inheritAttrs: false,
+    /** 从值、组选项和插槽生成选择控件。 */
     setup(props, { attrs, emit, slots }) {
-      return () => h('label', { class: 'k-choice' }, [
-        h('input', {
-          ...attrs, type: radio ? 'radio' : 'checkbox', role: toggle ? 'switch' : undefined,
-          disabled: props.disabled, checked: radio ? props.modelValue === props.value : props.modelValue,
-          onChange: event => emit('update:modelValue', radio ? props.value : event.target.checked)
-        }), slots.default?.()
-      ])
+      return () => {
+        const { modelValue, value, min, max } = props
+        const array = !radio && !toggle && Array.isArray(modelValue)
+        const checked = radio ? modelValue === value : array ? modelValue.includes(value) : Boolean(modelValue)
+        const limited = array && (checked ? modelValue.length <= min : modelValue.length >= max)
+        return h('label', {
+          class: ['k-choice', styleOf(props), { 'is-button': props.button, 'is-bordered': props.border }]
+        }, [
+          h('input', {
+            ...attrs, type: radio ? 'radio' : 'checkbox', role: toggle ? 'switch' : undefined,
+            disabled: props.disabled || props.loading || limited, checked, value, indeterminate: props.indeterminate,
+            onChange: event => {
+              let result = radio ? value : event.target.checked
+              if (array) result = checked ? modelValue.filter(v => v !== value) : [...modelValue, value]
+              emit('update:modelValue', result)
+              emit('change', result)
+            }
+          }),
+          props.loading && h('i', { class: 'k-spinner' }),
+          slots.default?.() ?? (checked ? props.activeText : props.inactiveText)
+        ])
+      }
     }
   }
 }
@@ -54,13 +92,75 @@ function choice(kind) {
 export const KRadio = choice('radio')
 export const KCheckbox = choice('checkbox')
 export const KSwitch = choice('switch')
+
+/** 按指定选择控件生成同名选项组。 */
+function group(component) {
+  return {
+    props: {
+      ...choiceProps, modelValue: component === KRadio ? model.modelValue : { type: Array, default: () => [] },
+      options: { type: Array, required: true }, name: String, vertical: Boolean
+    },
+    emits: [...emits, 'change'],
+    /** 合并组与单项属性，为整组返回一个双向绑定入口。 */
+    setup(props, { emit }) {
+      const id = useId()
+      return () => {
+        const { options, name, vertical, ...shared } = props
+        return h('div', {
+          role: component === KRadio ? 'radiogroup' : 'group', class: ['k-choices', { 'is-vertical': vertical }]
+        }, options.map(item => h(component, {
+          ...shared, name: name ?? id, key: item.value, value: item.value, disabled: props.disabled || item.disabled,
+          'onUpdate:modelValue': value => emit('update:modelValue', value), onChange: value => emit('change', value)
+        }, () => item.label)))
+      }
+    }
+  }
+}
+
+export const KRadioGroup = group(KRadio)
+export const KCheckboxGroup = group(KCheckbox)
 export const KSlider = {
-  props: model, emits,
-  /** 从数值模型生成滑块并回传数字。 */
+  props: { ...model, min: { type: Number, default: 0 }, max: { type: Number, default: 100 }, tone: String }, emits,
+  /** 输入数值模型和范围，返回带已选底色的滑块。 */
   setup(props, { emit }) {
     return () => h('input', {
-      type: 'range', class: 'k-slider', value: props.modelValue, disabled: props.disabled,
+      type: 'range', class: ['k-slider', styleOf(props)], value: props.modelValue, disabled: props.disabled,
+      min: props.min, max: props.max,
+      style: { '--progress': `${100 * (props.modelValue - props.min) / (props.max - props.min || 1)}%` },
       onInput: event => emit('update:modelValue', event.target.valueAsNumber)
     })
+  }
+}
+
+export const KInputNumber = {
+  props: {
+    ...model, min: { type: Number, default: -Infinity }, max: { type: Number, default: Infinity },
+    step: { type: Number, default: 1 }, precision: { type: Number, default: 10 }
+  },
+  emits, inheritAttrs: false,
+  /** 依据上下界、精度和步长返回可微调的数字框。 */
+  setup(props, { attrs, emit }) {
+    /** 限定数值精度和范围并通知父组件，返回实际值。 */
+    function update(value) {
+      const rounded = Number(value.toFixed(Math.max(0, Math.min(20, props.precision))))
+      const result = Math.max(props.min, Math.min(props.max, rounded))
+      emit('update:modelValue', result)
+      return result
+    }
+    /** 通过步进方向返回递减或递增按钮。 */
+    function step(direction) {
+      const blocked = direction > 0 ? props.modelValue >= props.max : props.modelValue <= props.min
+      return h('button', {
+        type: 'button', disabled: props.disabled || blocked, 'aria-label': direction > 0 ? '增加' : '减少',
+        onClick: () => update(Number(props.modelValue) + props.step * direction)
+      }, direction > 0 ? '+' : '−')
+    }
+    return () => h('div', { class: ['k-number', styleOf(props)] }, [
+      step(-1), h('input', {
+        ...attrs, type: 'number', step: props.step, value: props.modelValue, disabled: props.disabled,
+        min: Number.isFinite(props.min) ? props.min : undefined, max: Number.isFinite(props.max) ? props.max : undefined,
+        onChange: event => { event.target.value = update(Number(event.target.value)) }
+      }), step(1)
+    ])
   }
 }

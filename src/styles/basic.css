@@ -17,7 +17,7 @@
   box-shadow: 0 2px 3px #182c5006;
   transition: filter .15s, transform .15s, border-color .15s;
 }
-.k-button:is(.k-primary,.k-success,.k-warning,.k-danger,.k-info,.k-dark) { color: white; }
+.k-button:where(.k-primary,.k-success,.k-warning,.k-danger,.k-info,.k-dark) { color: white; }
 .k-button.is-plain, .k-alert, .k-tag {
   color: var(--tone, var(--k-text));
   background: color-mix(in srgb, var(--tone, var(--k-info)) 9%, var(--k-surface));
@@ -62,3 +62,25 @@
 }
 .k-card-header { display: flex; align-items: center; padding: 16px 22px; border-bottom: 1px solid var(--k-line); }
 .k-card-body { padding: 22px; }
+.k-card-footer { padding: 12px 22px; border-top: 1px solid var(--k-line); }
+.k-card.shadow-never, .k-card.shadow-hover { box-shadow: none; }
+.k-card.shadow-hover:hover, .k-card.shadow-always { box-shadow: 0 6px 20px #182c501a; }
+.k-button.is-round, .k-tag.is-round { border-radius: 99px; }
+.k-button.is-circle { border-radius: 50%; padding: 0; width: var(--height, 36px); }
+.k-button.is-block { width: 100%; }
+.k-button.is-text { color: var(--tone, var(--k-text)); background: transparent; border-color: transparent; box-shadow: none; }
+.k-button.is-text:enabled:hover { background: var(--k-bg); }
+.k-link .k-icon { margin-right: 4px; }
+.k-link.is-always { text-decoration: underline; }
+.k-link.is-never, .k-link[aria-disabled=true] { text-decoration: none; }
+.k-link[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
+.k-text.is-truncated { display: inline-block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.k-tag { align-items: center; gap: 6px; }
+.k-tag button { background: transparent; color: inherit; font: inherit; cursor: pointer; border: 0; padding: 0; }
+.k-tag.is-solid { background: var(--tone, var(--k-info)); color: white; }
+.k-tag.is-plain { background: transparent; }
+.k-avatar.is-square { border-radius: var(--k-radius); }
+.k-divider { font-size: var(--font, 14px); color: var(--tone, var(--k-muted)); }
+.k-divider.is-dashed::before, .k-divider.is-dashed::after { border-top-style: dashed; }
+.k-divider.is-left::before, .k-divider.is-right:not(:empty)::after { flex: 0 0 24px; }
+.k-divider.is-vertical { margin: 0; display: inline-block; height: 1.15em; border-left: 1px solid var(--k-line); }

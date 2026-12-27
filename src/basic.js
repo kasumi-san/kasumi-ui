@@ -1,4 +1,5 @@
-import { h } from 'vue'
+import { h, mergeProps } from 'vue'
+import { KIcon } from './icons.js'
 
 /** 根据颜色与尺寸属性返回样式类。 */
 function variant({ tone, size }) {
@@ -6,40 +7,85 @@ function variant({ tone, size }) {
 }
 
 export const KButton = {
-  props: { tone: String, size: String, plain: Boolean, loading: Boolean, disabled: Boolean },
+  props: {
+    tone: String, size: String, plain: Boolean, loading: Boolean, disabled: Boolean,
+    round: Boolean, circle: Boolean, text: Boolean, block: Boolean, icon: String
+  },
   /** 读取按钮属性与默认插槽，返回原生按钮。 */
   setup(props, { slots }) {
     return () => h('button', {
-      class: ['k-button', variant(props), { 'is-plain': props.plain }],
+      class: ['k-button', variant(props), {
+        'is-plain': props.plain, 'is-round': props.round, 'is-circle': props.circle,
+        'is-text': props.text, 'is-block': props.block
+      }],
       type: 'button', disabled: props.disabled || props.loading, 'aria-busy': props.loading
-    }, [props.loading && h('i', { class: 'k-spinner' }), slots.default?.()])
+    }, [props.loading ? h('i', { class: 'k-spinner' }) : props.icon && h(KIcon, { name: props.icon }), slots.default?.()])
   }
 }
 
-/** 由标签及类名生成接受 tone、size 和内容的小组件。 */
-function inline(tag, name) {
-  return {
-    props: { tone: String, size: String },
-    /** 从属性和插槽生成行内节点渲染器。 */
-    setup(props, { slots }) {
-      return () => h(tag, { class: [name, variant(props)] }, slots.default?.())
-    }
+const appearance = { tone: String, size: String }
+export const KText = {
+  props: { ...appearance, bold: Boolean, truncate: Boolean, italic: Boolean },
+  /** 以字形与截断选项返回行内文字。 */
+  setup(props, { slots }) {
+    return () => h('span', {
+      class: ['k-text', variant(props), { 'is-truncated': props.truncate }],
+      style: { fontWeight: props.bold ? 600 : undefined, fontStyle: props.italic ? 'italic' : undefined }
+    }, slots.default?.())
   }
 }
 
-export const KText = inline('span', 'k-text')
-export const KLink = inline('a', 'k-link')
-export const KTag = inline('span', 'k-tag')
-export const KDivider = inline('div', 'k-divider')
-export const KAvatar = inline('span', 'k-avatar')
+export const KLink = {
+  inheritAttrs: false,
+  props: { ...appearance, disabled: Boolean, underline: String, icon: String, href: String },
+  /** 根据目标和禁用状态返回链接，禁用时阻止导航与点击。 */
+  setup(props, { slots, attrs }) {
+    return () => h('a', mergeProps({
+      class: ['k-link', variant(props), props.underline && `is-${props.underline}`],
+      href: props.disabled ? undefined : props.href, 'aria-disabled': props.disabled,
+      onClick: event => { if (props.disabled) event.stopImmediatePropagation() }
+    }, attrs), [props.icon && h(KIcon, { name: props.icon, size: 16 }), slots.default?.()])
+  }
+}
+
+export const KTag = {
+  props: { ...appearance, round: Boolean, effect: String, closable: Boolean }, emits: ['close'],
+  /** 根据外观及关闭事件返回标签，移除由父级决定。 */
+  setup(props, { slots, emit }) {
+    return () => h('span', { class: ['k-tag', variant(props), props.effect && `is-${props.effect}`, { 'is-round': props.round }] }, [
+      slots.default?.(), props.closable && h('button', { type: 'button', 'aria-label': '关闭标签', onClick: () => emit('close') }, '×')
+    ])
+  }
+}
+
+export const KDivider = {
+  props: { ...appearance, vertical: Boolean, dashed: Boolean, position: String },
+  /** 由方向、内容位置和线型返回分隔线。 */
+  setup(props, { slots }) {
+    return () => h('div', {
+      role: 'separator', 'aria-orientation': props.vertical ? 'vertical' : 'horizontal',
+      class: ['k-divider', variant(props), props.position && `is-${props.position}`, { 'is-vertical': props.vertical, 'is-dashed': props.dashed }]
+    }, slots.default?.())
+  }
+}
+
+export const KAvatar = {
+  props: { ...appearance, square: Boolean, src: String, alt: String },
+  /** 从图片地址或自定义插槽构造头像。 */
+  setup(props, { slots }) {
+    return () => h('span', { class: ['k-avatar', variant(props), { 'is-square': props.square }] },
+      props.src ? h('img', { src: props.src, alt: props.alt ?? '' }) : slots.default?.())
+  }
+}
 
 export const KCard = {
-  props: { title: String },
+  props: { title: String, shadow: String, padding: Number },
   /** 从标题、页眉和内容插槽返回卡片渲染器。 */
   setup(props, { slots }) {
-    return () => h('section', { class: 'k-card' }, [
+    return () => h('section', { class: ['k-card', props.shadow && `shadow-${props.shadow}`] }, [
       (slots.header || props.title) && h('header', { class: 'k-card-header' }, slots.header?.() ?? props.title),
-      h('div', { class: 'k-card-body' }, slots.default?.())
+      h('div', { class: 'k-card-body', style: { padding: props.padding != null ? `${props.padding}px` : undefined } }, slots.default?.()),
+      slots.footer && h('footer', { class: 'k-card-footer' }, slots.footer())
     ])
   }
 }

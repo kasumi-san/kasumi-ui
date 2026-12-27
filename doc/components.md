@@ -9,7 +9,7 @@ app.use(Kasumi)
 setTheme('pink')
 ```
 
-也可以从 `kasumi-ui/basic` 等模块导入命名组件，使用 Vue 渲染函数以兼容无编译器的运行时。各组仅依赖 Vue，feedback 的对话框另用 basic 的按钮。演示页不在发布清单中。CSS 入口按主题、组件组顺序引入；手动精简时保留 theme 和所用组的样式。
+也可以从 `kasumi-ui/basic` 等模块导入命名组件，使用 Vue 渲染函数以兼容无编译器的运行时。basic、forms、navigation 和 feedback 使用 icons，feedback 的对话框另用 basic 的按钮。演示页不在发布清单中。CSS 入口按主题、组件组顺序引入；手动精简时保留 theme、basic 和所用组的样式。
 
 ## 主题与基础
 
@@ -22,8 +22,19 @@ setTheme('pink')
 
 以下双向绑定均为 `modelValue` 与 `update:modelValue`。布尔属性使用 `:属性="false"` 显式关闭。
 
-- forms：均支持 disabled。KInput、KTextarea 回传字符串，原生属性透传。KSelect 的 options 为 `{label,value,disabled?}[]`，模型应匹配某项。KCheckbox、KSwitch 绑定布尔值；KRadio 绑定一组共享值，每项提供 value 与同组 name。KSlider 绑定数字，可传 min/max/step。
+- forms：输入、数字、下拉选择、单选、复选、开关与滑块，详见[表单组件与键盘交互](forms.md)。
 - data：KTable 的 columns 为 `{key,label}[]`，rows 为对象数组，以 id 或索引为键，列名插槽接收 `{row,index}`，空数据使用 empty 插槽。KProgress 接受 value（限制为 0–100）、tone。KBadge 的 count 大于 99 显示 99+，非正数隐藏。KCollapse 接受 title 和原生 open。
 - navigation：KTabs 的 items 格式同 options，绑定当前 value，默认插槽接收 `{value}`。KPagination 接受总页数 pages，绑定从 1 开始的页码，长列表保留首尾和最多五个内部页。KBreadcrumb 使用直接子元素作为路径段。
 - feedback：KAlert 接受 tone 和 closable，关闭后隐藏并触发 close。KTooltip 的 text 在悬停或聚焦时出现。KDialog 用布尔值双向绑定，title 作为标题，默认确定按钮触发 confirm 后请求关闭，Esc 或取消请求关闭；footer 插槽接收 `{close}`。采用原生 dialog 管理键盘焦点和遮罩。
 - icons：KIcon 以 name 选择内置线性图形，size 为像素数（默认 18），颜色继承文字。`iconNames` 列出可用名称；未知名称显示网格。图标为装饰用途，仅图标按钮请提供 aria-label。
+
+## 变体和可选参数
+
+以下布尔属性除特别说明外默认关闭，长度字符串需要包含 CSS 单位。各示例右上角可查看参数表和完整模板。
+
+- KButton 支持 `round`、`circle`、`text`、`block` 和 `icon`；KText 支持 `bold`、`italic`、`truncate`（需限定宽度）。KLink 支持 `disabled`、`icon` 和 `underline="always|hover|never"`，默认悬停下划线。KIcon 的 `color` 覆盖当前文字色，`strokeWidth` 默认 1.8。
+- KTag 的 `effect` 支持 light、solid、plain，`round` 圆角，`closable` 触发 close，由父层移除。KAvatar 可设 `square`、`src`、`alt`。KDivider 支持 `vertical`、`dashed` 和 `position="left|center|right"`。KCard 可设 `shadow="never|hover|always"`、内容内边距 `padding`（px）及 footer 插槽。
+- KSpace 和容器各分区支持 `width`、`height`、`gap`（px）、`align` 和 `justify`；对齐属性仅在 flex 容器生效。KRow 的 `align` 控制交叉轴对齐。
+- KTable 支持 `stripe`、`border`、`size`、`emptyText`，列可定义 `align` 和 CSS `width`。KProgress 支持 `height`（px）、`indeterminate`。KBadge 通过 `max` 覆盖 99，另有 `dot`、`hidden`、`tone`。KCollapse 同 `name` 的面板互斥展开，可 `disabled` 或提供 title 插槽。KSkeleton 的 `loading` 默认 true，设为 false 显示默认插槽，`rows` 默认 3，`animated` 开启渐变。
+- KTabs 的 `type` 为 line（默认）、card 或 segment；`size`、`stretch`、`vertical` 调整尺寸、拉伸和方向。选项可带 icon，label 插槽接收 `{item}`。方向键按排列方向切换并跳过禁用项，Home/End 到首尾，切换发出 change。悬停只改文字颜色，键盘聚焦时保留轮廓。KPagination 支持 `simple`、`disabled`、`size`、`hideOnSinglePage`。KBreadcrumb 的 `separator` 默认 `/`。
+- KAlert 支持 `title`、`icon`、`solid`。KDialog 支持 CSS `width`、`confirmText`、`cancelText`，`showClose` 与 `closeOnEscape` 默认 true。KTooltip 可以 `light`、`disabled` 或 `placement="bottom"`，支持 content 插槽。
