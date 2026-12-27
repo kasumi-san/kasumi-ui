@@ -32,8 +32,8 @@
 
 每页在 `demo/variants.js` 中用 `add(页面ID, 标题, 模板, 可选初值)` 补充至少一个参数示例。初值须可 JSON 序列化，模板中通过 `value` 读写，每次挂载独立初始化。按调用顺序生成区块 ID 和对应代码。在 `demo/parameters.js` 补齐同 ID 参数表，需要子组件搜索时更新 `demo/main.js` 的 aliases。
 
-四张 `sakura-cel-*.avif` 用于演示页的主题横幅、视觉小说、横向画廊、走马灯与图片预览，复制后请将图片路径换为项目资源。组件库入口和 npm 包不依赖演示目录。导航标志、站点图标、剧情对话框与 [加载示例](http://127.0.0.1:5173/component/loading) 共用组件库内的 `src/assets/flower.svg`。上传示例只在本地选择文件，接入真实请求见表单文档。
+四张 `sakura-cel-*.webp` 用于演示页的主题横幅、视觉小说、横向画廊、走马灯与图片预览，复制后请将图片路径换为项目资源。组件库入口和 npm 包不依赖演示目录。导航标志、站点图标、剧情对话框与 [加载示例](http://127.0.0.1:5173/component/loading) 共用组件库内的 `src/assets/flower.svg`。上传示例只在本地选择文件，接入真实请求见表单文档。
 
 ## 演示素材
 
-更新素材时从原始图片编码，避免重复有损转码。背景保留 2800 × 700 像素，使用 AVIF 4:4:4 以保留彩色线条；透明立绘采用无损 WebP 以保留发丝边缘。可使用独立的 Sharp 工具，参数分别为 `.avif({ quality: 92, effort: 5, chromaSubsampling: '4:4:4' })` 与 `.webp({ lossless: true, effort: 6 })`。自托管需按扩展名提供 `image/avif`、`image/webp`。演示与组件运行均无需编码器。
+更新素材时从原始图片编码，背景保留 2800 × 700 像素，透明立绘保留 887 × 724 像素。两者统一使用无损 WebP 以保留彩色线条和透明边缘。可使用独立的 Sharp 工具，参数为 `.webp({ lossless: true, effort: 6 })`。自托管需按扩展名提供 `image/webp`。演示与组件运行均无需编码器。

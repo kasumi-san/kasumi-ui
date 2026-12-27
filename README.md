@@ -39,7 +39,7 @@
 
 ## 快速开始
 
-环境要求：Node.js 22+、npm、现代浏览器。演示页使用 AVIF 背景和无损 WebP 立绘，图片不随 npm 组件包发布。
+环境要求：Node.js 22+、npm、现代浏览器。演示页背景和立绘均使用无损 WebP，图片不随 npm 组件包发布。
 
 ```bash
 npm install

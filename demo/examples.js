@@ -144,7 +144,7 @@ const basic = [
     <k-scrollbar always horizontal-wheel :show-star="showStar" :size="12" label="主题画廊">
       <div class="scroll-gallery" style="display:flex; width:max-content; gap:12px">
         <template v-for="round in 2" :key="round">
-          <img v-for="color in ['blue','pink','orange','green']" :key="color" :src="'/demo/sakura-cel-' + color + '.avif'" :alt="color"/>
+          <img v-for="color in ['blue','pink','orange','green']" :key="color" :src="'/demo/sakura-cel-' + color + '.webp'" :alt="color"/>
         </template>
       </div>
     </k-scrollbar>
@@ -539,7 +539,7 @@ const data = [
   <k-space vertical>
     <k-space><k-switch v-model="auto">自动播放</k-switch><k-segmented v-model="effect" :options="['slide','fade']"/></k-space>
     <k-carousel v-model="index" :effect="effect" :autoplay="auto" height="190px">
-      <k-carousel-item v-for="color in colors" :key="color"><img :src="'/demo/sakura-cel-' + color + '.avif'" :alt="color"/></k-carousel-item>
+      <k-carousel-item v-for="color in colors" :key="color"><img :src="'/demo/sakura-cel-' + color + '.webp'" :alt="color"/></k-carousel-item>
     </k-carousel>
   </k-space>`, function carouselDemo() {
     const colors = ['blue', 'pink', 'orange', 'green']
@@ -554,7 +554,7 @@ const data = [
       <k-image lazy :src="src" :preview-src-list="sources" alt="点击预览主题插画"/>
     </k-col>
   </k-row>`, function imagesDemo() {
-    const sources = ['/demo/sakura-cel-blue.avif', '/demo/sakura-cel-pink.avif']
+    const sources = ['/demo/sakura-cel-blue.webp', '/demo/sakura-cel-pink.webp']
     return { sources }
   }, 'card')
 ]

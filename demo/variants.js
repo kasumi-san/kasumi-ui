@@ -245,7 +245,7 @@ add('carousel', '非循环切换', `
 add('image', '图片填充方式', `
   <k-space vertical>
     <k-segmented v-model="value" :options="['contain','cover','fill']"/>
-    <k-image :fit="value" src="/demo/sakura-cel-blue.avif" alt="晴空蓝" style="width:220px;height:150px"/>
+    <k-image :fit="value" src="/demo/sakura-cel-blue.webp" alt="晴空蓝" style="width:220px;height:150px"/>
   </k-space>`, 'contain')
 
 add('menu', '禁用与选中状态', `
