@@ -11,7 +11,7 @@
 
 ## 滚动条（layout）
 
-从 `kasumi-ui` 或 `kasumi-ui/layout` 导入 `KScrollbar`，也可由全局插件注册。示例见 `/#scrollbar`。内容由默认插槽提供：
+从 `kasumi-ui` 或 `kasumi-ui/layout` 导入 `KScrollbar`，也可由全局插件注册。示例见 `/component/scrollbar`。内容由默认插槽提供：
 
 ```vue
 <k-scrollbar :height="240" always label="消息记录" @scroll="onScroll">
@@ -66,7 +66,7 @@
 </k-menu>
 ```
 
-选中底色与短色条按菜单根节点坐标同步滑动，完整模式下默认 260ms。给纵向菜单设置 `max-height` 和 `overflow-y:auto` 后，外部切换选中项时仅在超出可视范围时滚动菜单。减少动画时立即定位。示例见 `/#menu`。
+选中底色与短色条按菜单根节点坐标同步滑动，完整模式下默认 260ms。给纵向菜单设置 `max-height` 和 `overflow-y:auto` 后，外部切换选中项时仅在超出可视范围时滚动菜单。减少动画时立即定位。示例见 `/component/menu`。
 
 横向菜单点击顶层标题向下打开，后续层级优先向右弹出，右侧不足时向左，两侧均不足时在当前面板内展开。横向点击只保留当前路径，`defaultOpeneds` 请传一条祖先路径。按 Escape 收起当前层，选择叶子、点击外部或焦点移出菜单时关闭全部浮层。收起时用 `hidden` 保留子项，便于从 `aria-current` 定位选中的顶层入口；外部修改绑定值也会同步移动居中的 20 × 3px 短横线。浮层在菜单内定位，祖先容器应允许溢出。
 

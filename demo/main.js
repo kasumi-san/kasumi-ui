@@ -1,12 +1,22 @@
 import { createApp, ref, reactive, computed, watch, nextTick, onMounted } from 'vue'
 import Kasumi, { KIcon, setTheme } from '../src/index.js'
 import { groups } from './examples.js'
+import { variants } from './variants.js'
 import { parameterColumns, parameterRows } from './parameters.js'
 import { reducedMotion } from '../src/motion.js'
 
 const themes = { blue: '晴空蓝', pink: '樱花粉', orange: '蜜柑橙', green: '薄荷绿' }
 const titles = { guide: '快速开始', theme: '主题配置', search: '搜索组件' }
 const items = groups.flatMap(group => group.items)
+/** 获取目录项的独立页面地址，空项对应总览。 */
+function pageUrl(item) {
+  return item ? `/component/${item.id}` : '/'
+}
+
+/** 从当前路径读取组件索引，未匹配时返回 -1。 */
+function routeIndex() {
+  return items.findIndex(item => pageUrl(item) === location.pathname.replace(/\/$/, ''))
+}
 const aliases = {
   'novel-dialog': 'NovelStage 全屏舞台', 'novel-choices': 'NovelStage 全屏舞台 删除确认',
   buttons: 'ButtonGroup', form: 'FormItem', input: 'Textarea', select: 'Option', radio: 'RadioButton RadioGroup',
@@ -98,11 +108,14 @@ const app = createApp({
   /** 初始化目录、搜索、主题与滚动状态，返回展示页模板绑定。 */
   setup() {
     const query = ref('')
-    const current = ref('button')
+    const index = ref(routeIndex())
+    const page = computed(() => items[index.value])
+    const current = computed(() => page.value?.id ?? '')
+    const category = computed(() => groups.find(group => group.items.includes(page.value)))
+    const sections = computed(() => page.value ? [page.value, ...variants[current.value]] : [])
     const drawer = ref(false)
     const sidebar = ref(null)
     const expanded = reactive({})
-    const details = reactive({})
     const collapsed = reactive({})
     const themeCode = computed(() => [
       `import { setTheme } from 'kasumi-ui'`,
@@ -112,7 +125,14 @@ const app = createApp({
     ].join('\n'))
     const results = computed(() => {
       const term = query.value.trim().replace(/^k-?(?=[A-Z])/i, '').replaceAll('-', '').toLowerCase()
-      return items.filter(item => `${item.name} ${item.label} ${aliases[item.id] ?? ''}`.toLowerCase().includes(term))
+      const exact = []
+      const partial = []
+      for (const item of items) {
+        const names = `${item.name} ${item.label} ${aliases[item.id] ?? ''}`.toLowerCase().split(' ')
+        if (term && names.includes(term)) exact.push(item)
+        else if (names.some(name => name.includes(term))) partial.push(item)
+      }
+      return [...exact, ...partial]
     })
 
     /** 重置关键字并打开搜索面板，无参数和返回值。 */
@@ -121,30 +141,33 @@ const app = createApp({
       panel.value = 'search'
     }
 
-    /** 将指定示例滚动到页首并更新地址，无返回值。 */
-    function jump(item) {
+    /** 将浏览器地址同步至当前页面和目录，无参数和返回值。 */
+    function syncRoute() {
+      index.value = routeIndex()
+      const url = pageUrl(page.value)
+      if (location.pathname !== url) history.replaceState(null, '', url + location.search)
+      document.title = page.value ? `${page.value.label} ${page.value.name} · Kasumi UI` : 'Kasumi UI · Vue 3 组件库'
       panel.value = ''
       drawer.value = false
-      collapsed[groups.find(group => group.items.includes(item)).title] = false
-      current.value = item.id
-      history.replaceState(null, '', `#${item.id}`)
-      nextTick(() => document.getElementById(item.id).scrollIntoView())
+      if (category.value) collapsed[category.value.title] = false
+      else sidebar.value.scrollTop = 0
+      nextTick(() => window.scrollTo({ top: 0, behavior: 'instant' }))
     }
 
-    /** 复位页面和目录位置，无参数和返回值。 */
-    function home() {
-      drawer.value = false
-      history.replaceState(null, '', location.pathname)
-      window.scrollTo(0, 0)
-      sidebar.value.scrollTop = 0
+    /** 导航至指定组件或总览，保留修饰键打开新页的原生行为，无返回值。 */
+    function jump(item, event) {
+      if (event && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button)) return
+      event?.preventDefault()
+      if (location.pathname !== pageUrl(item)) history.pushState(null, '', pageUrl(item))
+      syncRoute()
     }
 
-    /** 根据屏幕上方示例位置高亮目录，无输入和返回值。 */
-    function track() {
-      const entry = items.findLast(item => document.getElementById(item.id).getBoundingClientRect().top <= 112)
-      current.value = entry?.id ?? 'button'
+    /** 根据区块标识滚动至当前示例或参数表，无返回值。 */
+    function locate(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth' })
     }
-    watch([current, drawer], async () => {
+    /** 确保当前入口位于可见目录内，无参数和返回值。 */
+    async function reveal() {
       await nextTick()
       const active = sidebar.value.querySelector('[aria-current="page"]')
       if (!active?.offsetHeight) return
@@ -153,9 +176,11 @@ const app = createApp({
       if (bottom > bounds.bottom || top < bounds.top) {
         sidebar.value.scrollBy({ top: top - bounds.top - bounds.height / 2, behavior: reducedMotion() ? 'instant' : 'smooth' })
       }
-    })
+    }
+    watch([current, drawer], reveal)
     onMounted(() => {
-      window.addEventListener('scroll', track, { passive: true })
+      history.scrollRestoration = 'manual'
+      window.addEventListener('popstate', syncRoute)
       window.addEventListener('keydown', event => {
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
           event.preventDefault()
@@ -163,13 +188,13 @@ const app = createApp({
         }
         if (event.key === 'Escape') drawer.value = false
       })
-      const requested = items.find(item => `#${item.id}` === location.hash)
-      if (requested) jump(requested)
+      syncRoute()
+      reveal()
     })
     return {
-      groups, items, collapsed, expanded, current, drawer, sidebar, home, jump,
+      groups, items, collapsed, expanded, current, drawer, sidebar, jump, pageUrl, page, index, category, sections, locate,
       themes, theme, dark, radius, motion, reduced, changeTheme, toggleDark, themeCode, guide, titles,
-      panel, query, results, openSearch, copy, notice, source, details, parameterColumns, parameterRows
+      panel, query, results, openSearch, copy, notice, source, parameterColumns, parameterRows
     }
   }
 })

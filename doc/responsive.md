@@ -1,6 +1,6 @@
 # 设备适配
 
-页面设置 `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`，引入 `kasumi-ui/style.css`。断点使用 CSS 视口宽度，与设备像素倍率无关。在 [Demo 布局示例](http://127.0.0.1:5173/#layout) 可直接调整窗口观察列数。
+页面设置 `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`，引入 `kasumi-ui/style.css`。断点使用 CSS 视口宽度，与设备像素倍率无关。在 [Demo 布局示例](http://127.0.0.1:5173/component/layout) 可直接调整窗口观察列数，或调节间距、分栏比例与垂直对齐方式。
 
 | KCol 属性 | 起始宽度 | 常见场景 |
 |---|---:|---|

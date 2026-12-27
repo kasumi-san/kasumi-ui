@@ -98,9 +98,39 @@ kbd { font: 12px 'Segoe UI', sans-serif; background: var(--k-surface); border: 1
 .results button:hover, .results button:focus { background: var(--k-bg); }
 .content {
   margin-left: var(--rail);
-  padding: calc(var(--bar) + 24px) max(var(--pad), env(safe-area-inset-right, 0px)) max(40px, 100dvh - 210px) max(var(--pad), env(safe-area-inset-left, 0px));
+  padding: calc(var(--bar) + 24px) max(var(--pad), env(safe-area-inset-right, 0px)) 48px max(var(--pad), env(safe-area-inset-left, 0px));
 }
 .content > * { max-width: 1360px; margin-inline: auto; }
+.catalog { margin-top: 30px; }
+.catalog h2 { margin-bottom: 14px; font-size: 19px; color: var(--k-ink); }
+.catalog small { color: var(--k-muted); font-size: 13px; font-weight: 400; }
+.catalog-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 196px), 1fr)); }
+.catalog-grid a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: calc(var(--k-radius) + 4px);
+  transition: border-color var(--k-duration-fast);
+}
+.catalog-grid a:hover { border-color: var(--k-primary); }
+.catalog-grid svg, .doc-heading a, .page-links a { color: var(--k-primary); }
+.catalog-grid small { display: block; margin-top: 3px; overflow-wrap: anywhere; }
+.doc-heading { color: var(--k-muted); font-size: 14px; }
+.doc-heading h1 { margin: 16px 0; font-size: clamp(24px, 3vw, 34px); color: var(--k-ink); letter-spacing: 0; }
+.doc-heading h1 span { font-size: .72em; font-weight: 500; }
+.doc-heading nav, .page-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.doc-heading button { padding: 7px 12px; background: var(--k-surface); color: var(--k-text); border-radius: var(--k-radius); }
+.doc-heading button:hover { color: var(--k-primary); background: var(--k-soft); }
+.page-links { margin-top: 24px; }
+.page-links .next { margin-left: auto; }
+@media (max-width: 520px) {
+  .catalog-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  .catalog-grid a { gap: 8px; padding: 12px 8px; font-size: 14px; }
+  .catalog-grid small { font-size: 11px; }
+}
 .hero {
   position: relative;
   isolation: isolate;

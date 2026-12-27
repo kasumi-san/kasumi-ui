@@ -6,7 +6,6 @@
 .code-toggle { margin-left: auto; color: var(--k-muted); gap: 6px; font-size: 13px; }
 .code-toggle + .code-toggle { margin-left: 8px; }
 .code-toggle[aria-expanded=true] { color: var(--k-primary); }
-.params { margin-top: 22px; }
 .params td:first-child { font-family: Consolas, monospace; color: var(--k-primary); }
 .params td { white-space: normal; min-width: 125px; overflow-wrap: anywhere; }
 .showcase > .k-card-body { padding: 24px; }

@@ -3,16 +3,16 @@ import { iconNames } from '../src/icons.js'
 import { toneNames } from '../src/theme.js'
 import { KMessage, KMessageBox, KNotification } from '../src/services.js'
 
-/** 从标识、标题、模板与可选初始化器生成可运行示例。 */
-function example(id, label, name, template, setup, icon = id) {
+/** 从标识、标题、模板、初始化器及可选声明源码生成可运行示例和复制代码。 */
+export function example(id, label, name, template, setup, icon = id, declarations) {
   const source = template.trimEnd().replace(/^\n/, '')
   // 演示页直接加载未打包模块，从 setup 提取声明供单文件组件复用。
-  const body = setup?.toString().split(/\r?\n/).slice(1, -2).map(line => line.slice(4)).join('\n')
+  const body = declarations ?? setup?.toString().split(/\r?\n/).slice(1, -2).map(line => line.slice(4)).join('\n')
   const bindings = ['ref', 'reactive'].filter(name => body?.includes(`${name}(`))
   const services = ['KMessage', 'KMessageBox', 'KNotification', 'toneNames'].filter(name => new RegExp(`\\b${name}\\b`).test(source + body))
   const imports = [bindings.length && `import { ${bindings.join(', ')} } from 'vue'`,
     services.length && `import { ${services.join(', ')} } from 'kasumi-ui'`].filter(Boolean).join('\n')
-  const script = setup ? `<script setup>\n${imports}\n${body}\n</script>\n\n` : ''
+  const script = imports || body ? `<script setup>\n${[imports, body].filter(Boolean).join('\n')}\n</script>\n\n` : ''
   return { id, label, name, icon, view: { template: source, setup }, code: `${script}<template>\n${source}\n</template>` }
 }
 
@@ -92,6 +92,9 @@ const basic = [
   }, 'tabs'),
   example('backtop', '回到顶部', 'Backtop', `
   <k-text>向下滚动 380px 后，点击页面右下角的箭头返回顶部。</k-text>
+  <k-space vertical style="min-height:100vh;justify-content:space-around;margin-top:16px">
+    <div v-for="n in 12" :key="n" class="diary-row">滚动示例 · {{ n }} / 12</div>
+  </k-space>
   <k-backtop :visibility-height="380" :bottom="28"/>`, null, 'up'),
   example('container', '布局容器', 'Container', `
   <k-row :gap="8">
@@ -162,12 +165,12 @@ const basic = [
   }, 'slider'),
   example('link', '链接', 'Link', `
   <k-space>
-    <k-link href="#button">按钮示例</k-link>
-    <k-link href="#color" tone="success">主题色彩</k-link>
-    <k-link href="#layout" tone="warning">栅格布局</k-link>
-    <k-link href="#dialog" tone="danger">对话框</k-link>
-    <k-link icon="link" href="#select" underline="always">带图标链接</k-link>
-    <k-link disabled href="#input">禁用链接</k-link>
+    <k-link href="/component/button">按钮示例</k-link>
+    <k-link href="/component/color" tone="success">主题色彩</k-link>
+    <k-link href="/component/layout" tone="warning">栅格布局</k-link>
+    <k-link href="/component/dialog" tone="danger">对话框</k-link>
+    <k-link icon="link" href="/component/select" underline="always">带图标链接</k-link>
+    <k-link disabled href="/component/input">禁用链接</k-link>
   </k-space>`),
   example('text', '文本', 'Text', `
   <k-space>
@@ -503,7 +506,7 @@ const data = [
     return { active }
   }, 'down'),
   example('empty', '空状态', 'Empty', `
-  <k-empty description="还没有收藏"><k-link href="#button">浏览组件</k-link></k-empty>`, null, 'card'),
+  <k-empty description="还没有收藏"><k-link href="/component/button">浏览组件</k-link></k-empty>`, null, 'card'),
   example('result', '结果页', 'Result', `
   <k-row :gap="8">
     <k-col :span="12" :mobile="24"><k-result title="提交成功" description="内容已保存"/></k-col>
@@ -669,8 +672,8 @@ const navigation = [
   }),
   example('breadcrumb', '面包屑', 'Breadcrumb', `
   <k-space vertical>
-    <k-breadcrumb><k-link href="#button">基础组件</k-link><span>导航</span><span>面包屑</span></k-breadcrumb>
-    <k-breadcrumb separator="›"><k-breadcrumb-item href="#select">表单组件</k-breadcrumb-item><k-breadcrumb-item>选择器</k-breadcrumb-item></k-breadcrumb>
+    <k-breadcrumb><k-link href="/component/button">基础组件</k-link><span>导航</span><span>面包屑</span></k-breadcrumb>
+    <k-breadcrumb separator="›"><k-breadcrumb-item href="/component/select">表单组件</k-breadcrumb-item><k-breadcrumb-item>选择器</k-breadcrumb-item></k-breadcrumb>
   </k-space>`, null, 'link')
 ]
 
