@@ -11,7 +11,7 @@
 
 ## 滚动条（layout）
 
-从 `kasumi-ui` 或 `kasumi-ui/layout` 导入 `KScrollbar`，也可由全局插件注册。示例见 `/component/scrollbar`。内容由默认插槽提供：
+从 `@kasumi-san/kasumi-ui` 或 `@kasumi-san/kasumi-ui/layout` 导入 `KScrollbar`，也可由全局插件注册。示例见 `/component/scrollbar`。内容由默认插槽提供：
 
 ```vue
 <k-scrollbar :height="240" always label="消息记录" @scroll="onScroll">

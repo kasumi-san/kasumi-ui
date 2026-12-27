@@ -24,8 +24,8 @@ const aliases = {
   timeline: 'TimelineItem', collapse: 'CollapseItem', descriptions: 'DescriptionsItem', breadcrumb: 'BreadcrumbItem', carousel: 'CarouselItem'
 }
 const guide = `import { createApp } from 'vue'
-import Kasumi from 'kasumi-ui'
-import 'kasumi-ui/style.css'
+import Kasumi from '@kasumi-san/kasumi-ui'
+import '@kasumi-san/kasumi-ui/style.css'
 import App from './App.vue'
 
 createApp(App).use(Kasumi).mount('#app')`
@@ -164,7 +164,7 @@ const app = createApp({
     }
     const collapsed = reactive({})
     const themeCode = computed(() => [
-      `import { setTheme } from 'kasumi-ui'`,
+      `import { setTheme } from '@kasumi-san/kasumi-ui'`,
       `setTheme('${theme.value}')`,
       `document.documentElement.style.setProperty('--k-radius', '${radius.value}px')`,
       motion.value === 'system' ? 'delete document.documentElement.dataset.kMotion' : `document.documentElement.dataset.kMotion = '${motion.value}'`

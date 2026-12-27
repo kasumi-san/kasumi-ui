@@ -1,4 +1,4 @@
-import { KNotification } from 'kasumi-ui'
+import { KNotification } from '@kasumi-san/kasumi-ui'
 
 export default {
   /** 初始化当前示例，无入参，返回模板使用的状态与操作。 */

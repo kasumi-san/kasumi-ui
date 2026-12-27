@@ -1,6 +1,6 @@
 # 表单组件
 
-从 `kasumi-ui/forms` 导入表单组件或注册插件，加载 `kasumi-ui/style.css`。多数输入控件支持 `disabled` 和 `v-model`；KUpload 通过事件和实例方法管理队列。输入框、选择器等可用 `size="small"`、`size="large"`，KRate、KTransfer、KTree 不提供统一尺寸参数。`tone` 取值见[语义色](components.md#语义色)。
+从 `@kasumi-san/kasumi-ui/forms` 导入表单组件或注册插件，加载 `@kasumi-san/kasumi-ui/style.css`。多数输入控件支持 `disabled` 和 `v-model`；KUpload 通过事件和实例方法管理队列。输入框、选择器等可用 `size="small"`、`size="large"`，KRate、KTransfer、KTree 不提供统一尺寸参数。`tone` 取值见[语义色](components.md#语义色)。
 
 ## 下拉选择
 

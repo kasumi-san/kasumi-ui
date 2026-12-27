@@ -51,11 +51,15 @@ npm run demo
 npm test
 ```
 
-在源码仓库运行 `npm run demo` 启动 [组件展示页](http://127.0.0.1:5173/)，可在另一终端运行测试。在已安装本包的 Vue 3 应用中注册：
+在源码仓库运行 `npm run demo` 启动 [组件展示页](http://127.0.0.1:5173/)，可在另一终端运行测试。在 Vue 3 应用中安装并注册：
+
+```bash
+npm install @kasumi-san/kasumi-ui
+```
 
 ```js
-import Kasumi from 'kasumi-ui'
-import 'kasumi-ui/style.css'
+import Kasumi from '@kasumi-san/kasumi-ui'
+import '@kasumi-san/kasumi-ui/style.css'
 app.use(Kasumi)
 ```
 
@@ -68,8 +72,8 @@ src/ 组件库，demo/ 展示页，tests/ 测试，doc/ 设计与用法，.summa
 ## 文档
 
 - 开发规范：用户配置目录下的 AGENTS.md
-- 源码仓库中的文档索引：`doc/index.md`；组件契约：`doc/components.md`。npm 安装包仅包含库文件、包信息与本说明。
+- 源码仓库中的文档索引：`doc/index.md`；组件契约：`doc/components.md`。npm 安装包仅包含库文件、包信息、许可证与本说明。
 
 ## 许可证
 
-暂未指定。
+[MIT](LICENSE) © 761sama

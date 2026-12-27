@@ -1,27 +1,27 @@
 # 组件契约
 
-通过 `npm install /绝对路径/kasumi-ui` 在已有 Vue 3.5 项目中安装，入口文件中引入：
+通过 `npm install @kasumi-san/kasumi-ui` 在已有 Vue 3.5 项目中安装，入口文件中引入：
 
 ```js
-import Kasumi, { setTheme } from 'kasumi-ui'
-import 'kasumi-ui/style.css'
+import Kasumi, { setTheme } from '@kasumi-san/kasumi-ui'
+import '@kasumi-san/kasumi-ui/style.css'
 app.use(Kasumi)
 setTheme('pink')
 ```
 
-也可以从 `kasumi-ui/basic` 等模块导入命名组件，使用 Vue 渲染函数以兼容无编译器的运行时。基础、表单、数据、导航与反馈共享图标、动效、浮层和声明式插槽工具。表格和树复用复选框，图片预览和抽屉复用对话框。演示页不在发布清单中。建议统一引入 `kasumi-ui/style.css`，以包含跨组复用的样式、动效与资源。
+也可以从 `@kasumi-san/kasumi-ui/basic` 等模块导入命名组件，使用 Vue 渲染函数以兼容无编译器的运行时。基础、表单、数据、导航与反馈共享图标、动效、浮层和声明式插槽工具。表格和树复用复选框，图片预览和抽屉复用对话框。演示页不在发布清单中。建议统一引入 `@kasumi-san/kasumi-ui/style.css`，以包含跨组复用的样式、动效与资源。
 
 ## 语义色
 
-包支持 `kasumi-ui/forms` 等无扩展名模块、`kasumi-ui/package.json` 和 `kasumi-ui/styles/basic.css` 等样式文件。样式分片可能依赖主题、动效或其他模块，完整接入优先使用 `kasumi-ui/style.css`。
+包支持 `@kasumi-san/kasumi-ui/forms` 等无扩展名模块、`@kasumi-san/kasumi-ui/package.json` 和 `@kasumi-san/kasumi-ui/styles/basic.css` 等样式文件。样式分片可能依赖主题、动效或其他模块，完整接入优先使用 `@kasumi-san/kasumi-ui/style.css`。
 
-所有接受 `tone` 的入口均支持 `primary`（主题色）、`success`（成功）、`warning`（警告）、`danger`（危险）、`info`（信息）、`dark`（墨色）。从 `kasumi-ui` 导入只读数组 `toneNames` 可枚举这六项。省略时各组件保留自身默认外观。`dark` 使用 `--k-ink`，实色底上的文字与选中标记采用 `--k-surface`，适配反色主题。
+所有接受 `tone` 的入口均支持 `primary`（主题色）、`success`（成功）、`warning`（警告）、`danger`（危险）、`info`（信息）、`dark`（墨色）。从 `@kasumi-san/kasumi-ui` 导入只读数组 `toneNames` 可枚举这六项。省略时各组件保留自身默认外观。`dark` 使用 `--k-ink`，实色底上的文字与选中标记采用 `--k-surface`，适配反色主题。
 
 适用入口：KButton、KLink、KHeading、KText、KTag、KAvatar、KDivider、KFrame、KScrollbar、KRadio、KRadioButton、KRadioGroup、KCheckbox、KCheckboxGroup、KSwitch、KSlider、KProgress、KBadge、KEmpty、KResult、KTimelineItem、KAlert、KNovelChoices，以及 KMessage 和 KNotification。单选组、复选组和剧情选项均优先采用单项 `tone`，未指定的项继承组级 `tone`。
 
 ## 标题
 
-从 `kasumi-ui/basic` 导入 `KHeading` 或使用全局插件。`level` 接受 1–6 的整数或对应数字字符串，生成原生 h1–h6，默认及非法值回退到 h2。按文档层级选择级别，需要改变字号时可单独设置 `font-size`。
+从 `@kasumi-san/kasumi-ui/basic` 导入 `KHeading` 或使用全局插件。`level` 接受 1–6 的整数或对应数字字符串，生成原生 h1–h6，默认及非法值回退到 h2。按文档层级选择级别，需要改变字号时可单独设置 `font-size`。
 
 ```vue
 <k-heading :level="1">项目设置</k-heading>
@@ -34,7 +34,7 @@ setTheme('pink')
 
 ## 视觉小说组件
 
-使用全局插件或从 `kasumi-ui/novel` 导入 `KNovelDialog`、`KNovelChoices`、`KNovelStage`。组件只管理当前一句的播放和选项输入，剧情进度由调用方维护，方便复用同一选项进入不同分支。
+使用全局插件或从 `@kasumi-san/kasumi-ui/novel` 导入 `KNovelDialog`、`KNovelChoices`、`KNovelStage`。组件只管理当前一句的播放和选项输入，剧情进度由调用方维护，方便复用同一选项进入不同分支。
 
 ```vue
 <script setup>
@@ -103,7 +103,7 @@ function choose(value) {
 
 ### 水印
 
-从 `kasumi-ui/basic` 导入 `KWatermark` 或使用全局插件。默认插槽决定容器尺寸，空容器需指定高度。
+从 `@kasumi-san/kasumi-ui/basic` 导入 `KWatermark` 或使用全局插件。默认插槽决定容器尺寸，空容器需指定高度。
 
 ```vue
 <k-watermark :content="['研发部', '仅供内部预览']" :gap="[72, 48]" :font="{ fontSize: 18, fontGap: 6 }">
@@ -155,7 +155,7 @@ function choose(value) {
 
 ### 加载模式
 
-`KLoading` 可从 `kasumi-ui/feedback` 导入，也随插件全局注册。默认 `mode="spinner"`，设置 `mode="flower"` 时内置花朵围绕自身中心旋转，跟随当前主题换色。开启系统减少动态效果偏好时降低旋转速度。
+`KLoading` 可从 `@kasumi-san/kasumi-ui/feedback` 导入，也随插件全局注册。默认 `mode="spinner"`，设置 `mode="flower"` 时内置花朵围绕自身中心旋转，跟随当前主题换色。开启系统减少动态效果偏好时降低旋转速度。
 
 ```vue
 <k-loading />
@@ -165,7 +165,7 @@ function choose(value) {
 </k-loading>
 ```
 
-`loading` 默认 true，`size` 为图标边长（默认 32px），`text` 可省略。独立使用时在指定高度或有明确高度的父容器里居中。传入默认插槽时按内容大小覆盖遮罩，加载期间用 `inert` 阻止交互，关闭后保留内容和输入状态。源文件 `src/assets/flower.svg` 随 npm 包发布，支持通过 `kasumi-ui/assets/flower.svg` 在支持 SVG 的构建工具中单独引用。
+`loading` 默认 true，`size` 为图标边长（默认 32px），`text` 可省略。独立使用时在指定高度或有明确高度的父容器里居中。传入默认插槽时按内容大小覆盖遮罩，加载期间用 `inert` 阻止交互，关闭后保留内容和输入状态。源文件 `src/assets/flower.svg` 随 npm 包发布，支持通过 `@kasumi-san/kasumi-ui/assets/flower.svg` 在支持 SVG 的构建工具中单独引用。
 
 ## 变体和可选参数
 

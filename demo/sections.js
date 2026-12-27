@@ -25,7 +25,7 @@ export function variant(label, template, initial) {
   const services = ['KMessage', 'KMessageBox', 'KNotification', 'toneNames'].filter(name => new RegExp(`\\b${name}\\b`).test(template))
   const lines = []
   if (seed !== undefined) lines.push("import { ref } from 'vue'")
-  if (services.length) lines.push(`import { ${services.join(', ')} } from 'kasumi-ui'`)
+  if (services.length) lines.push(`import { ${services.join(', ')} } from '@kasumi-san/kasumi-ui'`)
   if (seed !== undefined) lines.push(`const value = ref(${seed})`)
   if (lines.length) item.code = `<script setup>\n${lines.join('\n')}\n</script>\n\n${item.code}`
   return item

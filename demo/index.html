@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/src/style.css">
   <link rel="stylesheet" href="/demo/examples.css">
   <link rel="stylesheet" href="/demo/main.css">
-  <script type="importmap">{"imports":{"vue":"/node_modules/vue/dist/vue.esm-browser.prod.js","kasumi-ui":"/src/index.js"}}</script>
+  <script type="importmap">{"imports":{"vue":"/node_modules/vue/dist/vue.esm-browser.prod.js","@kasumi-san/kasumi-ui":"/src/index.js"}}</script>
   <script type="module" src="/demo/main.js"></script>
 </head>
 <body>
@@ -105,8 +105,8 @@
         </k-scrollbar>
       </template>
       <template v-if="panel === 'guide'">
-        <p>在 Vue 3.5 项目中安装本地组件库，将路径替换为本仓库的实际路径。</p>
-        <pre>npm install ./kasumi-ui</pre>
+        <p>在 Vue 3.5 项目中安装组件库：</p>
+        <pre>npm install @kasumi-san/kasumi-ui</pre>
         <p>在应用入口注册组件并引入样式：</p>
         <pre>{{ guide }}</pre>
         <k-button tone="primary" @click="copy(guide)"><icon name="copy"></icon>复制接入代码</k-button>

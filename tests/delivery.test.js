@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 test('包导出保留无扩展名模块并正确映射样式、元数据和素材', () => {
   for (const name of ['forms', 'styles/basic.css', 'package.json', 'style.css', 'assets/flower.svg']) {
-    assert.ok(existsSync(new URL(import.meta.resolve(`kasumi-ui/${name}`))), name)
+    assert.ok(existsSync(new URL(import.meta.resolve(`@kasumi-san/kasumi-ui/${name}`))), name)
   }
 })
 
