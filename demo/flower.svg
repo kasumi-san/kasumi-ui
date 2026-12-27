@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <defs>
+    <linearGradient id="g" x1="0" x2="0.9" y1="0" y2="1"><stop stop-color="#77cbff"/><stop offset="1" stop-color="#336bff"/></linearGradient>
+    <path id="p" d="M20 18C15 14 11 7 17 2l3 3 3-3c6 5 2 12-3 16Z"/>
+  </defs>
+  <g fill="url(#g)"><use href="#p"/><use href="#p" transform="rotate(72 20 20)"/><use href="#p" transform="rotate(144 20 20)"/><use href="#p" transform="rotate(216 20 20)"/><use href="#p" transform="rotate(288 20 20)"/></g>
+</svg>

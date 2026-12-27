@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kasumi UI · Vue 3 组件库</title>
+  <link rel="icon" href="/demo/flower.svg">
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/demo/main.css">
+  <script type="importmap">{"imports":{"vue":"/node_modules/vue/dist/vue.esm-browser.prod.js"}}</script>
+  <script type="module" src="/demo/main.js"></script>
+</head>
+<body>
+  <div id="app" v-cloak>
+    <header class="topbar">
+      <button class="mobile" aria-label="组件目录" @click="drawer = !drawer"><icon name="menu"></icon></button>
+      <a class="brand" href="#top" @click="home"><img src="/demo/flower.svg" alt="">Kasumi<span>UI</span></a>
+      <nav class="nav">
+        <button class="selected" @click="home"><icon name="grid"></icon>组件总览</button>
+        <button @click="panel = 'guide'"><icon name="book"></icon>开发指南</button>
+        <button @click="panel = 'theme'"><icon name="sliders"></icon>主题配置</button>
+      </nav>
+      <div class="tools">
+        <button class="search" aria-label="搜索组件" @click="openSearch"><icon name="search"></icon><span>搜索组件...</span><kbd>Ctrl K</kbd></button>
+        <div class="themes">
+          <button v-for="(label,key) in themes" :key="key" :class="key" :title="label" :aria-label="label" :aria-pressed="theme === key" @click="changeTheme(key)">
+            <icon v-if="theme === key" name="check" :size="16"></icon>
+          </button>
+        </div>
+        <button class="mode" :aria-label="dark ? '浅色模式' : '深色模式'" @click="toggleDark"><icon :name="dark ? 'sun' : 'moon'" :size="21"></icon></button>
+      </div>
+    </header>
+    <div v-if="drawer" class="scrim" @click="drawer = false"></div>
+    <aside :class="['sidebar', { drawer }]" ref="sidebar">
+      <div class="mobile-links"><button @click="panel='guide'">开发指南</button><button @click="panel='theme'">主题配置</button></div>
+      <div v-for="group in groups" :key="group.title" class="group">
+        <button class="group-head" :aria-expanded="!collapsed[group.title]" @click="collapsed[group.title] = !collapsed[group.title]">
+          {{ group.title }}<icon name="down" :size="15"></icon>
+        </button>
+        <nav v-show="!collapsed[group.title]">
+          <a v-for="item in group.items" :key="item.id" :href="'#'+item.id" :class="{ active: current === item.id }" @click.prevent="jump(item)">
+            <icon :name="item.icon"></icon>{{ item.label }}<small>{{ item.name }}</small>
+          </a>
+        </nav>
+      </div>
+    </aside>
+    <main class="content" id="top">
+      <div class="hero">
+        <div class="hero-title"><h1>Kasumi <span>UI</span></h1><b>v1.0.0</b></div>
+        <p>轻盈、灵动的 Vue 3 <span>二次元组件库</span></p>
+        <k-button tone="primary" @click="panel = 'guide'"><icon name="rocket"></icon>快速开始<icon name="arrow" :size="16"></icon></k-button>
+        <i class="spark one"></i><i class="spark two"></i><i class="spark three"></i>
+      </div>
+      <k-card v-for="item in items" :key="item.id" :id="item.id" class="showcase">
+        <template #header>
+          <h2>{{ item.label }}</h2><span>{{ item.name }}</span>
+          <button class="code-toggle" :aria-expanded="!!expanded[item.id]" @click="expanded[item.id] = !expanded[item.id]">
+            <icon name="code" :size="17"></icon>{{ expanded[item.id] ? '收起代码' : '查看代码' }}
+          </button>
+        </template>
+        <component :is="item.view"></component>
+        <div class="source" v-if="expanded[item.id]">
+          <button @click="copy(source(item))"><icon name="copy" :size="15"></icon>复制</button>
+          <pre>{{ source(item) }}</pre>
+        </div>
+      </k-card>
+    </main>
+    <button v-show="scrolled" class="back" aria-label="返回顶部" @click="home"><icon name="up"></icon></button>
+    <k-dialog :model-value="!!panel" @update:model-value="panel = ''" :title="titles[panel]" class="popup">
+      <template v-if="panel === 'search'">
+        <k-input v-model="query" type="search" autofocus placeholder="输入组件名或英文名" @keydown.enter="results.length && jump(results[0])"></k-input>
+        <div class="results">
+          <button v-for="item in results" :key="item.id" @click="jump(item)"><icon :name="item.icon"></icon>{{ item.label }} <small>{{ item.name }}</small></button>
+          <p v-if="!results.length">没有找到匹配的组件</p>
+        </div>
+      </template>
+      <template v-if="panel === 'guide'">
+        <p>在 Vue 3.5 项目中安装本地组件库，将路径替换为本仓库的实际路径。</p>
+        <pre>npm install ./kasumi-ui</pre>
+        <p>在应用入口注册组件并引入样式：</p>
+        <pre>{{ guide }}</pre>
+        <k-button tone="primary" @click="copy(guide)"><icon name="copy"></icon>复制接入代码</k-button>
+      </template>
+      <template v-if="panel === 'theme'">
+        <k-space>
+          <k-button v-for="(label,key) in themes" :key="key" :tone="theme === key ? 'primary' : ''" @click="changeTheme(key)">{{ label }}</k-button>
+        </k-space>
+        <p>组件圆角 · {{ radius }} px</p>
+        <k-slider v-model="radius" aria-label="圆角" min="0" max="14"></k-slider>
+        <pre>{{ themeCode }}</pre>
+        <k-button tone="primary" @click="copy(themeCode)">复制配置</k-button>
+      </template>
+      <template #footer><span v-if="notice" role="status">{{ notice }}</span></template>
+    </k-dialog>
+    <div v-if="notice && !panel" role="status" class="notice">{{ notice }}</div>
+  </div>
+</body>
+</html>

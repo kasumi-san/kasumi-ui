@@ -1,0 +1,141 @@
+import { createApp, ref, reactive, computed, watch, nextTick, onMounted } from 'vue'
+import Kasumi, { KIcon, setTheme } from '../src/index.js'
+import { groups } from './examples.js'
+
+const themes = { blue: '晴空蓝', pink: '樱花粉' }
+const titles = { guide: '快速开始', theme: '主题配置', search: '搜索组件' }
+const items = groups.flatMap(group => group.items)
+const guide = `import { createApp } from 'vue'
+import Kasumi from 'kasumi-ui'
+import 'kasumi-ui/style.css'
+import App from './App.vue'
+
+createApp(App).use(Kasumi).mount('#app')`
+const root = document.documentElement
+const theme = ref(setTheme(localStorage.getItem('kasumi-theme')))
+const dark = ref(localStorage.getItem('kasumi-mode') === 'dark')
+const radius = ref(Number(localStorage.getItem('kasumi-radius') ?? 6))
+const palette = { primary: '主色 Primary', success: '成功 Success', warning: '警告 Warning', danger: '危险 Danger', info: '信息 Info', ink: '深色 Dark' }
+const colors = ref([])
+/** 读取生效的 CSS 变量，返回当前色板数组。 */
+function readColors() {
+  const style = getComputedStyle(root)
+  return Object.entries(palette).map(([key, name]) => ({ key, name, hex: style.getPropertyValue(`--k-${key}`).trim().toUpperCase() }))
+}
+
+/** 同步当前配色、明暗与圆角至页面和本地存储，无入参及返回值。 */
+function applyTheme() {
+  setTheme(theme.value)
+  root.classList.toggle('dark', dark.value)
+  root.style.setProperty('--k-radius', `${radius.value}px`)
+  colors.value = readColors()
+  localStorage.setItem('kasumi-theme', theme.value)
+  localStorage.setItem('kasumi-mode', dark.value ? 'dark' : 'light')
+  localStorage.setItem('kasumi-radius', radius.value)
+}
+watch([theme, dark, radius], applyTheme, { immediate: true, flush: 'sync' })
+
+/** 根据主题键切换当前色系，无返回值。 */
+function changeTheme(key) {
+  theme.value = key
+}
+
+/** 切换展示页明暗模式，无入参及返回值。 */
+function toggleDark() {
+  dark.value = !dark.value
+}
+
+const panel = ref('')
+const notice = ref('')
+let timeout
+
+/** 复制给定文本，返回复制反馈完成的 Promise。 */
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text)
+    notice.value = '已复制到剪贴板'
+  } catch {
+    notice.value = '复制失败，请手动选择文本'
+  }
+  clearTimeout(timeout)
+  timeout = setTimeout(() => { notice.value = '' }, 1800)
+}
+
+/** 返回示例源码，色板按实际主题输出 CSS。 */
+function source(item) {
+  if (item.id !== 'color') return item.code
+  return `:root {\n${colors.value.map(c => `  --k-${c.key}: ${c.hex};`).join('\n')}\n}`
+}
+
+const app = createApp({
+  /** 初始化目录、搜索、主题与滚动状态，返回展示页模板绑定。 */
+  setup() {
+    const query = ref('')
+    const current = ref('button')
+    const drawer = ref(false)
+    const sidebar = ref(null)
+    const scrolled = ref(false)
+    const expanded = reactive({})
+    const collapsed = reactive({})
+    const themeCode = computed(() => `import { setTheme } from 'kasumi-ui'\nsetTheme('${theme.value}')\ndocument.documentElement.style.setProperty('--k-radius', '${radius.value}px')`)
+    const results = computed(() => items.filter(item => `${item.name}${item.label}`.toLowerCase().includes(query.value.trim().toLowerCase())))
+
+    /** 重置关键字并打开搜索面板，无参数和返回值。 */
+    function openSearch() {
+      query.value = ''
+      panel.value = 'search'
+    }
+
+    /** 将指定示例滚动到页首并更新地址，无返回值。 */
+    function jump(item) {
+      panel.value = ''
+      drawer.value = false
+      collapsed[groups.find(group => group.items.includes(item)).title] = false
+      current.value = item.id
+      history.replaceState(null, '', `#${item.id}`)
+      nextTick(() => document.getElementById(item.id).scrollIntoView())
+    }
+
+    /** 复位页面和目录位置，无参数和返回值。 */
+    function home() {
+      drawer.value = false
+      history.replaceState(null, '', location.pathname)
+      window.scrollTo(0, 0)
+      sidebar.value.scrollTop = 0
+    }
+
+    /** 根据屏幕上方示例位置高亮目录，无输入和返回值。 */
+    function track() {
+      scrolled.value = window.scrollY > 380
+      const entry = items.findLast(item => document.getElementById(item.id).getBoundingClientRect().top <= 112)
+      current.value = entry?.id ?? 'button'
+    }
+    watch(current, async () => {
+      await nextTick()
+      const active = sidebar.value.querySelector('.active')
+      if (!active?.offsetHeight) return
+      const { top, bottom } = active.getBoundingClientRect()
+      if (bottom > innerHeight || top < 68) sidebar.value.scrollTop += top - innerHeight / 2
+    })
+    onMounted(() => {
+      window.addEventListener('scroll', track, { passive: true })
+      window.addEventListener('keydown', event => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+          event.preventDefault()
+          openSearch()
+        }
+        if (event.key === 'Escape') drawer.value = false
+      })
+      const requested = items.find(item => `#${item.id}` === location.hash)
+      if (requested) jump(requested)
+    })
+    return {
+      groups, items, collapsed, expanded, current, drawer, sidebar, scrolled, home, jump,
+      themes, theme, dark, radius, changeTheme, toggleDark, themeCode, guide, titles,
+      panel, query, results, openSearch, copy, notice, source
+    }
+  }
+})
+app.config.globalProperties.copy = copy
+Object.defineProperty(app.config.globalProperties, 'colors', { get: () => colors.value })
+app.component('Icon', KIcon).use(Kasumi).mount('#app')

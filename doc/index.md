@@ -3,3 +3,4 @@
 项目配置与启动方式见 [README](../README.md)。
 
 - [接入、主题、模块与组件契约](components.md)
+- [演示页使用和扩展](demo.md)
