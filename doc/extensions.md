@@ -9,6 +9,21 @@
 - KSegmented 用 `v-model` 和 options（原始值或 `{label,value,icon?,disabled?}`），支持 block、size、disabled，change 返回新值。方向键循环跳过禁用项。默认插槽可用 `{item}` 自定义选项。
 - KBacktop 默认监听窗口，target 可指定挂载时已存在的 CSS 选择器或元素。visibilityHeight 默认 200，right/bottom 默认 24，单位 px。默认插槽可替换图标。减少动画时立即回顶。
 
+## 滚动条（layout）
+
+从 `kasumi-ui` 或 `kasumi-ui/layout` 导入 `KScrollbar`，也可由全局插件注册。示例见 `/#scrollbar`。内容由默认插槽提供：
+
+```vue
+<k-scrollbar :height="240" always label="消息记录" @scroll="onScroll">
+  <p v-for="message in messages" :key="message.id">{{ message.text }}</p>
+</k-scrollbar>
+```
+
+- `height`、`maxHeight` 支持数字像素或 CSS 长度。横向内容可设置 `width:max-content`，超出视口时自动出现对应轴。无溢出时不显示轨道；`always` 默认 false，悬停、聚焦、滚动或拖动时可见。`label` 是滚动区无障碍名称。
+- 滑块默认跟随主题，`tone` 可指定状态色。`size` 为轨道粗细（默认 10px，最小 6px），`minSize` 为滑块最小长度（默认 28px，短轨道最多占 90%）。可直接拖动或点击轨道定位。`horizontalWheel` 仅在纯横向溢出时将纵向滚轮转换为横移，抵达边界后允许页面继续滚动。
+- `scroll` 事件返回 `{ scrollTop, scrollLeft }`。通过组件 ref 可调用 `scrollTo(left, top)`、`scrollTo({ top, left, behavior: 'smooth' })`、`setScrollTop(top)`、`setScrollLeft(left)`；减少动画模式下立即定位。`wrapRef` 为原生视口；视口与内容变化由 ResizeObserver 和 MutationObserver 触发重算，特殊布局可手动调用 `update()`。
+- 浏览器原生视口负责触控、焦点、键盘和滚轮，自绘轨道只映射滚动比例。系统强制颜色模式使用原生滚动条。仅需为普通溢出容器换肤时加 `class="k-scroll-style"` 即可；原生滚动条的纹理支持取决于浏览器。
+
 ## 数据展示（data）
 
 - KEmpty、KResult 接受 title、description、tone、icon；icon 插槽替换图标，extra 或默认插槽为操作区。KStatistic 的 value 为数字，precision 默认 0，title、prefix、suffix 均支持同名插槽。animated 开启滚动计数，duration 默认 600ms，减少动画时立即更新。

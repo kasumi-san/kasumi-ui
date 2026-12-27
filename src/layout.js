@@ -1,4 +1,5 @@
 import { h } from 'vue'
+export { KScrollbar } from './scrollbar.js'
 
 /** 根据语义标签与类名返回布局组件定义。 */
 function region(tag, name) {

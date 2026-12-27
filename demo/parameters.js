@@ -13,6 +13,11 @@ export const parameterColumns = [
 ]
 
 export const parameters = {
+  scrollbar: [tone, ['height / maxHeight', 'number / string', '视口高度或最大高度，数值单位 px'],
+    ['size / minSize', 'number', '轨道粗细与滑块最小长度，默认 10 / 28px'], ['always', 'boolean', '有溢出时保持轨道可见'],
+    ['horizontalWheel', 'boolean', '只有横向溢出时允许用纵向滚轮横移'], ['label', 'string', '滚动区的无障碍名称'],
+    ['@scroll', 'event', '回传 scrollTop 与 scrollLeft'], ['scrollTo / setScrollTop / setScrollLeft', 'method', '按坐标或单轴定位'],
+    ['update / wrapRef', 'method / HTMLElement', '手动更新或获取原生视口']],
   frame: [tone, ['variant', 'solid / dashed / dotted / double / gradient / pixel / corner / glow / none', '装饰边框'], ['padding / radius', 'number / string', '内边距、圆角'], ['shadow / background', 'boolean / string', '阴影与背景']],
   buttons: [disabled, ['vertical', 'boolean', '竖排按钮组']],
   segmented: [size, disabled, options, ['block', 'boolean', '等分宽度']],

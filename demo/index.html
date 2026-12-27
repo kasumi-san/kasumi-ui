@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="k-scroll-style">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -65,17 +65,17 @@
         <k-table v-if="details[item.id]" class="params" :columns="parameterColumns" :rows="parameterRows(item.id)" size="small"></k-table>
         <div class="source" v-if="expanded[item.id]">
           <button @click="copy(source(item))"><icon name="copy" :size="15"></icon>复制</button>
-          <pre>{{ source(item) }}</pre>
+          <pre class="k-scroll-style">{{ source(item) }}</pre>
         </div>
       </k-card>
     </main>
     <k-dialog :model-value="!!panel" @update:model-value="panel = ''" :title="titles[panel]" class="popup">
       <template v-if="panel === 'search'">
         <k-input v-model="query" type="search" autofocus placeholder="输入组件名或英文名" @keydown.enter="results.length && jump(results[0])"></k-input>
-        <div class="results">
+        <k-scrollbar class="results" max-height="45vh" label="搜索结果" always>
           <button v-for="item in results" :key="item.id" @click="jump(item)"><icon :name="item.icon"></icon>{{ item.label }} <small>{{ item.name }}</small></button>
           <p v-if="!results.length">没有找到匹配的组件</p>
-        </div>
+        </k-scrollbar>
       </template>
       <template v-if="panel === 'guide'">
         <p>在 Vue 3.5 项目中安装本地组件库，将路径替换为本仓库的实际路径。</p>

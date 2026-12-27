@@ -11,6 +11,19 @@
 .params td { white-space: normal; min-width: 125px; overflow-wrap: anywhere; }
 .showcase > .k-card-body { padding: 24px; }
 .samples { display: grid; gap: 19px; }
+.diary-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 43px;
+  padding: 0 16px;
+  border-radius: var(--k-radius);
+  background: var(--k-soft);
+  color: var(--k-primary);
+}
+.diary-row b { font: 600 12px Consolas, monospace; }
+.diary-row:nth-child(even) { background: var(--k-bg); color: var(--k-muted); }
+.scroll-gallery img { width: 340px; height: 126px; border-radius: var(--k-radius); object-fit: cover; object-position: right; }
 .motion-hint { margin-bottom: 8px; font-size: 12px; }
 .menu-samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr)); gap: 20px; }
 .menu-samples .k-menu { border: 1px solid var(--k-line); border-radius: 9px; padding: 14px; }

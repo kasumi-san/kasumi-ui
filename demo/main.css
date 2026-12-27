@@ -140,7 +140,7 @@ h1 span { color: var(--k-primary); }
 }
 .motion-preview .k-skeleton { gap: 8px; }
 .motion-preview .k-skeleton span { height: 10px; }
-.results { max-height: 45vh; overflow: auto; margin-top: 10px; }
+.results { margin-top: 10px; }
 .results button { width: 100%; padding: 11px; gap: 12px; }
 @media (max-width: 1140px) {
   :root { --rail: 210px; --pad: 20px; }

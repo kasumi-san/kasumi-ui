@@ -1,0 +1,86 @@
+.k-scrollbar {
+  --scroll-accent: var(--tone, var(--k-primary));
+  --scroll-gutter: calc(var(--k-scroll-size) + 6px);
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+.k-scroll-viewport {
+  overflow: auto;
+  scrollbar-width: none;
+  border-radius: inherit;
+  outline-offset: -2px;
+}
+.k-scroll-viewport::-webkit-scrollbar { display: none; }
+.k-scroll-content { display: flow-root; min-width: 100%; }
+.k-scrollbar[data-y] > .k-scroll-viewport { margin-right: var(--scroll-gutter); }
+.k-scrollbar[data-x] > .k-scroll-viewport { padding-bottom: var(--scroll-gutter); }
+.k-track {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  border-radius: 5px;
+  touch-action: none;
+  user-select: none;
+  background: color-mix(in srgb, var(--scroll-accent) 10%, var(--k-surface));
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--k-duration-color);
+}
+.k-scrollbar[data-y] > .k-track-y, .k-scrollbar[data-x] > .k-track-x { display: block; }
+.k-track-y { inset: 2px 2px 2px auto; width: var(--k-scroll-size); }
+.k-track-x { inset: auto 2px 2px 2px; height: var(--k-scroll-size); }
+.k-scrollbar[data-x] > .k-track-y { bottom: var(--scroll-gutter); }
+.k-scrollbar[data-y] > .k-track-x { right: var(--scroll-gutter); }
+.k-scrollbar:is(:hover,:focus-within,.is-always,[data-scrolling],[data-dragging]) > .k-track { opacity: 1; }
+.k-thumb {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  cursor: grab;
+  background:
+    repeating-linear-gradient(135deg, #fff2 0 3px, transparent 3px 8px),
+    linear-gradient(145deg, color-mix(in srgb, var(--scroll-accent) 65%, white), var(--scroll-accent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--scroll-accent) 35%, transparent);
+  transition: filter var(--k-duration-color);
+}
+.k-thumb::before {
+  content: '';
+  width: 78%;
+  max-width: calc(var(--k-scroll-size) * .78);
+  aspect-ratio: 1;
+  background: white;
+  clip-path: polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%);
+}
+.k-thumb:hover, .k-track:active .k-thumb { filter: saturate(1.25) brightness(.95); }
+.k-track:active .k-thumb { cursor: grabbing; }
+.k-scrollbar[data-dragging] { user-select: none; }
+@media (forced-colors: active) {
+  .k-scrollbar > .k-track { display: none !important; }
+  .k-scrollbar[data-y] > .k-scroll-viewport { margin-right: 0; }
+  .k-scrollbar[data-x] > .k-scroll-viewport { padding-bottom: 0; }
+  .k-scroll-viewport { scrollbar-width: auto; }
+  .k-scroll-viewport::-webkit-scrollbar { display: block; }
+}
+
+/* 现有浮层和表格保留原生滚动语义，普通页面可用 k-scroll-style 主动启用。 */
+:is(.k-scroll-style,.k-options,.k-table,.k-dialog,.k-floating,.k-image-view,.k-transfer-list,.k-time > div > div) {
+  scrollbar-color: color-mix(in srgb, var(--k-primary) 64%, var(--k-surface)) var(--k-soft);
+  scrollbar-width: thin;
+}
+@supports selector(::-webkit-scrollbar) {
+  :is(.k-scroll-style,.k-options,.k-table,.k-dialog,.k-floating,.k-image-view,.k-transfer-list,.k-time > div > div) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+    &::-webkit-scrollbar { width: 10px; height: 10px; }
+    &::-webkit-scrollbar-track { background: var(--k-soft); }
+    &::-webkit-scrollbar-thumb {
+      background: repeating-linear-gradient(135deg, #fff2 0 3px, transparent 3px 8px), color-mix(in srgb, var(--k-primary) 70%, white);
+      border-radius: 5px;
+      border: 1px solid var(--k-soft);
+    }
+    &::-webkit-scrollbar-thumb:hover { background-color: var(--k-primary); }
+  }
+}
