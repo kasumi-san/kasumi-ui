@@ -71,6 +71,27 @@ const basic = [
     <div style="border: 1px solid var(--k-primary); border-radius: var(--k-radius)">主题圆角</div>
     <div style="box-shadow: 0 4px 18px #33456b24; border-radius: 10px">卡片阴影</div>
   </div>`),
+  example('frame', '边框容器', 'Frame', `
+  <k-row :gap="10">
+    <k-col v-for="variant in ['solid','dashed','dotted','double','gradient','pixel','corner','glow','none']" :key="variant" :span="8" :mobile="12">
+      <k-frame tone="primary" :variant="variant" background="pale">{{ variant }}</k-frame>
+    </k-col>
+  </k-row>`, null, 'border'),
+  example('buttons', '按钮组', 'ButtonGroup', `
+  <k-space>
+    <k-button-group><k-button>上一页</k-button><k-button tone="primary">下一页</k-button></k-button-group>
+    <k-button-group><k-button v-for="icon in ['edit','star','trash']" :key="icon" :icon="icon" :aria-label="icon"/></k-button-group>
+  </k-space>`, null, 'button'),
+  example('segmented', '分段控制', 'Segmented', `
+  <k-segmented v-model="value" :options="options" block/>
+  <k-divider/>当前视图：{{ value }}`, function segmentDemo() {
+    const value = ref('周')
+    const options = ['日', '周', '月', '年'].map(item => ({ label: item, value: item, disabled: item === '年' }))
+    return { value, options }
+  }, 'tabs'),
+  example('backtop', '回到顶部', 'Backtop', `
+  <k-text>向下滚动 380px 后，点击页面右下角的箭头返回顶部。</k-text>
+  <k-backtop :visibility-height="380" :bottom="28"/>`, null, 'up'),
   example('container', '布局容器', 'Container', `
   <k-row :gap="8">
     <k-col :span="12" :mobile="24">
@@ -246,6 +267,9 @@ const forms = [
     <div><small>基础单选</small><k-radio-group v-model="picked" :options="options"/></div>
     <div><small>带边框</small><k-radio-group v-model="framed" border :options="options"/></div>
     <div><small>按钮样式</small><k-radio-group v-model="mode" button size="small" :options="options"/></div>
+    <div><small>插槽选项</small><k-radio-group v-model="mode">
+      <k-radio-button v-for="item in options" :key="item.value" :value="item.value" :disabled="item.disabled">{{ item.label }}</k-radio-button>
+    </k-radio-group></div>
     <div><small>尺寸对比</small><k-space>
       <k-radio v-for="size in ['small', 'default', 'large']" :key="size" :size="size" name="sizes" v-model="scale" :value="size">{{ size }}</k-radio>
     </k-space></div>
@@ -372,7 +396,7 @@ const data = [
   example('progress', '进度条', 'Progress', `
   <k-space vertical>
     <k-space><k-progress type="circle" :value="percent" show-text/><k-input-number v-model="percent" :min="0" :max="100" :step="10"/></k-space>
-    <k-progress :value="percent" show-text/>
+    <k-progress :value="percent" show-text striped/>
     <k-progress v-for="(tone,i) in ['primary','success','warning','danger']" :key="tone"
       :value="90 - i * 15" :height="6 + i * 2" :tone="tone" :aria-label="tone"/>
   </k-space>`, function progress() {
@@ -390,10 +414,109 @@ const data = [
   example('collapse', '折叠面板', 'Collapse', `
   <k-collapse name="faq" title="如何切换主题？">点击顶部的蓝、粉、橙、绿色块即可切换。</k-collapse>
   <k-collapse name="faq" title="如何搜索组件？">按 Ctrl 或 ⌘ + K 打开搜索。</k-collapse>
-  <k-collapse disabled title="禁用状态"/>`, null, 'down')
+  <k-collapse disabled title="禁用状态"/>
+  <k-collapse v-model="active" accordion>
+    <k-collapse-item name="a" title="受控手风琴 A">点击 B 可切换。</k-collapse-item>
+    <k-collapse-item name="b" title="受控手风琴 B">点击 A 可切换。</k-collapse-item>
+  </k-collapse>`, function collapseDemo() {
+    const active = ref('a')
+    return { active }
+  }, 'down'),
+  example('empty', '空状态', 'Empty', `
+  <k-empty description="还没有收藏"><k-link href="#button">浏览组件</k-link></k-empty>`, null, 'card'),
+  example('result', '结果页', 'Result', `
+  <k-row :gap="8">
+    <k-col :span="12" :mobile="24"><k-result title="提交成功" description="内容已保存"/></k-col>
+    <k-col :span="12" :mobile="24"><k-result title="提交失败" description="请稍后再试" icon="alert" tone="danger"/></k-col>
+  </k-row>`, null, 'check'),
+  example('statistic', '数值统计', 'Statistic', `
+  <k-space :gap="28">
+    <k-statistic title="访问量" :value="count" animated suffix=" 次"/>
+    <k-statistic title="增长率" :value="count / 1000" :precision="2" animated suffix="%"/>
+    <k-button @click="count += 125">增加访问</k-button>
+  </k-space>`, function statisticDemo() {
+    const count = ref(12450)
+    return { count }
+  }, 'plus'),
+  example('timeline', '时间线', 'Timeline', `
+  <k-timeline>
+    <k-timeline-item timestamp="09:00" tone="success">创建项目</k-timeline-item>
+    <k-timeline-item timestamp="10:30">完成设计</k-timeline-item>
+    <k-timeline-item timestamp="14:00" hollow>等待发布</k-timeline-item>
+  </k-timeline>`, null, 'radio'),
+  example('descriptions', '描述列表', 'Descriptions', `
+  <k-descriptions title="项目资料" :column="2" border>
+    <k-descriptions-item label="名称">Kasumi UI</k-descriptions-item>
+    <k-descriptions-item label="框架">Vue 3</k-descriptions-item>
+    <k-descriptions-item label="颜色" :span="2">晴空蓝、樱花粉、蜜柑橙、薄荷绿</k-descriptions-item>
+  </k-descriptions>`, null, 'table'),
+  example('carousel', '走马灯', 'Carousel', `
+  <k-space vertical>
+    <k-space><k-switch v-model="auto">自动播放</k-switch><k-segmented v-model="effect" :options="['slide','fade']"/></k-space>
+    <k-carousel v-model="index" :effect="effect" :autoplay="auto" height="190px">
+      <k-carousel-item v-for="color in colors" :key="color"><img :src="'/demo/sakura-cel-' + color + '.png'" :alt="color"/></k-carousel-item>
+    </k-carousel>
+  </k-space>`, function carouselDemo() {
+    const colors = ['blue', 'pink', 'orange', 'green']
+    const auto = ref(false)
+    const effect = ref('slide')
+    const index = ref(0)
+    return { colors, auto, effect, index }
+  }, 'layout'),
+  example('image', '图片预览', 'Image', `
+  <k-row :gap="8">
+    <k-col v-for="src in sources" :key="src" :span="12" :mobile="24">
+      <k-image lazy :src="src" :preview-src-list="sources" alt="点击预览主题插画"/>
+    </k-col>
+  </k-row>`, function imagesDemo() {
+    const sources = ['/demo/sakura-cel-blue.png', '/demo/sakura-cel-pink.png']
+    return { sources }
+  }, 'card')
 ]
 
 const navigation = [
+  example('menu', '导航菜单', 'Menu', `
+  <k-space vertical>
+    <k-menu v-model="active" mode="horizontal">
+      <k-menu-item index="home" icon="grid">概览</k-menu-item>
+      <k-menu-item index="guide" icon="book">指南</k-menu-item>
+      <k-menu-item index="other" disabled>禁用</k-menu-item>
+    </k-menu>
+    <k-menu v-model="active" :default-openeds="['components']" unique-opened>
+      <k-sub-menu index="components" title="组件" icon="grid">
+        <k-menu-item-group title="基础"><k-menu-item index="button">按钮</k-menu-item><k-menu-item index="color">色彩</k-menu-item></k-menu-item-group>
+      </k-sub-menu>
+      <k-sub-menu index="help" title="帮助" icon="book"><k-menu-item index="guide">指南</k-menu-item></k-sub-menu>
+    </k-menu>
+  </k-space>`, function menuDemo() {
+    const active = ref('button')
+    return { active }
+  }),
+  example('dropdown', '下拉菜单', 'Dropdown', `
+  <k-space>
+    <k-dropdown @command="command = $event">
+      <k-button tone="primary">更多操作 <k-icon name="down"/></k-button>
+      <template #dropdown><k-dropdown-menu>
+        <k-dropdown-item command="编辑" icon="edit">编辑</k-dropdown-item>
+        <k-dropdown-item command="收藏" icon="star">收藏</k-dropdown-item>
+        <k-dropdown-item disabled divided command="删除" icon="trash">删除</k-dropdown-item>
+      </k-dropdown-menu></template>
+    </k-dropdown>
+    当前操作：{{ command }}
+  </k-space>`, function dropdownDemo() {
+    const command = ref('无')
+    return { command }
+  }, 'down'),
+  example('steps', '步骤条', 'Steps', `
+  <k-space vertical>
+    <k-steps :active="step" @change="step = $event">
+      <k-step title="资料" description="填写信息"/><k-step title="确认" description="核对内容"/><k-step title="完成" description="提交结果"/>
+    </k-steps>
+    <k-space><k-button :disabled="!step" @click="step--">上一步</k-button><k-button tone="primary" @click="step = (step + 1) % 4">{{ step === 3 ? '重置' : '下一步' }}</k-button></k-space>
+  </k-space>`, function stepDemo() {
+    const step = ref(1)
+    return { step }
+  }, 'arrow'),
   example('tabs', '标签页', 'Tabs', `
   <k-space vertical :gap="26">
     <k-tabs v-model="tab.line" :items="items">{{ items[tab.line].text }}</k-tabs>
@@ -431,7 +554,7 @@ const navigation = [
   example('breadcrumb', '面包屑', 'Breadcrumb', `
   <k-space vertical>
     <k-breadcrumb><k-link href="#button">基础组件</k-link><span>导航</span><span>面包屑</span></k-breadcrumb>
-    <k-breadcrumb separator="›"><k-link href="#select" icon="grid">表单组件</k-link><span>选择器</span></k-breadcrumb>
+    <k-breadcrumb separator="›"><k-breadcrumb-item href="#select">表单组件</k-breadcrumb-item><k-breadcrumb-item>选择器</k-breadcrumb-item></k-breadcrumb>
   </k-space>`, null, 'link')
 ]
 

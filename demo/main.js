@@ -6,6 +6,12 @@ import { parameterColumns, parameterRows } from './parameters.js'
 const themes = { blue: '晴空蓝', pink: '樱花粉', orange: '蜜柑橙', green: '薄荷绿' }
 const titles = { guide: '快速开始', theme: '主题配置', search: '搜索组件' }
 const items = groups.flatMap(group => group.items)
+const aliases = {
+  buttons: 'ButtonGroup', form: 'FormItem', input: 'Textarea', select: 'Option', radio: 'RadioButton RadioGroup',
+  checkbox: 'CheckboxGroup', table: 'TableColumn', tabs: 'TabPane', tree: 'TreeNode', menu: 'MenuItem SubMenu MenuItemGroup',
+  layout: 'Row Col', container: 'Header Aside Main Footer', steps: 'Step', dropdown: 'DropdownItem DropdownMenu',
+  timeline: 'TimelineItem', collapse: 'CollapseItem', descriptions: 'DescriptionsItem', breadcrumb: 'BreadcrumbItem', carousel: 'CarouselItem'
+}
 const guide = `import { createApp } from 'vue'
 import Kasumi from 'kasumi-ui'
 import 'kasumi-ui/style.css'
@@ -93,7 +99,6 @@ const app = createApp({
     const current = ref('button')
     const drawer = ref(false)
     const sidebar = ref(null)
-    const scrolled = ref(false)
     const expanded = reactive({})
     const details = reactive({})
     const collapsed = reactive({})
@@ -103,7 +108,10 @@ const app = createApp({
       `document.documentElement.style.setProperty('--k-radius', '${radius.value}px')`,
       motion.value === 'system' ? 'delete document.documentElement.dataset.kMotion' : `document.documentElement.dataset.kMotion = '${motion.value}'`
     ].join('\n'))
-    const results = computed(() => items.filter(item => `${item.name}${item.label}`.toLowerCase().includes(query.value.trim().toLowerCase())))
+    const results = computed(() => {
+      const term = query.value.trim().replace(/^k-?(?=[A-Z])/i, '').replaceAll('-', '').toLowerCase()
+      return items.filter(item => `${item.name} ${item.label} ${aliases[item.id] ?? ''}`.toLowerCase().includes(term))
+    })
 
     /** 重置关键字并打开搜索面板，无参数和返回值。 */
     function openSearch() {
@@ -131,7 +139,6 @@ const app = createApp({
 
     /** 根据屏幕上方示例位置高亮目录，无输入和返回值。 */
     function track() {
-      scrolled.value = window.scrollY > 380
       const entry = items.findLast(item => document.getElementById(item.id).getBoundingClientRect().top <= 112)
       current.value = entry?.id ?? 'button'
     }
@@ -155,7 +162,7 @@ const app = createApp({
       if (requested) jump(requested)
     })
     return {
-      groups, items, collapsed, expanded, current, drawer, sidebar, scrolled, home, jump,
+      groups, items, collapsed, expanded, current, drawer, sidebar, home, jump,
       themes, theme, dark, radius, motion, reduced, changeTheme, toggleDark, themeCode, guide, titles,
       panel, query, results, openSearch, copy, notice, source, details, parameterColumns, parameterRows
     }

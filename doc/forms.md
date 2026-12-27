@@ -30,7 +30,7 @@ KSelect 采用组合框与自绘列表，以便主题化选中标记、禁用项
 
 KRadio 用 `value` 对比当前模型，同组使用相同 `name`。KCheckbox 支持布尔值或按 `value` 增删的数组；`indeterminate` 显示半选，由父层根据已选数计算。两者均可使用 `border`、`button`、`tone`。自绘外观保留原生 input 以支持 Tab、空格和同名单选方向键。
 
-KRadioGroup 和 KCheckboxGroup 传入与 KSelect 相同的 `options`，共享组级 `name`、`disabled`、`size`、`tone`、`vertical`、`border`、`button`。复选组用数组绑定，`min`、`max` 限制数量。KSwitch 绑定布尔值，支持 `tone`、`activeText`、`inactiveText` 和 `loading`，默认插槽优先。选择和开关变化同时触发 `change`。
+KRadioGroup 和 KCheckboxGroup 传入与 KSelect 相同的 `options`，或在插槽内用 KRadio、KRadioButton 或 KCheckbox 声明带 value 的选项。共享组级 `name`、`disabled`、`size`、`tone`、`vertical`、`border`、`button`。复选组用数组绑定，`min`、`max` 限制数量。KSwitch 绑定布尔值，支持 `tone`、`activeText`、`inactiveText` 和 `loading`，默认插槽优先。选择和开关变化同时触发 `change`。
 
 ## 输入与滑动
 

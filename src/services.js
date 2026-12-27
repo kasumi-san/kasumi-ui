@@ -120,9 +120,9 @@ function updateLoading(el, binding) {
     host = document.createElement('div')
     host.className = 'k-directive-mask'
     masks.set(el, host)
-    el.append(host)
     if (getComputedStyle(el).position === 'static') el.classList.add('k-loading-target')
   }
+  if (host.parentElement !== el) el.append(host)
   host.hidden = options.loading === false
   render(h(KLoading, { ...options, fullscreen: binding.modifiers.fullscreen || options.fullscreen }), host)
 }

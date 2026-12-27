@@ -33,7 +33,17 @@ export const KTree = {
   emits: ['update:modelValue', 'update:expandedKeys', 'check', 'node-click'],
   /** 根据嵌套数据、选中与展开键返回带联动复选的递归树。 */
   setup(props, { emit, slots }) {
-    const toggled = ref(new Set())
+    const local = ref(new Set())
+    /** 收集初始树中所有带子节点的键，无返回值。 */
+    function expandAll(nodes) {
+      for (const node of nodes) {
+        if (!node.children?.length) continue
+        local.value.add(node[props.nodeKey])
+        expandAll(node.children)
+      }
+    }
+    if (props.defaultExpandAll) expandAll(props.data)
+    const opened = computed(() => props.expandedKeys ? new Set(props.expandedKeys) : local.value)
     const state = computed(() => props.checkStrictly ? { full: new Set(props.modelValue), half: new Set() }
       : treeState(props.data, props.modelValue, props.nodeKey))
     /** 将指定节点及非禁用后代切换为目标状态，回传全选及半选键。 */
@@ -54,7 +64,7 @@ export const KTree = {
     /** 根据节点和层级构造树行，过滤时保留所有命中项的祖先。 */
     function branch(node, depth = 0) {
       const id = node[props.nodeKey]
-      const expanded = props.expandedKeys ? props.expandedKeys.includes(id) : props.defaultExpandAll !== toggled.value.has(id)
+      const expanded = opened.value.has(id)
       const open = Boolean(props.filter || expanded)
       const nested = node.children?.length && open ? node.children.map(child => branch(child, depth + 1)).filter(Boolean) : []
       if (props.filter && !nested.length && !node.label.toLowerCase().includes(props.filter.toLowerCase())) return null
@@ -63,11 +73,10 @@ export const KTree = {
           node.children?.length ? h('button', {
             type: 'button', class: 'k-action', 'aria-expanded': open, 'aria-label': `展开或折叠 ${node.label}`,
             onClick: () => {
-              if (toggled.value.has(id)) toggled.value.delete(id)
-              else toggled.value.add(id)
-              const keys = new Set(props.expandedKeys ?? [])
+              const keys = new Set(opened.value)
               if (expanded) keys.delete(id)
               else keys.add(id)
+              local.value = keys
               emit('update:expandedKeys', [...keys])
             }
           }, h(KIcon, { name: 'down' })) : h('span', { style: { width: '18px' } }),

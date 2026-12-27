@@ -1,6 +1,7 @@
 import { h, mergeProps } from 'vue'
 import { KIcon } from './icons.js'
 import { reducedMotion } from './motion.js'
+export { KButtonGroup, KFrame, KSegmented, KBacktop } from './essentials.js'
 
 /** 根据按下位置生成一次性水波纹，结束后释放节点。 */
 function ripple(event) {

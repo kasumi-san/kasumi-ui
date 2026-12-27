@@ -10,14 +10,15 @@ export function transition(name, child) {
   return h(Transition, { name, appear: true, css: !reducedMotion() }, () => child || null)
 }
 
-/** 跟踪选中项相对容器的位置和尺寸，返回应绑定到导航容器的引用。 */
-export function useIndicator() {
+/** 按选择器跟踪选中项的相对位置和尺寸，返回应绑定到导航容器的引用。 */
+export function useIndicator(selector = '[aria-selected=true], [aria-checked=true]') {
   const bar = ref(null)
   let observer
+  let mutation
   /** 将当前选项的几何信息写入 CSS 变量，无参数及返回值。 */
   function measure() {
     const root = bar.value
-    const item = root?.querySelector('[aria-selected=true], [aria-checked=true]')
+    const item = root?.querySelector(selector)
     if (!item) return root?.removeAttribute('data-indicator')
     for (const [key, value] of Object.entries({ x: item.offsetLeft, y: item.offsetTop, w: item.offsetWidth, h: item.offsetHeight })) {
       root.style.setProperty(`--indicator-${key}`, `${value}px`)
@@ -27,9 +28,11 @@ export function useIndicator() {
   onMounted(() => {
     observer = new ResizeObserver(measure)
     observer.observe(bar.value)
+    mutation = new MutationObserver(measure)
+    mutation.observe(bar.value, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current', 'aria-checked', 'aria-selected'] })
     measure()
   })
   onUpdated(measure)
-  onBeforeUnmount(() => observer?.disconnect())
+  onBeforeUnmount(() => { observer?.disconnect(); mutation?.disconnect() })
   return bar
 }

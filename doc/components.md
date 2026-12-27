@@ -9,7 +9,7 @@ app.use(Kasumi)
 setTheme('pink')
 ```
 
-也可以从 `kasumi-ui/basic` 等模块导入命名组件，使用 Vue 渲染函数以兼容无编译器的运行时。basic、forms、navigation 和 feedback 使用 icons，feedback 的对话框另用 basic 的按钮。演示页不在发布清单中。CSS 入口按主题、组件组顺序引入；手动精简时保留 theme、basic 和所用组的样式。
+也可以从 `kasumi-ui/basic` 等模块导入命名组件，使用 Vue 渲染函数以兼容无编译器的运行时。基础、表单、数据、导航与反馈共享图标、动效、浮层和声明式插槽工具。表格和树复用复选框，图片预览和抽屉复用对话框。演示页不在发布清单中。建议统一引入 `kasumi-ui/style.css`，以包含跨组复用的样式、动效与资源。
 
 ## 主题与基础
 
@@ -64,7 +64,7 @@ setTheme('pink')
 
 - KTable 的 rows（或 data）可配合 columns 或 `<k-table-column prop="name" label="姓名" sortable/>`，列支持 header、default({row,index})。点击标题依次升降序、还原，sort-change 返回 `{key,order}`（1/-1/0）。selection 列绑定 `v-model:selection` 行数组，rowKey 默认 id，缺失时按对象身份判断。全选只影响当前数据，selection-change、row-click 分别通知选择和行点击。
 - KTabs 可用 `<k-tab-pane name="a" label="首页">内容</k-tab-pane>` 代替 items。addable 和 closable 开启 tab-add、tab-remove(value)，由父级维护列表，关闭当前项自动选择邻近可用项。Delete 可关闭聚焦页。
-- KDialog 的 fullscreen、draggable、closeOnClickModal 默认关闭。beforeClose(action) 接收 confirm 或 cancel，可返回 Promise；返回 false 拒绝关闭，异常触发 error。KProgress 的 type="circle"、width（px）、showText 控制圆环和百分比。
+- KDialog 的 fullscreen、draggable、closeOnClickModal 默认关闭。beforeClose(action) 接收 confirm 或 cancel，可返回 Promise；返回 false 拒绝关闭，异常触发 error。KProgress 的 type="circle"、width（px）、showText 控制圆环和百分比。确定进度的线形模式可用 striped 开启流动条纹，减少动画时暂停流动。
 
 以下布尔属性除特别说明外默认关闭，长度字符串需要包含 CSS 单位。各示例右上角可查看参数表和完整模板。
 

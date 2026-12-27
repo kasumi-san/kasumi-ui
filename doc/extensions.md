@@ -1,0 +1,39 @@
+# 基础扩展、数据与导航
+
+以下组件可全局注册或从对应组按名导入，示例使用全局注册。所有面板和指示条共用[动效偏好](components.md#动画偏好)。
+
+## 基础组件（basic）
+
+- KButtonGroup 内放 KButton，vertical 纵排，disabled 禁用整组。
+- KFrame 的 variant 支持 solid、dashed、dotted、double、gradient、pixel、corner、glow、none。tone 支持主题语义色和 ink、muted。padding、radius 接受数字像素、CSS 长度或 none/sm/md/lg，radius 还支持 xl。background 可用 surface、muted、pale、transparent、gradient，shadow 添加硬阴影。装饰仅作用于外框，适合在布局中包裹任意插槽。
+- KSegmented 用 `v-model` 和 options（原始值或 `{label,value,icon?,disabled?}`），支持 block、size、disabled，change 返回新值。方向键循环跳过禁用项。默认插槽可用 `{item}` 自定义选项。
+- KBacktop 默认监听窗口，target 可指定挂载时已存在的 CSS 选择器或元素。visibilityHeight 默认 200，right/bottom 默认 24，单位 px。默认插槽可替换图标。减少动画时立即回顶。
+
+## 数据展示（data）
+
+- KEmpty、KResult 接受 title、description、tone、icon；icon 插槽替换图标，extra 或默认插槽为操作区。KStatistic 的 value 为数字，precision 默认 0，title、prefix、suffix 均支持同名插槽。animated 开启滚动计数，duration 默认 600ms，减少动画时立即更新。
+- KTimeline 内放 KTimelineItem，reverse 倒序；节点接受 timestamp、tone、hollow。KDescriptions 设置 title、column（默认 3）、border、vertical，每个 KDescriptionsItem 支持 label 属性或插槽、span 跨列。窄屏自动单列。
+- KCollapse 不指定标题时成为受控组：默认绑定已展开 name 数组，accordion 时绑定单个 name，空串表示关闭。KCollapseItem 接受唯一 name、title、disabled。带标题的旧单项模式仍可直接使用。
+- KCarousel 以 KCarouselItem 声明页面，v-model 是从 0 起始的索引，可省略。height 为 CSS 长度，effect 为 slide 或 fade，loop 和 indicators 默认 true。开启 autoplay 后按 interval 毫秒切换（默认 4000，最小 500）；悬停、焦点在内、页面隐藏、减少动画时暂停自动播放。支持触摸滑动、change(next,previous) 和实例方法 prev、next、setActiveItem(index)。
+- KImage 设置 src、alt、fit、lazy。传 preview 或非空 previewSrcList 允许点击或回车预览；左右键切图，Esc 关闭，可放大或还原。load/error 传原生事件，加载失败显示 error 插槽。
+
+```vue
+<k-carousel height="200px" effect="fade">
+  <k-carousel-item v-for="src in images" :key="src"><img :src="src" alt="风景" /></k-carousel-item>
+</k-carousel>
+```
+
+## 导航（navigation）
+
+- KBreadcrumbItem 在 KBreadcrumb 内以 href 或字符串 to 作为链接，省略时为文字。KSteps 用 `:active="step" @change="step = $event"`，从零计数，达到总项数即全部完成。支持 vertical 及 items 数组或 KStep 子节点，字段为 title、description、icon、disabled。
+- KMenu 的 v-model 绑定唯一 index，也可用 defaultActive 设置非受控初值。mode="horizontal" 横排；defaultOpeneds 为展开索引数组，uniqueOpened 使展开的同级分支互斥。KMenuItem 和 KSubMenu 使用唯一 index，支持 icon、disabled。子菜单和 KMenuItemGroup 支持 title 属性或插槽。事件 select、open、close 传索引。
+- KDropdown 默认插槽为触发器，dropdown 插槽放 KDropdownMenu。KDropdownItem 的 command 传给父级 command 事件，支持 icon、disabled、divided。trigger 可选 click/hover，placement 选 top/bottom，hideOnClick 默认 true。可 Tab 到菜单项并用方向键导航，Esc 关闭。
+
+```vue
+<k-dropdown @command="handleCommand">
+  <k-button>操作</k-button>
+  <template #dropdown>
+    <k-dropdown-menu><k-dropdown-item command="edit">编辑</k-dropdown-item></k-dropdown-menu>
+  </template>
+</k-dropdown>
+```

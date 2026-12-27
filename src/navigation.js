@@ -2,6 +2,31 @@ import { computed, h, useId } from 'vue'
 import { KIcon } from './icons.js'
 import { useIndicator } from './motion.js'
 import { children, declaration } from './slots.js'
+export * from './menu.js'
+
+export const KBreadcrumbItem = {
+  props: { href: String, to: String },
+  /** 根据链接目标返回可导航或静态路径段。 */
+  setup(props, { slots }) {
+    return () => props.href || props.to ? h('a', { href: props.href || props.to, class: 'k-link' }, slots.default?.()) : h('span', slots.default?.())
+  }
+}
+
+export const KStep = declaration('KStep')
+export const KSteps = {
+  props: { active: { type: Number, default: 0 }, vertical: Boolean, items: Array },
+  emits: ['change'],
+  /** 根据从零开始的当前进度与步骤定义生成步骤导航。 */
+  setup(props, { slots, emit }) {
+    return () => h('ol', { class: ['k-steps', { 'is-vertical': props.vertical }] },
+      (props.items ?? children(slots.default?.(), KStep)).map((item, index) => h('li', {
+        class: { 'is-done': index < props.active }, 'aria-current': index === props.active ? 'step' : undefined
+      }, [h('button', { type: 'button', disabled: item.disabled, onClick: () => emit('change', index) }, [
+        h('b', item.icon || index < props.active ? h(KIcon, { name: item.icon ?? 'check' }) : index + 1),
+        h('span', [item.slots?.title?.() ?? item.title, h('small', item.slots?.default?.() ?? item.description)])
+      ])])))
+  }
+}
 
 export const KTabPane = declaration('KTabPane')
 export const KTabs = {

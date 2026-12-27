@@ -1,5 +1,6 @@
 import { h, mergeProps, ref, useId, watch } from 'vue'
 import { reducedMotion } from './motion.js'
+import { children } from './slots.js'
 import { KIcon } from './icons.js'
 export { KSelect, KOption } from './select.js'
 export { KForm, KFormItem, validateRules } from './form.js'
@@ -116,20 +117,22 @@ function group(component) {
   return {
     props: {
       ...choiceProps, modelValue: component === KRadio ? model.modelValue : { type: Array, default: () => [] },
-      options: { type: Array, required: true }, name: String, vertical: Boolean
+      options: Array, name: String, vertical: Boolean
     },
     emits: [...emits, 'change'],
     /** 合并组与单项属性，为整组返回一个双向绑定入口。 */
-    setup(props, { emit }) {
+    setup(props, { emit, slots }) {
       const id = useId()
       return () => {
         const { options, name, vertical, ...shared } = props
+        const entries = options ?? children(slots.default?.(), component === KRadio ? [KRadio, KRadioButton] : KCheckbox)
         return h('div', {
           role: component === KRadio ? 'radiogroup' : 'group', class: ['k-choices', { 'is-vertical': vertical }]
-        }, options.map(item => h(component, {
+        }, entries.map(item => h(component, {
           ...shared, name: name ?? id, key: item.value, value: item.value, disabled: props.disabled || item.disabled,
+          button: props.button || item.component === KRadioButton, border: props.border || item.border === '' || Boolean(item.border),
           'onUpdate:modelValue': value => emit('update:modelValue', value), onChange: value => emit('change', value)
-        }, () => item.label)))
+        }, () => item.slots?.default?.() ?? item.label)))
       }
     }
   }

@@ -4,12 +4,12 @@ import { Fragment } from 'vue'
 export function children(nodes, component) {
   return (nodes ?? []).flatMap(node => {
     if (node.type === Fragment) return children(node.children, component)
-    if (node.type !== component) return []
+    if (Array.isArray(component) ? !component.includes(node.type) : node.type !== component) return []
     const props = { ...node.props }
     for (const key of ['disabled', 'closable', 'sortable', 'lazy']) {
       if (props[key] === '') props[key] = true
     }
-    return [{ ...props, slots: node.children ?? {} }]
+    return [{ ...props, component: node.type, slots: node.children ?? {} }]
   })
 }
 

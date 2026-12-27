@@ -1,4 +1,4 @@
-.k-table { overflow-x: auto; border: 1px solid var(--k-line); border-radius: var(--k-radius); }
+.k-table { overflow-x: auto; max-width: 100%; border: 1px solid var(--k-line); border-radius: var(--k-radius); }
 .k-table table { width: 100%; border-collapse: collapse; text-align: left; }
 .k-table :is(th, td) { padding: 13px 16px; white-space: nowrap; }
 .k-table th { background: var(--k-bg); }
@@ -13,6 +13,15 @@
 .k-progress::-webkit-progress-value { background: var(--tone, var(--k-primary)); }
 .k-progress::-moz-progress-bar { background: var(--tone, var(--k-primary)); }
 .k-progress-text { display: flex; align-items: center; gap: 10px; }
+.k-progress.is-striped > div {
+  height: 100%;
+  background: repeating-linear-gradient(120deg,#fff3 0 8px,transparent 8px 16px) var(--tone,var(--k-primary));
+  background-size: 37px 100%;
+  transition: width var(--k-duration-progress) var(--k-ease-smooth);
+  animation: k-flow 1.2s linear infinite;
+  animation-play-state: var(--k-motion-state,running);
+}
+@keyframes k-flow { to { background-position: 37px 0; } }
 .k-circle-progress { display: inline-grid; place-items: center; position: relative; aspect-ratio: 1; color: var(--tone, var(--k-primary)); }
 .k-circle-progress svg { position: absolute; inset: 0; rotate: -90deg; fill: none; stroke: var(--k-line); stroke-width: 8; }
 .k-circle-progress circle + circle { stroke: currentColor; stroke-linecap: round; transition: stroke-dasharray var(--k-duration-progress); }

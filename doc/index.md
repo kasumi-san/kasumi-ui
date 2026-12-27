@@ -4,4 +4,5 @@
 
 - [接入、主题、模块与组件契约](components.md)
 - [表单组件与键盘交互](forms.md)
+- [基础扩展、媒体展示和菜单导航](extensions.md)
 - [演示页使用和扩展](demo.md)
