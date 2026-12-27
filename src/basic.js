@@ -3,6 +3,7 @@ import { KIcon } from './icons.js'
 import { closeControl } from './close.js'
 import { reducedMotion } from './motion.js'
 export { KButtonGroup, KFrame, KSegmented, KBacktop } from './essentials.js'
+export { KWatermark } from './watermark.js'
 
 /** 根据按下位置生成一次性水波纹，结束后释放节点。 */
 function ripple(event) {

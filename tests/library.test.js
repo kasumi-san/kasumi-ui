@@ -2,7 +2,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import Kasumi, { KButton, KTable, KSelect, KCheckboxGroup, KTabs, pageRange, setTheme } from '../src/index.js'
+import Kasumi, { KButton, KTable, KSelect, KCheckboxGroup, KTabs, KWatermark, pageRange, setTheme } from '../src/index.js'
+
+test('水印在服务端保留插槽和零偏移，延后图片与画布处理', async () => {
+  const html = await renderToString(h(KWatermark, {
+    image: '/logo.svg', gap: [60, 40], offset: [0], zIndex: 0
+  }, () => h('button', '预览')))
+  assert.match(html, /<button>预览<\/button>/)
+  assert.match(html, /--k-watermark-position:-30px 0px/)
+  assert.match(html, /--k-watermark-index:0/)
+})
 
 test('独立主题容器与未知主题回退', () => {
   const root = { dataset: {} }

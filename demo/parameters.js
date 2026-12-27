@@ -60,6 +60,15 @@ export const parameters = {
   text: [size, tone, ['bold / italic', 'boolean', '加粗或斜体'], ['truncate', 'boolean', '超出宽度时显示省略号']],
   icon: [['name', 'string', '内置图标名，见 iconNames'], ['color', 'CSS 颜色', '默认继承当前文字颜色'], ['size / strokeWidth', 'number', '默认尺寸 18，线宽 1.8'], ['animation / duration', 'spin / pulse / float，毫秒', '图标动效及周期']],
   divider: [tone, size, ['position', 'left / center / right', '标题位置'], ['dashed / vertical', 'boolean', '虚线或竖向分隔符']],
+  watermark: [
+    ['content', 'string / string[]', '单行或多行文字，默认 Kasumi UI'],
+    ['image', 'string', '图片地址，加载成功后优先于文字；跨域需允许 CORS'],
+    ['width / height', 'number', '单枚尺寸（px），文字自动测量，图片默认 120 × 64'],
+    ['rotate / zIndex', 'number', '旋转角度（默认 -22°）和层级（默认 9）'],
+    ['gap / offset', '[number, number]', '水平、垂直间距默认 [100, 100]，偏移默认间距的一半'],
+    ['font', 'object', 'color、fontSize、fontWeight、fontFamily、fontStyle、fontGap、textAlign、textBaseline'],
+    ['默认插槽', 'slot', '水印覆盖的内容，可正常交互']
+  ],
   space: [gap, ['vertical', 'boolean', '纵向排列'], ['align / justify', 'CSS 对齐值', '交叉轴和主轴对齐']],
   input: [size, disabled, ['clearable / showCount / showPassword', 'boolean', '清空、计数与密码显隐'], ['prefixIcon / suffixIcon', 'string', '前后图标名称，也可用 prefix / suffix 插槽'], ['maxlength', 'number', '最大长度，支持原生输入属性']],
   number: [size, disabled, ['min / max', 'number', '上下界，默认不限制'], ['step', 'number', '步长，默认 1'], ['precision', '0–20', '保留的最大小数位数，默认 10']],

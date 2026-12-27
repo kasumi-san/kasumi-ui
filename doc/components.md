@@ -18,6 +18,24 @@ setTheme('pink')
 - basic：KButton、KLink、KText、KTag、KAvatar 接受 tone（primary/success/warning/danger/info/dark）和 size（small/large，省略为常规）。按钮接受 plain、disabled、loading，后两项阻止点击；默认 type=button。链接传 href。KCard 接受 title 或 header 插槽，KDivider 可传分隔文字。内容均为默认插槽。
 - layout：KSpace 自动换行；KContainer 与 KSpace 可传 vertical。用 KHeader、KAside、KMain、KFooter 分区。KRow 的 gap 为像素数，默认 12；KCol 的 span 为 1–24，默认 24，支持[六档断点和 mobile 兼容配置](responsive.md)。按行使各列之和不超过 24。
 
+### 水印
+
+从 `kasumi-ui/basic` 导入 `KWatermark` 或使用全局插件。默认插槽决定容器尺寸，空容器需指定高度。
+
+```vue
+<k-watermark :content="['研发部', '仅供内部预览']" :gap="[72, 48]" :font="{ fontSize: 18, fontGap: 6 }">
+  <article style="min-height: 300px">项目资料</article>
+</k-watermark>
+<k-watermark image="/logo.png" :width="120" :height="40" style="height: 240px" />
+```
+
+- `content` 默认 `Kasumi UI`，支持字符串、换行符和字符串数组。`image` 加载成功后替换文字，跨域图片需允许匿名 CORS。仅需图片时设 `content=""`。建议使用显示尺寸两倍的透明图片。
+- `width`、`height` 为单枚水印旋转前的尺寸（px），图片默认 120 × 64，文字默认自动测量，空间不足时压缩。`rotate` 默认 -22°。`z-index` 默认 9，负数放在内容后方，可能被不透明内容遮挡。
+- `gap` 为旋转后相邻外框的水平、垂直间距，默认 `[100, 100]`（px）。`offset` 控制平铺起点相对容器左上角的偏移，未指定的轴取对应间距的一半。
+- `font` 支持 `color`（`rgba(0,0,0,.15)`）、`fontSize`（16，数字或 px 字符串）、`fontFamily`（`sans-serif`）、`fontWeight` 和 `fontStyle`（`normal`）、`fontGap`（行间距 3px）、`textAlign`（`center`）、`textBaseline`（`hanging`）。暗色背景可用半透明白色。
+
+挂载后用 Canvas 按设备像素比绘制单枚纹理，通过容器 `::after` 重复铺满，不随内容高度增加画布开销。水印不拦截指针，服务端只输出容器与插槽。接入时须引入框架样式并允许 `data:` 图片。
+
 ## 表单与交互
 
 以下双向绑定均为 `modelValue` 与 `update:modelValue`。布尔属性使用 `:属性="false"` 显式关闭。
