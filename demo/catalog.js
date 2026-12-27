@@ -11,6 +11,7 @@ export const groups = [
     { id: 'layout', label: '布局', name: 'Layout', icon: 'layout' },
     { id: 'scrollbar', label: '滚动条', name: 'Scrollbar', icon: 'slider' },
     { id: 'link', label: '链接', name: 'Link', icon: 'link' },
+    { id: 'heading', label: '标题', name: 'Heading', icon: 'text' },
     { id: 'text', label: '文本', name: 'Text', icon: 'text' },
     { id: 'icon', label: '图标', name: 'Icon', icon: 'star' },
     { id: 'divider', label: '分割线', name: 'Divider', icon: 'divider' },

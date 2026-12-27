@@ -4,6 +4,7 @@
 
 - [接入、主题、模块与组件契约](components.md)
 - [六种语义色与选项覆盖规则](components.md#语义色)
+- [标题层级与竖线](components.md#标题)
 - [文字与图片水印](components.md#水印)
 - [视觉小说组件：剧情对话框与选项](components.md#视觉小说组件)
 - [角色立绘与位置调整](components.md#角色立绘)

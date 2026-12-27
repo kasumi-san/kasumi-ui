@@ -22,6 +22,13 @@ export const parameterColumns = [
 ]
 
 export const parameters = {
+  heading: [
+    ['level', '1 / 2 / 3 / 4 / 5 / 6', '对应原生 h1 至 h6，默认 2，非法值回退到 2'],
+    ['tone', tone[1], '竖线颜色，默认 primary，文字保持正文标题色'],
+    ['marker', 'boolean', '显示左侧竖线，默认 true'],
+    ['truncate', 'boolean', '宽度不足时单行省略，默认换行'],
+    ['#default', 'slot', '标题内容']
+  ],
   'novel-dialog': [
     ['speaker', 'string', '角色名，省略时显示旁白'], ['text', 'string', '台词，保留换行'],
     ['portrait', 'string', '立绘图片地址，未传时不显示'], ['showPortrait', 'boolean', '显示已配置的立绘，默认 true'],

@@ -47,6 +47,25 @@ export const KButton = {
 }
 
 const appearance = { tone: String, size: String }
+export const KHeading = {
+  name: 'KHeading',
+  props: {
+    level: { type: [Number, String], default: 2 },
+    tone: { type: String, default: 'primary' },
+    marker: { type: Boolean, default: true },
+    truncate: Boolean
+  },
+  /** 根据标题层级、竖线配置和默认插槽，返回原生标题节点的渲染函数。 */
+  setup(props, { slots }) {
+    return () => {
+      const level = /^[1-6]$/.test(String(props.level)) ? props.level : 2
+      return h(`h${level}`, {
+        class: ['k-heading', `k-${props.tone}`, { 'has-marker': props.marker, 'is-truncated': props.truncate }]
+      }, slots.default?.())
+    }
+  }
+}
+
 export const KText = {
   props: { ...appearance, bold: Boolean, truncate: Boolean, italic: Boolean },
   /** 以字形与截断选项返回行内文字。 */

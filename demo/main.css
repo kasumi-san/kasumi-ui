@@ -152,7 +152,7 @@ kbd { font: 12px 'Segoe UI', sans-serif; background: var(--k-surface); border: 1
   .hero, .novel-scene { background-image: var(--art-small); }
 }
 h1 { font: 800 clamp(42px, 3.7vw, 60px)/1.1 'Segoe UI', sans-serif; letter-spacing: -1.8px; }
-h1 span { color: var(--k-primary); }
+.hero-title h1 span, .doc-heading h1 span { color: var(--k-primary); }
 .hero-title b { margin-top: 7px; font: 600 13px 'Segoe UI', sans-serif; padding: 3px 9px; border-radius: 6px; color: var(--k-primary); background: color-mix(in srgb, var(--k-primary) 12%, transparent); border: 1px solid color-mix(in srgb, var(--k-primary) 22%, transparent); }
 .hero p { margin: 11px 0 23px; font-size: clamp(16px, 1.24vw, 20px); letter-spacing: .6px; opacity: .82; }
 .hero .k-button { height: 39px; box-shadow: 0 4px 10px color-mix(in srgb, var(--k-primary) 22%, transparent); }

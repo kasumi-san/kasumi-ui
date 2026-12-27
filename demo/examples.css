@@ -1,7 +1,5 @@
 .showcase { margin-top: 21px; }
 .showcase > .k-card-header { gap: 10px; padding: 16px 24px; }
-.showcase h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; color: var(--k-ink); letter-spacing: .3px; }
-.showcase h2::before { content: ''; width: 4px; height: 18px; border-radius: 2px; background: var(--k-primary); }
 .showcase > header > span { color: var(--k-muted); font-size: 14px; margin-top: 3px; }
 .code-toggle { margin-left: auto; color: var(--k-muted); gap: 6px; font-size: 13px; }
 .code-toggle + .code-toggle { margin-left: 8px; }
@@ -112,7 +110,7 @@ pre { padding: 18px; overflow: auto; background: var(--k-bg); border-radius: 6px
   .variants .k-choice:is(.is-button,.is-bordered) { padding: 0 8px; }
   .showcase { margin-top: 14px; }
   .showcase > .k-card-header, .showcase > .k-card-body { padding: 15px; }
-  .showcase h2 { font-size: 16px; }
+  .showcase > header > .k-heading { font-size: 16px; }
   .palette { grid-template-columns: repeat(2,1fr); }
   .menu-samples .k-menu { padding: 10px; }
   .menu-samples, .select-grid { gap: 14px; }
@@ -129,7 +127,7 @@ pre { padding: 18px; overflow: auto; background: var(--k-bg); border-radius: 6px
 @media (max-width: 374px) {
   .showcase > .k-card-header, .showcase > .k-card-body { padding: 12px; }
   .showcase > .k-card-header { gap: 7px; }
-  .showcase h2 { font-size: 15px; gap: 6px; }
+  .showcase > header > .k-heading { font-size: 15px; padding-inline-start: 10px; }
   .showcase .code-toggle { font-size: 12px; }
   .menu-samples .k-menu { padding: 8px; }
   .samples { gap: 14px; }

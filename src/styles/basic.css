@@ -50,6 +50,35 @@
   animation: k-spin var(--k-spin-duration) linear infinite;
 }
 @keyframes k-spin { to { transform: rotate(360deg); } }
+.k-heading {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  color: var(--k-ink);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: .3px;
+  overflow-wrap: anywhere;
+}
+h1.k-heading { font-size: 24px; }
+h3.k-heading { font-size: 16px; }
+h4.k-heading { font-size: 15px; }
+h5.k-heading { font-size: 14px; }
+h6.k-heading { font-size: 13px; }
+.k-heading.has-marker { padding-inline-start: 14px; }
+.k-heading.has-marker::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: .25em;
+  width: 4px;
+  height: 1em;
+  border-radius: 2px;
+  background: var(--tone, var(--k-primary));
+}
+.k-heading.is-truncated { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .k-text, .k-link, .k-tag { font-size: var(--font, 14px); }
 .k-text { color: var(--tone, var(--k-text)); }
 .k-link { color: var(--tone, var(--k-primary)); text-decoration: none; }

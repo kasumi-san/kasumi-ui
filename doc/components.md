@@ -17,7 +17,20 @@ setTheme('pink')
 
 所有接受 `tone` 的入口均支持 `primary`（主题色）、`success`（成功）、`warning`（警告）、`danger`（危险）、`info`（信息）、`dark`（墨色）。从 `kasumi-ui` 导入只读数组 `toneNames` 可枚举这六项。省略时各组件保留自身默认外观。`dark` 使用 `--k-ink`，实色底上的文字与选中标记采用 `--k-surface`，适配反色主题。
 
-适用入口：KButton、KLink、KText、KTag、KAvatar、KDivider、KFrame、KScrollbar、KRadio、KRadioButton、KRadioGroup、KCheckbox、KCheckboxGroup、KSwitch、KSlider、KProgress、KBadge、KEmpty、KResult、KTimelineItem、KAlert、KNovelChoices，以及 KMessage 和 KNotification。单选组、复选组和剧情选项均优先采用单项 `tone`，未指定的项继承组级 `tone`。
+适用入口：KButton、KLink、KHeading、KText、KTag、KAvatar、KDivider、KFrame、KScrollbar、KRadio、KRadioButton、KRadioGroup、KCheckbox、KCheckboxGroup、KSwitch、KSlider、KProgress、KBadge、KEmpty、KResult、KTimelineItem、KAlert、KNovelChoices，以及 KMessage 和 KNotification。单选组、复选组和剧情选项均优先采用单项 `tone`，未指定的项继承组级 `tone`。
+
+## 标题
+
+从 `kasumi-ui/basic` 导入 `KHeading` 或使用全局插件。`level` 接受 1–6 的整数或对应数字字符串，生成原生 h1–h6，默认及非法值回退到 h2。按文档层级选择级别，需要改变字号时可单独设置 `font-size`。
+
+```vue
+<k-heading :level="1">项目设置</k-heading>
+<k-heading>单行省略</k-heading>
+<k-heading :level="3" tone="warning" truncate>需要确认的更改</k-heading>
+<k-heading :marker="false">无竖线标题</k-heading>
+```
+
+默认插槽放标题内容。`marker` 默认开启，`tone` 仅控制竖线，默认跟随主题。竖线按字号缩放，与多行标题的首行对齐。`truncate` 默认关闭，开启后在宽度受限时单行省略。
 
 ## 视觉小说组件
 

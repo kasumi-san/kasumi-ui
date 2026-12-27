@@ -16,6 +16,7 @@ function routeIndex() {
   return items.findIndex(item => pageUrl(item) === location.pathname.replace(/\/$/, ''))
 }
 const aliases = {
+  heading: 'H1 H2 H3 H4 H5 H6 Title',
   'novel-dialog': 'NovelStage 全屏舞台', 'novel-choices': 'NovelStage 全屏舞台 删除确认',
   buttons: 'ButtonGroup', form: 'FormItem', input: 'Textarea', select: 'Option', radio: 'RadioButton RadioGroup',
   checkbox: 'CheckboxGroup', table: 'TableColumn', tabs: 'TabPane', tree: 'TreeNode', menu: 'MenuItem SubMenu MenuItemGroup',

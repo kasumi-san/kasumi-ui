@@ -71,7 +71,7 @@
         </header>
         <k-card v-for="item in sections" :key="item.id" :id="item.id" class="showcase">
           <template #header>
-            <h2>{{ item.label }}</h2>
+            <k-heading>{{ item.label }}</k-heading>
             <button class="code-toggle" :aria-expanded="!!expanded[item.id]" @click="toggleCode(item)">
               <icon name="code" :size="17"></icon>{{ expanded[item.id] ? '收起代码' : '查看代码' }}
             </button>
@@ -87,7 +87,7 @@
           </div>
         </k-card>
         <k-card id="api" class="showcase" :key="'api-'+current">
-          <template #header><h2>参数 API</h2><span>{{ page.name }}</span></template>
+          <template #header><k-heading>参数 API</k-heading><span>{{ page.name }}</span></template>
           <k-table class="params" :columns="api.columns" :rows="api.rows" size="small"></k-table>
         </k-card>
         <nav class="page-links" aria-label="相邻组件">
