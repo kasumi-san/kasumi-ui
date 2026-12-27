@@ -6,8 +6,10 @@ import Kasumi, { KButton, KTable, KSelect, KCheckboxGroup, KTabs, pageRange, set
 
 test('独立主题容器与未知主题回退', () => {
   const root = { dataset: {} }
-  setTheme('pink', root)
-  assert.equal(root.dataset.kTheme, 'pink')
+  for (const name of ['pink', 'orange', 'green', 'blue']) {
+    assert.equal(setTheme(name, root), name)
+    assert.equal(root.dataset.kTheme, name)
+  }
   assert.equal(setTheme('other', root), 'blue')
 })
 

@@ -8,6 +8,16 @@
   --k-soft: #ffedf5;
   --k-flower-filter: hue-rotate(121deg);
 }
+[data-k-theme="orange"] {
+  --k-primary: #ef7126;
+  --k-soft: #fff0e3;
+  --k-flower-filter: hue-rotate(162deg) brightness(1.13);
+}
+[data-k-theme="green"] {
+  --k-primary: #139c60;
+  --k-soft: #e3f8ed;
+  --k-flower-filter: hue-rotate(-73deg);
+}
 :root {
   --k-success: #22ba88;
   --k-warning: #ff9f32;

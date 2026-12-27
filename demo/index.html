@@ -23,7 +23,7 @@
       <div class="tools">
         <button class="search" aria-label="搜索组件" @click="openSearch"><icon name="search"></icon><span>搜索组件...</span><kbd>Ctrl K</kbd></button>
         <div class="themes">
-          <button v-for="(label,key) in themes" :key="key" :class="key" :title="label" :aria-label="label" :aria-pressed="theme === key" @click="changeTheme(key)">
+          <button v-for="(label,key) in themes" :key="key" :data-k-theme="key" :title="label" :aria-label="label" :aria-pressed="theme === key" @click="changeTheme(key)">
             <icon v-if="theme === key" name="check" :size="16"></icon>
           </button>
         </div>

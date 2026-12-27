@@ -3,7 +3,7 @@ import Kasumi, { KIcon, setTheme } from '../src/index.js'
 import { groups } from './examples.js'
 import { parameterColumns, parameterRows } from './parameters.js'
 
-const themes = { blue: '晴空蓝', pink: '樱花粉' }
+const themes = { blue: '晴空蓝', pink: '樱花粉', orange: '蜜柑橙', green: '薄荷绿' }
 const titles = { guide: '快速开始', theme: '主题配置', search: '搜索组件' }
 const items = groups.flatMap(group => group.items)
 const guide = `import { createApp } from 'vue'

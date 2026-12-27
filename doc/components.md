@@ -13,7 +13,7 @@ setTheme('pink')
 
 ## 主题与基础
 
-`setTheme(name, target = document.documentElement)` 设置 `data-k-theme`，返回 pink 或 blue（默认及未知值）。也可在容器直接设置该属性。用 `--k-primary`、`--k-soft`、`--k-line`、`--k-radius`、`--k-shadow` 定制品牌色、浅色、边线、圆角和阴影。其余语义色跨主题保持一致，便于识别状态。
+`setTheme(name, target = document.documentElement)` 设置 `data-k-theme` 并返回生效的主题名。`themeNames` 导出四个可选值：`blue`（晴空蓝，默认及未知值回退）、`pink`（樱花粉）、`orange`（蜜柑橙）、`green`（薄荷绿）。也可在容器直接设置该属性。用 `--k-primary`、`--k-soft`、`--k-line`、`--k-radius`、`--k-shadow` 定制品牌色、浅色、边线、圆角和阴影。其余语义色跨主题保持一致，便于识别状态。
 
 - basic：KButton、KLink、KText、KTag、KAvatar 接受 tone（primary/success/warning/danger/info/dark）和 size（small/large，省略为常规）。按钮接受 plain、disabled、loading，后两项阻止点击；默认 type=button。链接传 href。KCard 接受 title 或 header 插槽，KDivider 可传分隔文字。内容均为默认插槽。
 - layout：KSpace 自动换行；KContainer 与 KSpace 可传 vertical。用 KHeader、KAside、KMain、KFooter 分区。KRow 的 gap 是像素数，默认 12；KCol 的 span 为 1–24，默认 24，mobile 在宽度 ≤640px 时覆盖 span。按行使各列之和不超过 24。
@@ -30,7 +30,7 @@ setTheme('pink')
 
 ## 加载组件
 
-`KLoading` 可从 `kasumi-ui/feedback` 导入，也随插件全局注册。默认 `mode="spinner"`，设置 `mode="flower"` 时内置花朵围绕自身中心旋转，跟随蓝粉主题。开启系统减少动态效果偏好时降低旋转速度。
+`KLoading` 可从 `kasumi-ui/feedback` 导入，也随插件全局注册。默认 `mode="spinner"`，设置 `mode="flower"` 时内置花朵围绕自身中心旋转，跟随当前主题换色。开启系统减少动态效果偏好时降低旋转速度。
 
 ```vue
 <k-loading />

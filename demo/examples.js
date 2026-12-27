@@ -245,7 +245,9 @@ const data = [
     const columns = [{ key: 'name', label: '主题' }, { key: 'type', label: '类型' }, { key: 'status', label: '状态' }]
     const rows = [
       { name: '晴空蓝', type: '默认主题', status: '可用', tone: 'primary' },
-      { name: '樱花粉', type: '可选主题', status: '可用', tone: 'success' }
+      { name: '樱花粉', type: '可选主题', status: '可用', tone: 'success' },
+      { name: '蜜柑橙', type: '可选主题', status: '可用', tone: 'success' },
+      { name: '薄荷绿', type: '可选主题', status: '可用', tone: 'success' }
     ]
     return { columns, rows, style }
   }),
@@ -297,7 +299,7 @@ const data = [
     return { loading }
   }, 'menu'),
   example('collapse', '折叠面板', 'Collapse', `
-  <k-collapse name="faq" title="如何切换主题？">点击顶部的蓝色或粉色色块即可切换。</k-collapse>
+  <k-collapse name="faq" title="如何切换主题？">点击顶部的蓝、粉、橙、绿色块即可切换。</k-collapse>
   <k-collapse name="faq" title="如何搜索组件？">按 Ctrl 或 ⌘ + K 打开搜索。</k-collapse>
   <k-collapse disabled title="禁用状态"/>`, null, 'down')
 ]
@@ -317,7 +319,7 @@ const navigation = [
     const items = [
       { label: '概览', value: 0, text: '欢迎使用 Kasumi UI', symbol: 'grid' },
       { label: '版本', value: 1, text: 'v1.0.0', symbol: 'tag' },
-      { label: '主题', value: 2, text: '晴空蓝与樱花粉', symbol: 'color' },
+      { label: '主题', value: 2, text: '晴空蓝、樱花粉、蜜柑橙、薄荷绿', symbol: 'color' },
       { label: '禁用', value: 3, disabled: true, symbol: 'alert' }
     ]
     return { tab, items }

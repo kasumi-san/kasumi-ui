@@ -12,12 +12,26 @@
   background: var(--k-bg);
   scroll-padding-top: calc(var(--bar) + 20px);
 }
-[data-k-theme=pink] {
+:root[data-k-theme=pink] {
   --art: url('./sakura-cel-pink.png');
   --hero-text: #46283f;
   --hero-bg: #fff3f6;
   --k-bg: #fcf7fa;
   --k-line: #ede3eb;
+}
+:root[data-k-theme=orange] {
+  --art: url('./sakura-cel-orange.png');
+  --hero-text: #512d1c;
+  --hero-bg: #fff8ee;
+  --k-bg: #fcf8f4;
+  --k-line: #efe5dc;
+}
+:root[data-k-theme=green] {
+  --art: url('./sakura-cel-green.png');
+  --hero-text: #183d33;
+  --hero-bg: #effcf6;
+  --k-bg: #f4f9f6;
+  --k-line: #dfece6;
 }
 :root.dark {
   color-scheme: dark;
@@ -63,8 +77,7 @@ svg { flex-shrink: 0; }
 .search { gap: 9px; width: clamp(180px, 16vw, 245px); height: 36px; padding: 0 9px 0 12px; background: var(--k-bg); border: 1px solid var(--k-line); border-radius: 7px; color: var(--k-muted); font-size: 13px; }
 kbd { font: 12px 'Segoe UI', sans-serif; background: var(--k-surface); border: 1px solid var(--k-line); border-radius: 4px; padding: 1px 6px; margin-left: auto; }
 .themes { gap: 13px; }
-.themes button { width: 22px; height: 22px; border-radius: 50%; justify-content: center; background: #397afa; }
-.themes .pink { background: #f3619e; }
+.themes button { width: 22px; height: 22px; border-radius: 50%; justify-content: center; background: var(--k-primary); }
 .themes button[aria-pressed=true] { outline: 1.5px solid var(--k-primary); outline-offset: 2px; }
 .themes svg { stroke: white; stroke-width: 3; }
 .mode { border-left: 1px solid var(--k-line); padding-left: 19px; }
@@ -164,4 +177,15 @@ h1 span { color: var(--k-primary); }
   .hero p span { display: block; }
   .hero .k-button { height: 31px; font-size: 12px; padding: 0 9px; }
   .brand { font-size: 17px; }
+}
+@media (max-width: 420px) {
+  .tools { gap: 10px; }
+  .brand { padding-left: 8px; }
+  .brand img { width: 26px; margin-right: 3px; }
+  .themes { gap: 9px; }
+  .mode { border: 0; padding: 0; }
+}
+@media (max-width: 360px) {
+  .brand { font-size: 0; }
+  .brand span { margin: 0; }
 }

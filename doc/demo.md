@@ -5,11 +5,11 @@
 ## 使用
 
 - 侧栏按组折叠，窄屏用顶部菜单打开。按 Ctrl/⌘ + K 输入中英文组件名，回车跳至首项。链接带示例 ID，例如 `/#layout`。
-- 点击蓝粉色块同步切换主题和插画。主题配置可调圆角并复制接入代码。明暗模式是演示页附加的变量覆盖。选择保存在当前站点 localStorage 的 `kasumi-theme`、`kasumi-radius` 和 `kasumi-mode` 中。
+- 点击蓝、粉、橙、绿任一色块同步切换主题和插画。主题配置可调圆角并复制接入代码。明暗模式是演示页附加的变量覆盖。选择保存在当前站点 localStorage 的 `kasumi-theme`、`kasumi-radius` 和 `kasumi-mode` 中。
 - 点击「参数」查看类型、取值和说明。每个示例的参数表由 `demo/parameters.js` 按示例 ID 提供，新增示例时要同步补齐。展开「查看代码」复制 Vue 单文件组件片段，需先注册插件并引入样式。示例外层排版、布局示意色块等装饰样式见 `demo/examples.css`。色板复制实际 CSS 变量，点击单个色块复制色值。剪贴板不可用时可手动选择代码。
 
 ## 扩展
 
 `demo/index.html` 是由浏览器先解析的根模板，自定义元素必须显式闭合。`demo/main.js` 管理定位、偏好和弹窗。`demo/examples.js` 按目录组保存示例，`example` 的 id 同时作为锚点，必须唯一。模板字符串用于渲染和复制，交互示例的 setup 函数以独占一行的函数头开始，用四空格缩进声明 ref 或 reactive，最后独占一行返回绑定对象，再另起一行结束函数。复制逻辑从未压缩源码中提取这些声明，避免维护两份示例。
 
-两张 `sakura-cel-*.png` 仅由 `demo/main.css` 引用。组件库入口和 npm 包不依赖演示目录。导航标志、站点图标与 [加载示例](http://127.0.0.1:5173/#loading) 共用组件库内的 `src/assets/flower.svg`。
+四张 `sakura-cel-*.png` 仅由 `demo/main.css` 引用。橙、绿版本由蓝色插画局部调色生成。组件库入口和 npm 包不依赖演示目录。导航标志、站点图标与 [加载示例](http://127.0.0.1:5173/#loading) 共用组件库内的 `src/assets/flower.svg`。
