@@ -1,20 +1,48 @@
 import { computed, h, useId } from 'vue'
 import { KIcon } from './icons.js'
 import { useIndicator } from './motion.js'
+import { children, declaration } from './slots.js'
 
+export const KTabPane = declaration('KTabPane')
 export const KTabs = {
+  inheritAttrs: false,
+  /** 将声明式面板转换为标签描述，保留数组与作用域插槽接口。 */
+  setup(_, { attrs, slots }) {
+    return () => {
+      if (attrs.items) return h(TabList, attrs, slots)
+      const items = children(slots.default?.(), KTabPane).map(pane => ({ ...pane, value: pane.name }))
+      return h(TabList, { ...attrs, items }, {
+        label: ({ item }) => item.slots.label?.() ?? item.label,
+        default: ({ value }) => items.find(item => item.value === value)?.slots.default?.()
+      })
+    }
+  }
+}
+
+const TabList = {
   props: {
     modelValue: [String, Number], items: { type: Array, required: true },
-    type: String, size: String, stretch: Boolean, vertical: Boolean
+    type: String, size: String, stretch: Boolean, vertical: Boolean, closable: Boolean, addable: Boolean
   },
-  emits: ['update:modelValue', 'change'],
+  emits: ['update:modelValue', 'change', 'tab-remove', 'tab-add'],
   /** 从选项、当前值与内容插槽生成切换导航。 */
   setup(props, { slots, emit }) {
     const id = useId()
     const bar = useIndicator()
+    const currentValue = computed(() => props.modelValue ?? props.items.find(item => !item.disabled)?.value)
+    /** 请求父级移除标签，并在关闭当前页时切换到最近可用项。 */
+    function remove(index) {
+      const item = props.items[index]
+      if (item.disabled) return
+      emit('tab-remove', item.value)
+      if (currentValue.value === item.value) {
+        const next = [...props.items.slice(index + 1), ...props.items.slice(0, index).reverse()].find(entry => !entry.disabled)
+        select(next ?? { value: '' })
+      }
+    }
     /** 切换至指定可用项，无返回值。 */
     function select(item) {
-      if (item.disabled || item.value === props.modelValue) return
+      if (item.disabled || item.value === currentValue.value) return
       emit('update:modelValue', item.value)
       emit('change', item.value)
     }
@@ -31,21 +59,26 @@ export const KTabs = {
       target?.click()
     }
     const focusIndex = computed(() => {
-      const current = props.items.findIndex(item => !item.disabled && item.value === props.modelValue)
+      const current = props.items.findIndex(item => !item.disabled && item.value === currentValue.value)
       return current < 0 ? props.items.findIndex(item => !item.disabled) : current
     })
     return () => h('div', { class: ['k-tabset', { 'is-vertical': props.vertical }] }, [
       h('div', {
         ref: bar, role: 'tablist', onKeydown: navigate, 'aria-orientation': props.vertical ? 'vertical' : 'horizontal',
         class: ['k-tabs', props.type && `is-${props.type}`, props.size && `k-${props.size}`, { 'is-stretch': props.stretch }]
-      }, props.items.map((item, index) => h('button', {
+      }, [...props.items.map((item, index) => h('button', {
         key: item.value, id: `${id}-${index}`, role: 'tab', 'aria-controls': `${id}-panel`,
-        type: 'button', disabled: item.disabled, 'aria-selected': item.value === props.modelValue,
-        tabindex: index === focusIndex.value ? 0 : -1, onClick: () => select(item)
-      }, slots.label?.({ item }) ?? [item.icon && h(KIcon, { name: item.icon, size: 16 }), item.label]))),
+        type: 'button', disabled: item.disabled, 'aria-selected': item.value === currentValue.value,
+        tabindex: index === focusIndex.value ? 0 : -1, onClick: () => select(item),
+        onKeydown: event => { if (event.key === 'Delete' && (item.closable ?? props.closable)) remove(index) }
+      }, [slots.label?.({ item }) ?? [item.icon && h(KIcon, { name: item.icon, size: 16 }), item.label],
+        (item.closable ?? props.closable) && h('span', {
+          class: 'k-remove', title: '关闭标签 (Delete)', onClick: event => { event.stopPropagation(); remove(index) }
+        }, '×')
+      ])), props.addable && h('button', { type: 'button', 'aria-label': '新增标签', onClick: () => emit('tab-add') }, '+')]),
       h('div', {
-        key: props.modelValue, role: 'tabpanel', id: `${id}-panel`, 'aria-labelledby': `${id}-${props.items.findIndex(i => i.value === props.modelValue)}`
-      }, slots.default?.({ value: props.modelValue }))
+        key: currentValue.value, role: 'tabpanel', id: `${id}-panel`, 'aria-labelledby': `${id}-${focusIndex.value}`
+      }, slots.default?.({ value: currentValue.value }))
     ])
   }
 }

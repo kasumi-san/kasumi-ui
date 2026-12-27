@@ -4,6 +4,8 @@
 
 ## 下拉选择
 
+也可在 KSelect 内放入 `<k-option value="a" label="选项 A"/>`，支持 v-for、disabled 和自定义默认插槽。显式 options 优先。
+
 ```vue
 <script setup>
 import { ref } from 'vue'
@@ -35,3 +37,7 @@ KRadioGroup 和 KCheckboxGroup 传入与 KSelect 相同的 `options`，共享组
 - KInput、KTextarea 绑定字符串，原生属性与输入事件传给内部控件，class 和 style 放在外层。`prefixIcon`、`suffixIcon` 使用图标名，`clearable` 清空时发出 clear，`showCount` 配合 `maxlength` 显示计数。
 - KInputNumber 绑定数字。点击加减或提交输入后按 `precision`（0–20，默认 10）舍入，再限制在 `min` 和 `max` 之间。`step` 默认 1，上下限默认不限制。
 - KSlider 绑定数值，可传 `tone`、`min`、`max` 和原生 `step`，范围默认 0–100。
+
+## 表单校验
+
+`<k-form :model="model" :rules="rules" @submit="save">` 内以 `<k-form-item prop="name" label="姓名" required>` 包裹双向绑定到 model.name 的控件。prop 对应顶层字段，rules 是以字段名为键的规则对象或数组，单项 rules 优先。规则支持 required、min/max（数字大小或长度）、pattern、message、trigger（change 或 blur）及异步 validator(value, model)，返回 false、错误文字或抛错表示失败。提交校验全部规则，成功触发 submit，失败触发 invalid；两者均带 model。组件 ref 的 validate、validateField 返回 Promise<boolean>，resetFields 恢复初始可结构化克隆值，clearValidate 清除错误，均可传字段名或数组。支持 inline、disabled、labelWidth。KInput 增加 showPassword 和 prefix/suffix 插槽；KRadioButton 是按钮式单选。

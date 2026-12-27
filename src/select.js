@@ -1,8 +1,18 @@
 import { computed, h, mergeProps, nextTick, ref, useId, watch } from 'vue'
 import { KIcon } from './icons.js'
 import { transition } from './motion.js'
+import { children, declaration } from './slots.js'
 
+export const KOption = declaration('KOption')
 export const KSelect = {
+  inheritAttrs: false,
+  /** 将 KOption 声明与 options 数组合并为同一种数据源。 */
+  setup(_, { attrs, slots }) {
+    return () => h(SelectControl, { ...attrs, options: attrs.options ?? children(slots.default?.(), KOption) }, slots)
+  }
+}
+
+const SelectControl = {
   inheritAttrs: false,
   props: {
     modelValue: { type: [String, Number, Boolean, Array], default: null },
@@ -127,7 +137,7 @@ export const KSelect = {
         class: { 'is-active': index === active.value },
         onMousemove: () => { if (!blocked(item)) active.value = index },
         onClick: () => choose(item)
-      }, [slots.option?.({ item, checked }) ?? item.label, checked && h(KIcon, { name: 'check', size: 16 })])
+      }, [item.slots?.default?.() ?? slots.option?.({ item, checked }) ?? item.label, checked && h(KIcon, { name: 'check', size: 16 })])
     }
 
     return () => {

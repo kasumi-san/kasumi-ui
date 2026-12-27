@@ -1,4 +1,6 @@
 .k-icon { flex-shrink: 0; vertical-align: middle; }
+.k-action { cursor: pointer; font: inherit; color: var(--k-primary); background: none; border: 0; padding: 0; }
+.k-action:disabled { opacity: .5; cursor: not-allowed; }
 .k-button {
   display: inline-flex;
   align-items: center;

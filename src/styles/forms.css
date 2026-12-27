@@ -1,5 +1,14 @@
 @import './select.css';
 
+.k-form fieldset { border: 0; min-width: 0; margin: 0; padding: 0; display: grid; gap: 18px; }
+.k-form fieldset.is-inline { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+.k-form-item { display: grid; gap: 8px; grid-template-columns: var(--label-width, minmax(0,1fr)); align-items: baseline; }
+.k-form-item > div { min-width: 0; }
+.k-form-item > div:only-child { grid-column: 1/-1; }
+.k-form-item b, .k-form-item [role=alert] { color: var(--k-danger); }
+.k-form-item [role=alert] { display: block; margin-top: 5px; animation: k-rise var(--k-duration-fast); }
+.k-form-item.has-error :is(.k-field,.k-select-box) { border-color: var(--k-danger); }
+
 .k-field, .k-select-box, .k-number {
   display: flex;
   align-items: center;

@@ -13,6 +13,7 @@ export const parameterColumns = [
 ]
 
 export const parameters = {
+  form: [['model / rules', 'object', '字段模型与校验规则'], ['labelWidth / inline', 'CSS 长度 / boolean', '标签宽度和行内排列'], ['prop / required', 'string / boolean', 'KFormItem 的字段名与必填标记'], ['validate / resetFields', 'method', '执行校验或重置表单']],
   loading: [['mode', 'spinner / flower', '默认旋转圆环，flower 使用内置花朵'], ['loading', 'boolean', '默认 true，关闭后移除遮罩'], ['size', 'number', '图标边长，默认 32px'], ['text', 'string', '图标下方的提示文字'], ['#default', 'slot', '加载期间保留并遮罩的内容']],
   button: [size, tone, disabled,
     ['plain / text', 'boolean', '朴素或文字样式'], ['circle / round', 'boolean', '圆形或胶囊形按钮'],

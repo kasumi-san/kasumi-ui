@@ -1,34 +1,26 @@
 import { h } from 'vue'
 
-export const KTable = {
-  props: {
-    columns: { type: Array, required: true }, rows: { type: Array, required: true },
-    stripe: Boolean, border: Boolean, size: String, emptyText: { type: String, default: '暂无数据' }
-  },
-  /** 根据列配置、数据与同名列插槽返回表格。 */
-  setup(props, { slots }) {
-    return () => h('div', {
-      class: ['k-table', props.size && `k-${props.size}`, { 'is-striped': props.stripe, 'is-bordered': props.border }]
-    }, h('table', [
-      h('thead', h('tr', props.columns.map(col => h('th', { style: { textAlign: col.align, width: col.width } }, col.label)))),
-      h('tbody', props.rows.length ? props.rows.map((row, index) =>
-        h('tr', { key: row.id ?? index }, props.columns.map(({ key, align }) =>
-          h('td', { style: { textAlign: align } }, slots[key]?.({ row, index }) ?? String(row[key] ?? ''))
-        ))
-      ) : h('tr', h('td', { colspan: props.columns.length }, slots.empty?.() ?? props.emptyText)))
-    ]))
-  }
-}
+export { KTable, KTableColumn } from './table.js'
 
 export const KProgress = {
-  props: { value: Number, tone: String, height: Number, indeterminate: Boolean },
+  props: { value: Number, tone: String, height: Number, indeterminate: Boolean, type: String, showText: Boolean, width: Number },
   /** 将百分比约束在 0 至 100，返回进度指示器。 */
   setup(props) {
-    return () => h('progress', {
-      class: ['k-progress', props.tone && `k-${props.tone}`], max: 100,
-      style: { height: props.height ? `${props.height}px` : undefined },
-      value: props.indeterminate ? undefined : Math.min(100, Math.max(0, props.value || 0))
-    })
+    return () => {
+      const value = Math.min(100, Math.max(0, props.value || 0))
+      const tone = props.tone && `k-${props.tone}`
+      if (props.type === 'circle') return h('div', {
+        class: ['k-circle-progress', tone], role: 'progressbar', 'aria-valuenow': value, style: { width: `${props.width || 90}px` }
+      }, [h('svg', { viewBox: '0 0 100 100' }, [
+        h('circle', { cx: 50, cy: 50, r: 44 }),
+        h('circle', { cx: 50, cy: 50, r: 44, pathLength: 100, 'stroke-dasharray': `${value} 100` })
+      ]), props.showText && `${value}%`])
+      const bar = h('progress', {
+        class: ['k-progress', tone], max: 100, value: props.indeterminate ? undefined : value,
+        style: { height: props.height ? `${props.height}px` : undefined }
+      })
+      return props.showText && !props.indeterminate ? h('div', { class: 'k-progress-text' }, [bar, `${value}%`]) : bar
+    }
   }
 }
 

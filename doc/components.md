@@ -50,6 +50,12 @@ setTheme('pink')
 
 ## 变体和可选参数
 
+### 数据与交互扩展
+
+- KTable 的 rows（或 data）可配合 columns 或 `<k-table-column prop="name" label="姓名" sortable/>`，列支持 header、default({row,index})。点击标题依次升降序、还原，sort-change 返回 `{key,order}`（1/-1/0）。selection 列绑定 `v-model:selection` 行数组，rowKey 默认 id，缺失时按对象身份判断。全选只影响当前数据，selection-change、row-click 分别通知选择和行点击。
+- KTabs 可用 `<k-tab-pane name="a" label="首页">内容</k-tab-pane>` 代替 items。addable 和 closable 开启 tab-add、tab-remove(value)，由父级维护列表，关闭当前项自动选择邻近可用项。Delete 可关闭聚焦页。
+- KDialog 的 fullscreen、draggable、closeOnClickModal 默认关闭。beforeClose(action) 接收 confirm 或 cancel，可返回 Promise；返回 false 拒绝关闭，异常触发 error。KProgress 的 type="circle"、width（px）、showText 控制圆环和百分比。
+
 以下布尔属性除特别说明外默认关闭，长度字符串需要包含 CSS 单位。各示例右上角可查看参数表和完整模板。
 
 - KButton 支持 `round`、`circle`、`text`、`block` 和 `icon`；KText 支持 `bold`、`italic`、`truncate`（需限定宽度）。KLink 支持 `disabled`、`icon` 和 `underline="always|hover|never"`，默认悬停下划线。KIcon 的 `color` 覆盖当前文字色，`strokeWidth` 默认 1.8。

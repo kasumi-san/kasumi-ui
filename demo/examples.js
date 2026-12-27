@@ -129,6 +129,24 @@ const basic = [
 ]
 
 const forms = [
+  example('form', '表单', 'Form', `
+  <k-form :model="model" :rules="rules" label-width="68px" @submit="result = '校验通过'" @invalid="result = ''">
+    <k-form-item label="昵称" prop="name" for="nickname">
+      <k-input id="nickname" v-model="model.name" clearable placeholder="请输入昵称"><template #prefix>@</template></k-input>
+    </k-form-item>
+    <k-form-item label="密码" prop="password" for="demo-password">
+      <k-input id="demo-password" v-model="model.password" show-password placeholder="至少 6 位" autocomplete="new-password"/>
+    </k-form-item>
+    <k-form-item label="季节" prop="season" required>
+      <k-select v-model="model.season" clearable><k-option label="春日" value="spring"/><k-option label="盛夏" value="summer"/></k-select>
+    </k-form-item>
+    <k-space><k-button type="submit" tone="primary">提交</k-button><k-button type="reset" @click="result = ''">重置</k-button>{{ result }}</k-space>
+  </k-form>`, function formDemo() {
+    const model = reactive({ name: '', password: '', season: null })
+    const result = ref('')
+    const rules = { name: { required: true, message: '请输入昵称' }, password: { required: true, min: 6, message: '请输入至少 6 位密码' } }
+    return { model, result, rules }
+  }, 'edit'),
   example('input', '输入框', 'Input', `
   <k-space vertical>
     <k-input v-model="name" placeholder="请输入昵称" aria-label="昵称" clearable prefix-icon="edit" />
@@ -240,18 +258,22 @@ const data = [
     <k-switch v-model="style.stripe">斑马纹</k-switch><k-switch v-model="style.border">边框</k-switch>
     <k-switch v-model="style.small">紧凑</k-switch><k-switch v-model="style.empty">空数据</k-switch>
   </k-space>
-  <k-table :columns="columns" :rows="style.empty ? [] : rows" :stripe="style.stripe" :border="style.border" :size="style.small ? 'small' : ''">
-    <template #status="{ row }"><k-tag :tone="row.tone">{{ row.status }}</k-tag></template>
+  <k-text>已选择 {{ selected.length }} 项</k-text>
+  <k-table v-model:selection="selected" :rows="style.empty ? [] : rows" :stripe="style.stripe" :border="style.border" :size="style.small ? 'small' : ''">
+    <k-table-column type="selection" :width="50"/>
+    <k-table-column prop="name" label="主题" sortable/>
+    <k-table-column prop="type" label="类型"/>
+    <k-table-column prop="status" label="状态"><template #default="{ row }"><k-tag :tone="row.tone">{{ row.status }}</k-tag></template></k-table-column>
   </k-table></k-space>`, function table() {
     const style = reactive({ stripe: true, border: false, small: false, empty: false })
-    const columns = [{ key: 'name', label: '主题' }, { key: 'type', label: '类型' }, { key: 'status', label: '状态' }]
+    const selected = ref([])
     const rows = [
       { name: '晴空蓝', type: '默认主题', status: '可用', tone: 'primary' },
       { name: '樱花粉', type: '可选主题', status: '可用', tone: 'success' },
       { name: '蜜柑橙', type: '可选主题', status: '可用', tone: 'success' },
       { name: '薄荷绿', type: '可选主题', status: '可用', tone: 'success' }
     ]
-    return { columns, rows, style }
+    return { selected, rows, style }
   }),
   example('tag', '标签', 'Tag', `
   <k-space vertical>
@@ -291,9 +313,14 @@ const data = [
   </k-row>`),
   example('progress', '进度条', 'Progress', `
   <k-space vertical>
+    <k-space><k-progress type="circle" :value="percent" show-text/><k-input-number v-model="percent" :min="0" :max="100" :step="10"/></k-space>
+    <k-progress :value="percent" show-text/>
     <k-progress v-for="(tone,i) in ['primary','success','warning','danger']" :key="tone"
       :value="90 - i * 15" :height="6 + i * 2" :tone="tone" :aria-label="tone"/>
-  </k-space>`, null, 'slider'),
+  </k-space>`, function progress() {
+    const percent = ref(60)
+    return { percent }
+  }, 'slider'),
   example('skeleton', '骨架屏', 'Skeleton', `
   <k-space vertical>
     <k-switch v-model="loading">加载状态</k-switch>
@@ -318,7 +345,13 @@ const navigation = [
     </k-tabs>
     <k-tabs v-model="tab.segment" type="segment" size="small" stretch :items="items">{{ items[tab.segment].text }}</k-tabs>
     <k-tabs v-model="tab.vertical" vertical :items="items">{{ items[tab.vertical].text }}</k-tabs>
+    <k-tabs v-model="active" addable closable @tab-add="active = ++serial; pages.push(active)" @tab-remove="pages = pages.filter(p => p !== $event)">
+      <k-tab-pane v-for="p in pages" :key="p" :name="p" :label="'页面 ' + p">第 {{ p }} 页</k-tab-pane>
+    </k-tabs>
   </k-space>`, function tabs() {
+    const pages = ref([1, 2])
+    const active = ref(1)
+    const serial = ref(2)
     const tab = reactive({ line: 0, card: 1, segment: 2, vertical: 0 })
     const items = [
       { label: '概览', value: 0, text: '欢迎使用 Kasumi UI', symbol: 'grid' },
@@ -326,7 +359,7 @@ const navigation = [
       { label: '主题', value: 2, text: '晴空蓝、樱花粉、蜜柑橙、薄荷绿', symbol: 'color' },
       { label: '禁用', value: 3, disabled: true, symbol: 'alert' }
     ]
-    return { tab, items }
+    return { tab, items, pages, active, serial }
   }),
   example('pagination', '分页', 'Pagination', `
   <k-space vertical>
@@ -380,7 +413,7 @@ const feedback = [
     <k-button @click="custom = true">自定义页脚</k-button>
     <k-text v-if="saved" tone="success">已保存</k-text>
   </k-space>
-  <k-dialog v-model="open" title="保存设置" confirm-text="保存" @confirm="saved = true">是否保存当前设置？</k-dialog>
+  <k-dialog v-model="open" draggable title="保存设置" confirm-text="保存" @confirm="saved = true">可拖动标题栏。是否保存当前设置？</k-dialog>
   <k-dialog v-model="custom" title="自定义对话框" width="500px" :show-close="false">
     可以使用插槽替换操作按钮。<template #footer="{ close }"><k-button tone="primary" @click="close">我知道了</k-button></template>
   </k-dialog>`, function dialog() {

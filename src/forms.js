@@ -1,7 +1,8 @@
 import { h, mergeProps, ref, useId, watch } from 'vue'
 import { reducedMotion } from './motion.js'
 import { KIcon } from './icons.js'
-export { KSelect } from './select.js'
+export { KSelect, KOption } from './select.js'
+export { KForm, KFormItem, validateRules } from './form.js'
 
 const scalar = [String, Number, Boolean]
 const model = { modelValue: { type: scalar, default: null }, disabled: Boolean, size: String }
@@ -16,17 +17,19 @@ function styleOf(props) {
 function field(multiline) {
   return {
     inheritAttrs: false, emits: [...emits, 'clear'],
-    props: { ...model, clearable: Boolean, showCount: Boolean, prefixIcon: String, suffixIcon: String },
+    props: { ...model, clearable: Boolean, showCount: Boolean, showPassword: Boolean, prefixIcon: String, suffixIcon: String },
     /** 绑定输入值、清空动作和字数显示，返回输入组件。 */
-    setup(props, { attrs, emit }) {
+    setup(props, { attrs, emit, slots }) {
       const control = ref(null)
+      const visible = ref(false)
       return () => {
         const { class: classes, style, ...native } = attrs
         const count = String(props.modelValue ?? '').length
         return h('div', { class: ['k-field', classes, styleOf(props)], style }, [
-          props.prefixIcon && h(KIcon, { name: props.prefixIcon }),
+          slots.prefix?.(), props.prefixIcon && h(KIcon, { name: props.prefixIcon }),
           h(multiline ? 'textarea' : 'input', mergeProps(native, {
             ref: control, disabled: props.disabled, value: props.modelValue,
+            type: props.showPassword ? visible.value ? 'text' : 'password' : native.type,
             onInput: event => emit('update:modelValue', event.target.value)
           })),
           props.showCount && h('small', native.maxlength ? `${count}/${native.maxlength}` : count),
@@ -38,7 +41,11 @@ function field(multiline) {
               control.value.focus()
             }
           }, h(KIcon, { name: 'close', size: 14 })),
-          props.suffixIcon && h(KIcon, { name: props.suffixIcon })
+          props.showPassword && h('button', {
+            type: 'button', class: 'k-action', disabled: props.disabled, 'aria-pressed': visible.value,
+            onClick: () => { visible.value = !visible.value }
+          }, visible.value ? '隐藏' : '显示'),
+          props.suffixIcon && h(KIcon, { name: props.suffixIcon }), slots.suffix?.()
         ])
       }
     }
@@ -91,6 +98,13 @@ function choice(kind) {
 }
 
 export const KRadio = choice('radio')
+export const KRadioButton = {
+  /** 接受与单选项相同的属性及插槽，返回按钮式单选项。 */
+  setup(_, { attrs, slots }) {
+    return () => h(KRadio, { ...attrs, button: true }, slots)
+  },
+  inheritAttrs: false
+}
 export const KCheckbox = choice('checkbox')
 export const KSwitch = choice('switch')
 
