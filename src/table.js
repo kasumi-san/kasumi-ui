@@ -3,6 +3,7 @@ import { KCheckbox } from './forms.js'
 import { children, declaration } from './slots.js'
 
 export const KTableColumn = declaration('KTableColumn')
+let collator
 
 export const KTable = {
   props: {
@@ -18,7 +19,8 @@ export const KTable = {
     const ordered = computed(() => {
       const { key, order } = sort.value
       if (!order) return rows.value
-      return [...rows.value].sort((a, b) => order * String(a[key] ?? '').localeCompare(String(b[key] ?? ''), 'zh', { numeric: true }))
+      collator ??= new Intl.Collator('zh', { numeric: true })
+      return [...rows.value].sort((a, b) => order * collator.compare(a[key] ?? '', b[key] ?? ''))
     })
     const selected = computed(() => props.selection ?? local.value)
     /** 使用业务主键或行对象返回选择标识。 */
@@ -26,12 +28,13 @@ export const KTable = {
     const keys = computed(() => new Set(selected.value.map(identity)))
     /** 生成单行或当前页选择框，保留其他页的选中记录。 */
     function checkbox(batch, label) {
-      const group = new Set(batch.map(identity))
-      const count = batch.filter(row => keys.value.has(identity(row))).length
+      let count = 0
+      for (const row of batch) if (keys.value.has(identity(row))) count++
       return h(KCheckbox, {
         'aria-label': label, disabled: !batch.length, modelValue: count > 0 && count === batch.length,
         indeterminate: count > 0 && count < batch.length,
         'onUpdate:modelValue': checked => {
+          const group = new Set(batch.map(identity))
           const next = selected.value.filter(row => !group.has(identity(row)))
           if (checked) next.push(...batch)
           local.value = next

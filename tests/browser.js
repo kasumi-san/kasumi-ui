@@ -190,6 +190,41 @@ async function states() {
   check(host.textContent.includes('项目'), '孤立菜单降级为内容')
 }
 
+/** 检查逐字更新边界、内容驱动的滚动轨道及水印缓存，无入参，返回测试任务。 */
+async function updates() {
+  document.documentElement.dataset.kMotion = 'full'
+  let finishes = 0
+  let slots = 0
+  const text = '🌸你好，欢迎来到车站！'
+  await new Promise(resolve => {
+    render(h(K.KNovelDialog, { text, interval: 8, onFinish: () => { finishes++; resolve() } },
+      () => { slots++; return '附加内容' }), host)
+  })
+  await paint()
+  check(finishes === 1 && find('.k-novel-text').textContent === text && slots < 5, '逐字完成且不逐字刷新插槽')
+  document.documentElement.dataset.kMotion = 'reduce'
+  const width = ref('800px')
+  await mount(() => h(K.KScrollbar, { height: 120, always: true }, () => h('div', { style: { width: width.value, height: '300px' } })))
+  await paint()
+  check(find('.k-scrollbar[data-x][data-y]'), '双向内容同时溢出')
+  const viewport = find('.k-scroll-viewport')
+  viewport.scrollTop = 90
+  await paint()
+  check(!find('.k-track-y .k-thumb').style.transform.includes('(0px)'), '滚动滑块跟随')
+  width.value = '30px'
+  await nextTick()
+  await paint()
+  check(!find('.k-scrollbar[data-x]'), '内容收窄后移除横轴')
+  const offset = ref(0)
+  await mount(() => h(K.KWatermark, { content: '示例', offset: [offset.value, 0] }))
+  await paint()
+  const style = find('.k-watermark').style
+  const tile = style.getPropertyValue('--k-watermark-tile')
+  offset.value = 32
+  await paint()
+  check(tile && style.getPropertyValue('--k-watermark-tile') === tile && style.getPropertyValue('--k-watermark-position') === '-18px -50px', '水印偏移与纹理独立更新')
+}
+
 document.documentElement.dataset.kMotion = 'reduce'
 try {
   await inputs()
@@ -197,6 +232,7 @@ try {
   await layers()
   await boxes()
   await states()
+  await updates()
   results.textContent = `通过 ${passed.length} 项\n${passed.join('\n')}`
 } catch (error) {
   results.textContent = `失败：${error.stack}`

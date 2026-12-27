@@ -21,7 +21,7 @@ export const KProgress = {
       const bar = props.striped && !props.indeterminate ? h('div', {
         class: ['k-progress', 'is-striped', tone], role: 'progressbar', 'aria-valuenow': value,
         style: { height: `${props.height ?? 12}px` }
-      }, h('div', { style: { width: `${value}%` } })) : h('progress', {
+      }, h('div', { style: { translate: `${value - 100}% 0` } })) : h('progress', {
         class: ['k-progress', tone], max: 100, value: props.indeterminate ? undefined : value,
         style: { height: props.height ? `${props.height}px` : undefined }
       })

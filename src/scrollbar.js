@@ -33,6 +33,7 @@ export const KScrollbar = {
     let resize
     let mutation
     let frame
+    let scrollFrame
     let hideTimer
     let drag
 
@@ -51,15 +52,14 @@ export const KScrollbar = {
     function update() {
       const el = wrapRef.value
       if (!el) return
-      for (const axis of axes) {
-        const overflow = el[axis.view] > 0 && el[axis.total] > el[axis.view]
-        root.value.toggleAttribute(`data-${axis.key}`, overflow)
-      }
+      const overflow = axes.map(axis => el[axis.view] > 0 && el[axis.total] > el[axis.view])
+      axes.forEach((axis, index) => root.value.toggleAttribute(`data-${axis.key}`, overflow[index]))
+      // 轨道显隐会改变另一轴的可用空间，在状态写完后统一读最终尺寸。
       for (const axis of axes) {
         axis.metrics = scrollMetrics(el[axis.view], el[axis.total], axis.track[axis.view], props.minSize)
-        axis.thumb.style[axis.dimension] = `${axis.metrics.length}px`
       }
       position()
+      for (const axis of axes) axis.thumb.style[axis.dimension] = `${axis.metrics.length}px`
     }
 
     /** 将密集的 DOM 变化合并到下一帧测量，无参数及返回值。 */
@@ -70,9 +70,9 @@ export const KScrollbar = {
     /** 同步原生滚动、短暂展示轨道并发布位置，无参数及返回值。 */
     function scroll() {
       if (!root.value) return
-      position()
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; position() })
       const { scrollTop, scrollLeft } = wrapRef.value
-      root.value.setAttribute('data-scrolling', '')
+      if (!root.value.hasAttribute('data-scrolling')) root.value.setAttribute('data-scrolling', '')
       clearTimeout(hideTimer)
       hideTimer = setTimeout(() => root.value?.removeAttribute('data-scrolling'), 850)
       emit('scroll', { scrollTop, scrollLeft })
@@ -147,6 +147,7 @@ export const KScrollbar = {
       resize?.disconnect()
       mutation?.disconnect()
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(scrollFrame)
       clearTimeout(hideTimer)
     })
     return () => h('div', {

@@ -12,12 +12,16 @@ const activeTrigger = `:scope.is-horizontal > .k-submenu:has(${selectedItem}) > 
 /** 按父子顺序定位横向菜单浮层，空间不足时翻转或改为内联，无返回值。 */
 function positionBranches(root) {
   const edge = document.documentElement.clientWidth - 8
-  for (const panel of root.querySelectorAll('.k-menu-branch:not([hidden])')) {
-    if (!panel.offsetWidth) continue
+  const panels = root.querySelectorAll('.k-menu-branch:not([hidden])')
+  for (const panel of panels) {
     panel.style.removeProperty('left')
     panel.classList.remove('is-inline')
-    const anchor = panel.parentElement.getBoundingClientRect()
+  }
+  // 子级坐标依赖父级最终方向，按 DOM 顺序定位。
+  for (const panel of panels) {
     const width = panel.offsetWidth
+    if (!width) continue
+    const anchor = panel.parentElement.getBoundingClientRect()
     if (panel.parentElement.parentElement === root) {
       panel.style.left = `${Math.max(8 - anchor.left, Math.min(0, edge - anchor.left - width))}px`
     } else if (anchor.right + width + 8 > edge) {
@@ -106,14 +110,20 @@ export const KMenu = {
     }
     watch([horizontal, bar, () => [...opened.value]], ([enabled, root, branches], old, cleanup) => {
       if (!enabled || !root || !branches.length) return
+      let frame
+      /** 合并当前菜单的尺寸更新，无入参和返回值。 */
+      function schedule() {
+        if (!frame) frame = requestAnimationFrame(() => { frame = 0; place() })
+      }
       place()
       document.addEventListener('pointerdown', dismiss)
       document.addEventListener('focusin', dismiss)
-      window.addEventListener('resize', place)
+      window.addEventListener('resize', schedule)
       cleanup(() => {
         document.removeEventListener('pointerdown', dismiss)
         document.removeEventListener('focusin', dismiss)
-        window.removeEventListener('resize', place)
+        cancelAnimationFrame(frame)
+        window.removeEventListener('resize', schedule)
       })
     }, { flush: 'post' })
     /** 按 Escape 收起最近一层并还原焦点，接收键盘事件，无返回值。 */

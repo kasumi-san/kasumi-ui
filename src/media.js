@@ -113,7 +113,9 @@ export const KImage = {
             if (event.key === 'ArrowRight') move(1)
           }
         }, {
-          default: () => open.value && h('div', { class: 'k-image-view' }, h('img', { src: sources.value[index.value], alt: props.alt, style: { width: `${scale.value * 100}%` } })),
+          default: () => open.value && h('div', { class: 'k-image-view' }, h('img', {
+            src: sources.value[index.value], alt: props.alt, style: { scale: scale.value }
+          })),
           footer: () => [
             sources.value.length > 1 && h('button', { type: 'button', class: 'k-action', onClick: () => move(-1) }, '上一张'),
             h('button', { type: 'button', class: 'k-action', onClick: () => { scale.value = scale.value === 1 ? 2 : 1 } }, scale.value === 1 ? '放大' : '还原'),

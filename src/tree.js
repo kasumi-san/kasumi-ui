@@ -86,7 +86,7 @@ export const KTree = {
           }),
           h('button', { type: 'button', class: 'k-tree-label', disabled: node.disabled, onClick: () => emit('node-click', node) },
             slots.default?.({ node }) ?? node.label)
-        ]), transition('k-slide', nested.length > 0 && h('ul', nested))
+        ]), node.children?.length ? transition('k-slide', nested.length > 0 && h('ul', nested)) : null
       ])
     }
     return () => {

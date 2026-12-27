@@ -1,4 +1,4 @@
-import { h, ref, watch, onBeforeUnmount, onMounted } from 'vue'
+import { computed, h, ref, watch, onBeforeUnmount, onMounted } from 'vue'
 import { KIcon } from './icons.js'
 import { reducedMotion } from './motion.js'
 
@@ -65,6 +65,12 @@ export const KStatistic = {
   /** 将目标数字格式化，按动画偏好从上次显示值平滑过渡。 */
   setup(props, { slots }) {
     const display = ref(props.value)
+    const formatter = computed(() => {
+      const digits = Math.min(20, Math.max(0, props.precision || 0))
+      return new Intl.NumberFormat('zh-CN', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+    })
+    /** 仅更新格式化数值，不重复调用前后缀插槽；无参数，返回字符串。 */
+    function NumberText() { return formatter.value.format(display.value) }
     let frame
     /** 接收目标值与可选初值并启动插值，无返回值。 */
     function animate(target, from = display.value) {
@@ -83,9 +89,8 @@ export const KStatistic = {
     watch(() => props.value, value => animate(value))
     onBeforeUnmount(() => cancelAnimationFrame(frame))
     return () => {
-      const digits = Math.min(20, Math.max(0, props.precision || 0))
       return h('div', { class: 'k-statistic' }, [slots.title?.() ?? props.title, h('strong', [
-        slots.prefix?.() ?? props.prefix, display.value.toLocaleString('zh-CN', { minimumFractionDigits: digits, maximumFractionDigits: digits }),
+        slots.prefix?.() ?? props.prefix, h(NumberText),
         slots.suffix?.() ?? props.suffix
       ])])
     }

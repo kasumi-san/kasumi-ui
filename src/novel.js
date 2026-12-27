@@ -36,6 +36,8 @@ export const KNovelStage = {
   }
 }
 
+let segmenter
+
 export const KNovelDialog = {
   name: 'KNovelDialog',
   props: {
@@ -53,24 +55,34 @@ export const KNovelDialog = {
   /** 根据台词、附加内容与事件上下文返回可跳过打字的对话框。 */
   setup(props, { emit, slots }) {
     const visible = ref(props.text)
+    const complete = ref(true)
     let timer
+
+    /** 仅在文本子树订阅逐字变化，无参数，返回当前可见字符串。 */
+    function TypedLine() { return visible.value }
 
     /** 停止当前播放并通知整句已显示，无入参和返回值。 */
     function finish() {
+      if (complete.value) return
       clearInterval(timer)
       visible.value = props.text
+      complete.value = true
       emit('finish')
     }
 
     /** 从句首按字素播放，避免拆开组合字符；无入参和返回值。 */
     function play() {
       clearInterval(timer)
+      complete.value = false
       if (!props.text || !(props.interval > 0) || reducedMotion()) return finish()
-      const segments = new Intl.Segmenter().segment(props.text)[Symbol.iterator]()
+      segmenter ??= new Intl.Segmenter()
+      const segments = segmenter.segment(props.text)[Symbol.iterator]()
       visible.value = ''
       timer = setInterval(() => {
-        visible.value += segments.next().value.segment
-        if (visible.value === props.text || reducedMotion()) finish()
+        const next = segments.next()
+        if (next.done || reducedMotion()) return finish()
+        visible.value += next.value.segment
+        if (visible.value === props.text) finish()
       }, props.interval)
     }
 
@@ -84,7 +96,7 @@ export const KNovelDialog = {
     watch(() => [props.text, props.speaker, props.interval], play)
     onBeforeUnmount(() => clearInterval(timer))
     return () => {
-      const done = visible.value === props.text
+      const done = complete.value
       const waiting = done && props.waitForChoice
       const panel = h('div', { class: 'k-novel-panel' }, [
         props.speaker && h('span', { class: 'k-novel-speaker' }, props.speaker),
@@ -93,7 +105,7 @@ export const KNovelDialog = {
           'aria-label': [props.speaker, props.text, done ? '继续' : '显示全文'].filter(Boolean).join('，')
         }, done ? h('span', { class: 'k-novel-flower', 'aria-hidden': true }) : null),
         h('div', { class: 'k-novel-line' }, [
-          props.text && h('span', { class: 'k-novel-text', 'aria-hidden': !waiting }, visible.value),
+          props.text && h('span', { class: 'k-novel-text', 'aria-hidden': !waiting }, [h(TypedLine)]),
           slots.default && h('div', { class: 'k-novel-extra' }, slots.default({ done }))
         ])
       ])

@@ -97,12 +97,14 @@ function choose(value) {
 <k-watermark image="/logo.png" :width="120" :height="40" style="height: 240px" />
 ```
 
-- `content` 默认 `Kasumi UI`，支持字符串、换行符和字符串数组。`image` 加载成功后替换文字，跨域图片需允许匿名 CORS。仅需图片时设 `content=""`。建议使用显示尺寸两倍的透明图片。
+- `content` 默认 `Kasumi UI`，支持字符串、换行符和字符串数组。`image` 加载中留空，成功后绘制图片，失败回退为文字，跨域图片需允许匿名 CORS。仅需图片时设 `content=""`。建议使用显示尺寸两倍的透明图片。
 - `width`、`height` 为单枚水印旋转前的尺寸（px），图片默认 120 × 64，文字默认自动测量，空间不足时压缩。`rotate` 默认 -22°。`z-index` 默认 9，负数放在内容后方，可能被不透明内容遮挡。
 - `gap` 为旋转后相邻外框的水平、垂直间距，默认 `[100, 100]`（px）。`offset` 控制平铺起点相对容器左上角的偏移，未指定的轴取对应间距的一半。
 - `font` 支持 `color`（`rgba(0,0,0,.15)`）、`fontSize`（16，数字或 px 字符串）、`fontFamily`（`sans-serif`）、`fontWeight` 和 `fontStyle`（`normal`）、`fontGap`（行间距 3px）、`textAlign`（`center`）、`textBaseline`（`hanging`）。暗色背景可用半透明白色。
 
 挂载后用 Canvas 按设备像素比绘制单枚纹理，通过容器 `::after` 重复铺满，不随内容高度增加画布开销。水印不拦截指针，服务端只输出容器与插槽。接入时须引入框架样式并允许 `data:` 图片。
+
+同一水印实例复用画布，纹理变化在下一帧重绘；偏移和层级独立更新。表格、树和选择器使用完整列表，大数据场景建议由应用分页或按需请求。动效偏好在根元素属性或系统偏好变化后刷新，指示器尺寸变化在绘制前合并测量。
 
 ## 表单与交互
 

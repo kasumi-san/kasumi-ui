@@ -43,7 +43,6 @@
 .k-transfer > div, .k-transfer-list { display: grid; gap: 12px; }
 .k-transfer-panel { padding: 14px; border: 1px solid var(--k-line); border-radius: var(--k-radius); min-width: 0; }
 .k-transfer-list { height: 162px; overflow: auto; align-content: start; }
-.k-transfer-list .k-choice { animation: k-rise var(--k-duration-normal); }
 .k-file, .k-drop { padding: 14px; margin: 6px 0; background: var(--k-bg); border-radius: var(--k-radius); }
 .k-file span { flex: 1; overflow-wrap: anywhere; }
 .k-drop { flex-wrap: wrap; justify-content: center; min-height: 116px; border: 1px dashed var(--k-info); }

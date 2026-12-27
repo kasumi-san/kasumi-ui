@@ -1,4 +1,4 @@
-import { computed, h, onMounted, shallowRef, watch } from 'vue'
+import { h, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 
 /** 根据文本和字体设置测量各行，返回自然尺寸及居中绘制方法。 */
 function measureText(ctx, content, font) {
@@ -30,9 +30,8 @@ function measureText(ctx, content, font) {
   }
 }
 
-/** 根据组件参数和已加载图片生成高分屏平铺背景，返回 CSS 变量。 */
-function createTile(props, image) {
-  const canvas = document.createElement('canvas')
+/** 根据画布、组件参数和已加载图片生成高分屏平铺背景，返回 CSS 变量。 */
+function createTile(canvas, props, image) {
   const ctx = canvas.getContext('2d')
   if (!ctx || (!image && !props.content?.length)) return {}
   const text = image ? null : measureText(ctx, props.content, props.font ?? {})
@@ -72,18 +71,31 @@ export const KWatermark = {
   /** 接收水印配置与插槽，返回保留原内容交互的容器渲染函数。 */
   setup(props, { slots }) {
     const image = shallowRef()
+    const tile = shallowRef({})
+    let frame
     /** 按地址加载图片，切换地址或卸载时解除旧回调，无返回值。 */
     function load(url, previous, cleanup) {
-      image.value = null
+      image.value = url ? undefined : null
+      if (url) tile.value = {}
       if (!url) return
       const next = new Image()
       next.crossOrigin = 'anonymous'
       next.onload = () => { image.value = next }
-      cleanup(() => { next.onload = null })
+      next.onerror = () => { image.value = null }
+      cleanup(() => { next.onload = next.onerror = null })
       next.src = url
     }
-    onMounted(() => watch(() => props.image, load, { immediate: true }))
-    const tile = computed(() => image.value === undefined ? {} : createTile(props, image.value))
+    onMounted(() => {
+      const canvas = document.createElement('canvas')
+      watch(() => props.image, load, { immediate: true })
+      // 位置、层级不改变纹理；相同的内联配置也不需要重复编码。
+      watch([image, () => JSON.stringify([props.content, props.width, props.height, props.font, props.gap, props.rotate])], () => {
+        cancelAnimationFrame(frame)
+        if (image.value === undefined) return
+        frame = requestAnimationFrame(() => { tile.value = createTile(canvas, props, image.value) })
+      }, { immediate: true })
+    })
+    onBeforeUnmount(() => cancelAnimationFrame(frame))
     /** 从当前配置生成容器节点，无入参。 */
     return () => {
       const [gx = 100, gy = 100] = props.gap ?? []

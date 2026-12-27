@@ -28,10 +28,10 @@
   text-decoration: none;
 }
 .k-link:not(.is-never,.is-always,[aria-disabled=true]):hover { background-size: 100% 1px; }
-.k-tag, .k-badge sup, .k-token, .k-remove { animation: k-bump var(--k-duration-normal) var(--k-ease-bounce); }
+.k-badge sup, .k-token { animation: k-bump var(--k-duration-normal) var(--k-ease-bounce); }
 .k-tag-leave-active, .k-tag-move { transition: scale var(--k-duration-fast), opacity var(--k-duration-fast), transform var(--k-duration-normal); }
 .k-tag-leave-to { opacity: 0; scale: .7; }
-.k-avatar img, .k-tabset [role=tabpanel], .k-table tbody tr { animation: k-appear var(--k-duration-normal); }
+.k-avatar img, .k-tabset [role=tabpanel] { animation: k-appear var(--k-duration-normal); }
 .k-divider::before, .k-divider::after { animation: k-expand var(--k-duration-slow) var(--k-ease-out); }
 @keyframes k-expand { from { scale: 0 1; } }
 .k-card.shadow-hover { transition: box-shadow var(--k-duration-normal), translate var(--k-duration-normal); }
@@ -48,17 +48,24 @@
   position: absolute;
   pointer-events: none;
   z-index: -1;
-  left: var(--indicator-x);
-  top: calc(var(--indicator-y) + var(--indicator-h) - 2px);
+  left: 0;
+  top: 0;
+  translate: var(--indicator-x) calc(var(--indicator-y) + var(--indicator-h) - 2px);
   width: var(--indicator-w);
   height: 2px;
   background: var(--k-primary);
-  transition: all var(--k-duration-slow) var(--k-ease-out);
+  transition-property: translate, width, height;
+  transition-duration: var(--k-duration-slow);
+  transition-timing-function: var(--k-ease-out);
 }
 .k-tabset .k-tabs[data-indicator]:not(.is-card) button { border-color: transparent; background: transparent; }
-.k-tabset.is-vertical .k-tabs[data-indicator]:not(.is-card,.is-segment)::after { width: 2px; top: var(--indicator-y); height: var(--indicator-h); }
+.k-tabset.is-vertical .k-tabs[data-indicator]:not(.is-card,.is-segment)::after {
+  width: 2px;
+  height: var(--indicator-h);
+  translate: var(--indicator-x) var(--indicator-y);
+}
 .k-tabs[data-indicator].is-segment::after, .k-segmented[data-indicator]::after {
-  top: var(--indicator-y);
+  translate: var(--indicator-x) var(--indicator-y);
   height: var(--indicator-h);
   border-radius: var(--k-radius);
   background: var(--k-surface);

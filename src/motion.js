@@ -1,8 +1,26 @@
 import { h, onBeforeUnmount, onMounted, onUpdated, ref, Transition } from 'vue'
 
+let motion
+let preference
+let mode
+
+/** 使偏好缓存失效，下次读取时再计算样式，无入参和返回值。 */
+function invalidate() { motion = undefined }
+
 /** 根据当前文档的 CSS 动效开关判断是否需要减少运动；服务端不播放。 */
 export function reducedMotion() {
-  return typeof document === 'undefined' || getComputedStyle(document.documentElement).getPropertyValue('--k-reduce').trim() === '1'
+  if (typeof document === 'undefined') return true
+  const root = document.documentElement
+  if (!preference) {
+    preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    preference.addEventListener('change', invalidate)
+    new MutationObserver(invalidate).observe(root, { attributeFilter: ['class', 'style', 'data-k-motion', 'data-k-theme'] })
+  }
+  if (motion === undefined || mode !== root.dataset.kMotion) {
+    mode = root.dataset.kMotion
+    motion = getComputedStyle(root).getPropertyValue('--k-reduce').trim() === '1'
+  }
+  return motion
 }
 
 /** 传入过渡名称和条件节点，返回支持离场的 Vue 过渡。 */
@@ -16,6 +34,11 @@ export function useIndicator(selector = '[aria-selected=true], [aria-checked=tru
   let observer
   let mutation
   let selected
+  let frame
+  /** 同帧多次失效只测量一次，无入参和返回值。 */
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; measure() })
+  }
   /** 将当前选项的几何信息写入 CSS 变量，无参数及返回值。 */
   function measure() {
     const root = bar.value
@@ -34,18 +57,19 @@ export function useIndicator(selector = '[aria-selected=true], [aria-checked=tru
     }
     selected = item
     for (const [key, value] of Object.entries({ x, y, w: rect.width, h: rect.height })) {
-      root.style.setProperty(`--indicator-${key}`, `${value}px`)
+      const name = `--indicator-${key}`
+      if (root.style.getPropertyValue(name) !== `${value}px`) root.style.setProperty(name, `${value}px`)
     }
-    root.dataset.indicator = ''
+    if (!root.hasAttribute('data-indicator')) root.dataset.indicator = ''
   }
   onMounted(() => {
-    observer = new ResizeObserver(measure)
+    observer = new ResizeObserver(schedule)
     observer.observe(bar.value)
-    mutation = new MutationObserver(measure)
+    mutation = new MutationObserver(schedule)
     mutation.observe(bar.value, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current', 'aria-checked', 'aria-selected', 'hidden'] })
     measure()
   })
-  onUpdated(measure)
-  onBeforeUnmount(() => { observer?.disconnect(); mutation?.disconnect() })
+  onUpdated(schedule)
+  onBeforeUnmount(() => { cancelAnimationFrame(frame); observer?.disconnect(); mutation?.disconnect() })
   return bar
 }
