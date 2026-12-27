@@ -119,11 +119,12 @@ const basic = [
     <k-space>
       <k-text bold>纵向滚动</k-text>
       <k-switch v-model="always" size="small">常显滑块</k-switch>
+      <k-switch v-model="showStar" size="small">星芒装饰</k-switch>
       <k-button size="small" @click="list.scrollTo({ top: 0, behavior: 'smooth' })">回到顶部</k-button>
       <k-button size="small" @click="list.setScrollTop(list.wrapRef.scrollHeight)">移至底部</k-button>
       <k-text tone="info" size="small">{{ offset }} px</k-text>
     </k-space>
-    <k-scrollbar ref="list" :height="196" :always="always" label="星空日记" @scroll="offset = Math.round($event.scrollTop)">
+    <k-scrollbar ref="list" :height="196" :always="always" :show-star="showStar" label="星空日记" @scroll="offset = Math.round($event.scrollTop)">
       <k-space vertical :gap="8">
         <div v-for="(name, index) in diary" :key="name" class="diary-row">
           <k-icon :name="index % 2 ? 'moon' : 'star'" :size="16"/>
@@ -132,7 +133,7 @@ const basic = [
       </k-space>
     </k-scrollbar>
     <k-text bold>横向滚动</k-text>
-    <k-scrollbar always horizontal-wheel :size="12" label="主题画廊">
+    <k-scrollbar always horizontal-wheel :show-star="showStar" :size="12" label="主题画廊">
       <div class="scroll-gallery" style="display:flex; width:max-content; gap:12px">
         <img v-for="color in ['blue','pink','orange','green']" :key="color" :src="'/demo/sakura-cel-' + color + '.png'" :alt="color"/>
       </div>
@@ -142,16 +143,17 @@ const basic = [
       <k-button size="small" :disabled="rows <= 1" @click="rows--">减少</k-button>
       <k-button size="small" tone="primary" @click="rows++">增加</k-button>
     </k-space>
-    <k-scrollbar :max-height="120" tone="success" always label="动态列表">
+    <k-scrollbar :max-height="120" :show-star="showStar" tone="success" always label="动态列表">
       <div v-for="n in rows" :key="n" class="diary-row">第 {{ n }} 条记录</div>
     </k-scrollbar>
   </k-space>`, function scrollbarDemo() {
     const list = ref(null)
     const always = ref(true)
+    const showStar = ref(true)
     const offset = ref(0)
     const rows = ref(5)
     const diary = ['初遇晴空', '月下花园', '流星来信', '海边的风', '盛夏回响', '星夜列车', '晚霞小径', '樱花物语', '云端漫步', '银河彼岸']
-    return { list, always, offset, rows, diary }
+    return { list, always, showStar, offset, rows, diary }
   }, 'slider'),
   example('link', '链接', 'Link', `
   <k-space>

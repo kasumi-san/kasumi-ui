@@ -46,7 +46,7 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--scroll-accent) 35%, transparent);
   transition: filter var(--k-duration-color);
 }
-.k-thumb::before {
+.k-thumb.has-star::before {
   content: '';
   width: 78%;
   max-width: calc(var(--k-scroll-size) * .78);
