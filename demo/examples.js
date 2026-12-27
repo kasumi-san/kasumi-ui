@@ -143,7 +143,9 @@ const basic = [
     <k-text bold>横向滚动</k-text>
     <k-scrollbar always horizontal-wheel :show-star="showStar" :size="12" label="主题画廊">
       <div class="scroll-gallery" style="display:flex; width:max-content; gap:12px">
-        <img v-for="color in ['blue','pink','orange','green']" :key="color" :src="'/demo/sakura-cel-' + color + '.png'" :alt="color"/>
+        <template v-for="round in 2" :key="round">
+          <img v-for="color in ['blue','pink','orange','green']" :key="color" :src="'/demo/sakura-cel-' + color + '.png'" :alt="color"/>
+        </template>
       </div>
     </k-scrollbar>
     <k-space>
