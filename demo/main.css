@@ -1,11 +1,10 @@
-@import './examples.css';
-
 :root {
   --bar-height: 68px;
   --bar: calc(var(--bar-height) + env(safe-area-inset-top, 0px));
   --rail: 236px;
   --pad: clamp(22px, 2.45vw, 44px);
   --art: url('./sakura-cel-blue.webp');
+  --art-small: url('./sakura-cel-blue-small.webp');
   --hero-text: #182e51;
   --hero-bg: #edfaff;
   font: 14px/1.5 Inter, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
@@ -15,6 +14,7 @@
 }
 :root[data-k-theme=pink] {
   --art: url('./sakura-cel-pink.webp');
+  --art-small: url('./sakura-cel-pink-small.webp');
   --hero-text: #46283f;
   --hero-bg: #fff3f6;
   --k-bg: #fcf7fa;
@@ -22,6 +22,7 @@
 }
 :root[data-k-theme=orange] {
   --art: url('./sakura-cel-orange.webp');
+  --art-small: url('./sakura-cel-orange-small.webp');
   --hero-text: #512d1c;
   --hero-bg: #fff8ee;
   --k-bg: #fcf8f4;
@@ -29,6 +30,7 @@
 }
 :root[data-k-theme=green] {
   --art: url('./sakura-cel-green.webp');
+  --art-small: url('./sakura-cel-green-small.webp');
   --hero-text: #183d33;
   --hero-bg: #effcf6;
   --k-bg: #f4f9f6;
@@ -147,6 +149,9 @@ kbd { font: 12px 'Segoe UI', sans-serif; background: var(--k-surface); border: 1
   box-shadow: inset 0 0 0 1px #386ca610;
 }
 .hero-title { gap: 15px; }
+@media (max-width: 1280px) and (max-resolution: 1.25dppx), (max-width: 600px) {
+  .hero, .novel-scene { background-image: var(--art-small); }
+}
 h1 { font: 800 clamp(42px, 3.7vw, 60px)/1.1 'Segoe UI', sans-serif; letter-spacing: -1.8px; }
 h1 span { color: var(--k-primary); }
 .hero-title b { margin-top: 7px; font: 600 13px 'Segoe UI', sans-serif; padding: 3px 9px; border-radius: 6px; color: var(--k-primary); background: color-mix(in srgb, var(--k-primary) 12%, transparent); border: 1px solid color-mix(in srgb, var(--k-primary) 22%, transparent); }

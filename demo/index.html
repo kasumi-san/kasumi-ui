@@ -6,6 +6,7 @@
   <title>Kasumi UI · Vue 3 组件库</title>
   <link rel="icon" href="/src/assets/flower.svg">
   <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/demo/examples.css">
   <link rel="stylesheet" href="/demo/main.css">
   <script type="importmap">{"imports":{"vue":"/node_modules/vue/dist/vue.esm-browser.prod.js"}}</script>
   <script type="module" src="/demo/main.js"></script>
@@ -57,23 +58,25 @@
         </div>
       </section>
       </template>
+      <p v-else-if="failed" role="alert">示例加载失败，请刷新重试。</p>
+      <p v-else-if="!sections.length" role="status">正在加载示例…</p>
       <template v-else>
       <header class="doc-heading">
         <div><a href="/" @click="jump(null, $event)">组件总览</a> / {{ category.title }}</div>
         <h1>{{ page.label }} <span>{{ page.name }}</span></h1>
         <nav aria-label="本页目录">
-          <button v-for="item in sections" :key="item.id" @click="locate(item.id)">{{ item === page ? '基础用法' : item.label }}</button>
+          <button v-for="item in sections" :key="item.id" @click="locate(item.id)">{{ item.label }}</button>
           <button @click="locate('api')">参数 API</button>
         </nav>
       </header>
       <k-card v-for="item in sections" :key="item.id" :id="item.id" class="showcase">
         <template #header>
-          <h2>{{ item === page ? '基础用法' : item.label }}</h2>
+          <h2>{{ item.label }}</h2>
           <button class="code-toggle" :aria-expanded="!!expanded[item.id]" @click="expanded[item.id] = !expanded[item.id]">
             <icon name="code" :size="17"></icon>{{ expanded[item.id] ? '收起代码' : '查看代码' }}
           </button>
         </template>
-        <k-space v-if="item === page && reduced && (item.id === 'collapse' || item.id.startsWith('novel-'))" class="motion-hint">
+        <k-space v-if="item.id === current && reduced && (item.id === 'collapse' || item.id.startsWith('novel-'))" class="motion-hint">
           <k-text size="small" tone="info">减少动画效果已开启，{{ item.id === 'collapse' ? '面板会立即展开或收起。' : '台词会整句显示，花朵静止。' }}</k-text>
           <button class="k-action" @click="panel = 'theme'">主题配置</button>
         </k-space>
@@ -85,7 +88,7 @@
       </k-card>
       <k-card id="api" class="showcase" :key="'api-'+current">
         <template #header><h2>参数 API</h2><span>{{ page.name }}</span></template>
-        <k-table class="params" :columns="parameterColumns" :rows="parameterRows(current)" size="small"></k-table>
+        <k-table class="params" :columns="api.columns" :rows="api.rows" size="small"></k-table>
       </k-card>
       <nav class="page-links" aria-label="相邻组件">
         <a v-if="index > 0" :href="pageUrl(items[index-1])" @click="jump(items[index-1], $event)">← {{ items[index-1].label }}</a>

@@ -74,7 +74,10 @@ export const KCarousel = {
 }
 
 export const KImage = {
-  props: { src: String, alt: String, fit: { type: String, default: 'cover' }, lazy: Boolean, preview: Boolean, previewSrcList: Array },
+  props: {
+    src: String, srcset: String, sizes: String, alt: String, fit: { type: String, default: 'cover' },
+    lazy: Boolean, preview: Boolean, previewSrcList: Array
+  },
   emits: ['load', 'error'],
   /** 从图片地址、裁切方式及预览列表返回带失败回退和模态查看器的图片。 */
   setup(props, { emit, slots }) {
@@ -84,7 +87,7 @@ export const KImage = {
     const index = ref(0)
     const scale = ref(1)
     const sources = computed(() => props.previewSrcList?.length ? props.previewSrcList : [props.src])
-    watch(() => props.src, () => { failed.value = false; open.value = false })
+    watch(() => [props.src, props.srcset, props.sizes], () => { failed.value = false; open.value = false })
     /** 按偏移切换预览图片，重置缩放。 */
     function move(step) {
       index.value = (index.value + step + sources.value.length) % sources.value.length
@@ -101,7 +104,8 @@ export const KImage = {
       const preview = props.preview || props.previewSrcList?.length
       return h('span', { class: 'k-image' }, [
         failed.value || !props.src ? slots.error?.() ?? '图片加载失败' : h('img', {
-          key: props.src, src: props.src, alt: props.alt || '', loading: props.lazy ? 'lazy' : 'eager', style: { objectFit: props.fit },
+          key: props.src, srcset: props.srcset, sizes: props.sizes, src: props.src, decoding: 'async',
+          alt: props.alt || '', loading: props.lazy ? 'lazy' : 'eager', style: { objectFit: props.fit },
           role: preview ? 'button' : undefined, tabindex: preview ? 0 : undefined, onClick: preview ? show : undefined,
           onKeydown: event => { if (preview && event.key === 'Enter') show() },
           onLoad: event => emit('load', event), onError: event => { failed.value = true; emit('error', event) }

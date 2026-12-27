@@ -1,11 +1,15 @@
 {
   "name": "kasumi-ui",
+  "description": "Vue 3 多主题组件库，提供表单、数据展示、反馈与视觉小说组件",
+  "keywords": ["vue", "vue3", "ui", "components", "visual-novel"],
   "version": "1.0.0",
   "type": "module",
   "files": ["src"],
   "exports": {
     ".": "./src/index.js",
     "./style.css": "./src/style.css",
+    "./styles/*.css": "./src/styles/*.css",
+    "./package.json": "./package.json",
     "./assets/flower.svg": "./src/assets/flower.svg",
     "./*": "./src/*.js"
   },

@@ -1,8 +1,6 @@
-import { createApp, ref, reactive, computed, watch, nextTick, onMounted } from 'vue'
+import { createApp, ref, shallowRef, reactive, computed, watch, nextTick, onMounted } from 'vue'
 import Kasumi, { KIcon, setTheme } from '../src/index.js'
-import { groups } from './examples.js'
-import { variants } from './variants.js'
-import { parameterColumns, parameterRows } from './parameters.js'
+import { groups, loadSections } from './catalog.js'
 import { reducedMotion } from '../src/motion.js'
 
 const themes = { blue: '晴空蓝', pink: '樱花粉', orange: '蜜柑橙', green: '薄荷绿' }
@@ -60,17 +58,27 @@ function readColors() {
   return Object.entries(palette).map(([key, name]) => ({ key, name, hex: style.getPropertyValue(`--k-${key}`).trim().toUpperCase() }))
 }
 
-/** 同步当前配色、明暗与圆角至页面和本地存储，无入参及返回值。 */
+/** 同步当前配色与明暗，刷新色板，无入参及返回值。 */
 function applyTheme() {
   setTheme(theme.value)
   root.classList.toggle('dark', dark.value)
-  root.style.setProperty('--k-radius', `${radius.value}px`)
   colors.value = readColors()
   localStorage.setItem('kasumi-theme', theme.value)
   localStorage.setItem('kasumi-mode', dark.value ? 'dark' : 'light')
+}
+watch([theme, dark], applyTheme, { immediate: true, flush: 'post' })
+let radiusTimer
+/** 持久化最终圆角值，无入参及返回值。 */
+function saveRadius() {
+  clearTimeout(radiusTimer)
   localStorage.setItem('kasumi-radius', radius.value)
 }
-watch([theme, dark, radius], applyTheme, { immediate: true, flush: 'sync' })
+watch(radius, value => {
+  root.style.setProperty('--k-radius', `${value}px`)
+  clearTimeout(radiusTimer)
+  radiusTimer = setTimeout(saveRadius, 180)
+}, { immediate: true })
+window.addEventListener('pagehide', saveRadius)
 
 /** 根据主题键切换当前色系，无返回值。 */
 function changeTheme(key) {
@@ -112,7 +120,24 @@ const app = createApp({
     const page = computed(() => items[index.value])
     const current = computed(() => page.value?.id ?? '')
     const category = computed(() => groups.find(group => group.items.includes(page.value)))
-    const sections = computed(() => page.value ? [page.value, ...variants[current.value]] : [])
+    const sections = shallowRef([])
+    const api = shallowRef(null)
+    const failed = ref(false)
+    watch(current, async (id, _, cleanup) => {
+      let active = true
+      cleanup(() => { active = false })
+      sections.value = []
+      failed.value = false
+      if (!id) return
+      try {
+        const [examples, parameters] = await Promise.all([loadSections(id), import('./parameters.js')])
+        if (!active) return
+        api.value = { columns: parameters.parameterColumns, rows: parameters.parameterRows(id) }
+        sections.value = examples
+      } catch {
+        if (active) failed.value = true
+      }
+    }, { immediate: true })
     const drawer = ref(false)
     const sidebar = ref(null)
     const expanded = reactive({})
@@ -194,7 +219,7 @@ const app = createApp({
     return {
       groups, items, collapsed, expanded, current, drawer, sidebar, jump, pageUrl, page, index, category, sections, locate,
       themes, theme, dark, radius, motion, reduced, changeTheme, toggleDark, themeCode, guide, titles,
-      panel, query, results, openSearch, copy, notice, source, parameterColumns, parameterRows
+      panel, query, results, openSearch, copy, notice, source, api, failed
     }
   }
 })

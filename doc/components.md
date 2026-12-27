@@ -13,6 +13,8 @@ setTheme('pink')
 
 ## 语义色
 
+包支持 `kasumi-ui/forms` 等无扩展名模块、`kasumi-ui/package.json` 和 `kasumi-ui/styles/basic.css` 等样式文件。样式分片可能依赖主题、动效或其他模块，完整接入优先使用 `kasumi-ui/style.css`。
+
 所有接受 `tone` 的入口均支持 `primary`（主题色）、`success`（成功）、`warning`（警告）、`danger`（危险）、`info`（信息）、`dark`（墨色）。从 `kasumi-ui` 导入只读数组 `toneNames` 可枚举这六项。省略时各组件保留自身默认外观。`dark` 使用 `--k-ink`，实色底上的文字与选中标记采用 `--k-surface`，适配反色主题。
 
 适用入口：KButton、KLink、KText、KTag、KAvatar、KDivider、KFrame、KScrollbar、KRadio、KRadioButton、KRadioGroup、KCheckbox、KCheckboxGroup、KSwitch、KSlider、KProgress、KBadge、KEmpty、KResult、KTimelineItem、KAlert、KNovelChoices，以及 KMessage 和 KNotification。单选组、复选组和剧情选项均优先采用单项 `tone`，未指定的项继承组级 `tone`。

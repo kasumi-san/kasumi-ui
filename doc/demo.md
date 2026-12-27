@@ -1,6 +1,6 @@
 # 演示页
 
-在项目根目录安装依赖后执行 `npm run demo`，打开 `http://127.0.0.1:5173/`。端口被占用时设置环境变量 `PORT`。本地服务仅提供 demo、src 下的静态资源和 Vue 浏览器模块；无需 CDN 或打包。页面使用 import map 和 Vue 自带的模板编译器，因此请经 HTTP 访问。
+在项目根目录安装依赖后执行 `npm run demo`，打开 `http://127.0.0.1:5173/`。端口被占用时设置环境变量 `PORT`。本地服务从脚本目录定位资源，提供 demo、src 下的静态资源、Vue 浏览器模块和指定的浏览器测试页。基于文件大小和修改时间维护缓存，ETag 匹配时返回 304，支持 gzip 的客户端可接收压缩文本。页面使用 import map 和 Vue 自带的模板编译器，因此请经 HTTP 访问。
 
 ## 使用
 
@@ -28,12 +28,14 @@
 
 `demo/index.html` 是由浏览器先解析的根模板，自定义元素必须显式闭合。`demo/main.js` 使用 History API 管理路由、目录和弹窗。`demo/server.js` 将 `/component/[a-z0-9-]+`（允许末尾斜杠）映射至 `/demo/index.html`，自托管时也需配置这个重写规则以支持刷新。未收录的组件 ID 回到总览。
 
-在 `demo/examples.js` 的分类中新增基础示例，`example` 的 id 是唯一的页面路径段。模板字符串用于渲染和复制，交互示例的 setup 函数以独占一行的函数头开始，用四空格缩进声明 ref 或 reactive，最后独占一行返回绑定对象，再另起一行结束函数。复制逻辑从未压缩源码中提取这些声明，避免维护两份示例。
+在 `demo/catalog.js` 分类中新增唯一的 id、名称和图标。在 `demo/pages/<id>.js` 默认导出示例数组，首项用 `section(标题, 模板, setup)`。总览与搜索只使用目录；进入组件页再并行加载该页示例与参数模块。路由快速切换时丢弃已过期页面的加载结果。
 
-每页在 `demo/variants.js` 中用 `add(页面ID, 标题, 模板, 可选初值)` 补充至少一个参数示例。初值须可 JSON 序列化，模板中通过 `value` 读写，每次挂载独立初始化。按调用顺序生成区块 ID 和对应代码。在 `demo/parameters.js` 补齐同 ID 参数表，需要子组件搜索时更新 `demo/main.js` 的 aliases。
+每页用 `variant(标题, 模板, 可选初值)` 补充至少一个参数示例。初值须可 JSON 序列化，模板中通过 `value` 读写，每次挂载独立初始化。按调用顺序生成区块 ID 和对应代码。在 `demo/parameters.js` 补齐同 ID 参数表，需要子组件搜索时更新 `demo/main.js` 的 aliases。
 
 四张 `sakura-cel-*.webp` 用于演示页的主题横幅、视觉小说、横向画廊、走马灯与图片预览，复制后请将图片路径换为项目资源。组件库入口和 npm 包不依赖演示目录。导航标志、站点图标、剧情对话框与 [加载示例](http://127.0.0.1:5173/component/loading) 共用组件库内的 `src/assets/flower.svg`。上传示例只在本地选择文件，接入真实请求见表单文档。
 
 ## 演示素材
+
+小屏横幅和画廊使用 `sakura-cel-颜色-small.webp`，从无损原图用 Sharp `.resize(1280).webp({ lossless: true, effort: 6 })` 生成。缩略图尺寸 1280 × 320，画廊按需加载，同色重复项共享 URL，预览保留原始分辨率。
 
 更新素材时从原始图片编码，背景保留 2800 × 700 像素，透明立绘保留 887 × 724 像素。两者统一使用无损 WebP 以保留彩色线条和透明边缘。可使用独立的 Sharp 工具，参数为 `.webp({ lossless: true, effort: 6 })`。自托管需按扩展名提供 `image/webp`。演示与组件运行均无需编码器。
