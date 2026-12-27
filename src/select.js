@@ -1,5 +1,6 @@
 import { computed, h, mergeProps, nextTick, ref, useId, watch } from 'vue'
 import { KIcon } from './icons.js'
+import { transition } from './motion.js'
 
 export const KSelect = {
   inheritAttrs: false,
@@ -164,11 +165,11 @@ export const KSelect = {
           h(KIcon, { name: 'down', size: 16, class: 'k-chevron' })
         ]),
         props.name && selected.value.map(item => h('input', { type: 'hidden', name: props.name, value: item.value, disabled: props.disabled })),
-        open.value && h('div', {
+        transition('k-pop', open.value && h('div', {
           ref: list, id, role: 'listbox', 'aria-multiselectable': props.multiple,
           class: ['k-options', { 'is-above': above.value }], onMousedown: event => event.preventDefault()
         }, matches.value.length ? matches.value.map(option) : h('div', { class: 'k-no-options' },
-          props.loading ? '加载中…' : slots.empty?.() ?? props.emptyText))
+          props.loading ? '加载中…' : slots.empty?.() ?? props.emptyText)))
       ])
     }
   }

@@ -30,6 +30,8 @@ setTheme('pink')
 
 ## 动画偏好
 
+`styles/theme.css` 定义 `--k-duration-fast/normal/slow/progress`（120/180/260/400ms）和 `--k-ease-out/smooth/bounce`，`styles/motion.css` 统一消费。通过 `transition` 封装 Vue 进出场过渡，标签指示器根据选中节点几何信息定位。CSS 离散过渡和 details 高度插值依赖浏览器支持，旧浏览器直接切换。KIcon 可指定 `animation="spin|float|pulse"` 与 `duration` 毫秒。减少模式下非必要位移和弹性时长归零，图标循环暂停，颜色过渡缩短至 60ms。
+
 默认按系统 `prefers-reduced-motion` 调整动画。在文档根元素设置 `data-k-motion="full"` 可强制使用完整动画，`data-k-motion="reduce"` 可强制减少动画，移除该属性恢复跟随系统。减少动画时圆环、花朵每圈分别从 0.7 秒、2 秒变为 1.6 秒、3.6 秒，关闭骨架屏渐变、按钮位移与选择控件的变形过渡。
 
 ## 加载组件

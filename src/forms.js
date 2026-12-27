@@ -1,4 +1,5 @@
-import { h, mergeProps, ref, useId } from 'vue'
+import { h, mergeProps, ref, useId, watch } from 'vue'
+import { reducedMotion } from './motion.js'
 import { KIcon } from './icons.js'
 export { KSelect } from './select.js'
 
@@ -140,6 +141,11 @@ export const KInputNumber = {
   emits, inheritAttrs: false,
   /** 依据上下界、精度和步长返回可微调的数字框。 */
   setup(props, { attrs, emit }) {
+    const input = ref(null)
+    watch(() => props.modelValue, (value, previous) => {
+      if (reducedMotion()) return
+      input.value?.animate([{ translate: `0 ${value > previous ? 5 : -5}px`, opacity: .5 }, { translate: '0 0', opacity: 1 }], 160)
+    })
     /** 限定数值精度和范围并通知父组件，返回实际值。 */
     function update(value) {
       const rounded = Number(value.toFixed(Math.max(0, Math.min(20, props.precision))))
@@ -157,7 +163,7 @@ export const KInputNumber = {
     }
     return () => h('div', { class: ['k-number', styleOf(props)] }, [
       step(-1), h('input', {
-        ...attrs, type: 'number', step: props.step, value: props.modelValue, disabled: props.disabled,
+        ...attrs, ref: input, type: 'number', step: props.step, value: props.modelValue, disabled: props.disabled,
         min: Number.isFinite(props.min) ? props.min : undefined, max: Number.isFinite(props.max) ? props.max : undefined,
         onChange: event => { event.target.value = update(Number(event.target.value)) }
       }), step(1)

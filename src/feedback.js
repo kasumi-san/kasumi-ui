@@ -1,6 +1,7 @@
 import { h, ref, watch, onMounted } from 'vue'
 import { KButton } from './basic.js'
 import { KIcon } from './icons.js'
+import { transition } from './motion.js'
 
 export const KLoading = {
   props: {
@@ -14,10 +15,10 @@ export const KLoading = {
       style: { '--k-loading-size': `${props.size}px` }
     }, [
       slots.default && h('div', { inert: props.loading, 'aria-busy': props.loading }, slots.default()),
-      props.loading && h('div', { class: 'k-loading-mask', role: 'status', 'aria-label': props.text || '加载中' }, [
+      transition('k-fade', props.loading && h('div', { class: 'k-loading-mask', role: 'status', 'aria-label': props.text || '加载中' }, [
         h('i', { class: props.mode === 'flower' ? 'k-loading-flower' : 'k-spinner', 'aria-hidden': true }),
         props.text && h('span', props.text)
-      ])
+      ]))
     ])
   }
 }
@@ -33,11 +34,11 @@ export const KAlert = {
       visible.value = false
       emit('close')
     }
-    return () => visible.value && h('div', { role: 'status', class: ['k-alert', `k-${props.tone}`, { 'is-solid': props.solid }] }, [
+    return () => transition('k-slide', visible.value && h('div', { role: 'status', class: ['k-alert', `k-${props.tone}`, { 'is-solid': props.solid }] }, [
       props.icon && h(KIcon, { name: props.icon }),
       h('div', [props.title && h('strong', props.title), slots.default?.()]),
       props.closable && h('button', { type: 'button', 'aria-label': '关闭', onClick: close }, '×')
-    ])
+    ]))
   }
 }
 

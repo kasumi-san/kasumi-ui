@@ -109,7 +109,9 @@ const basic = [
   </k-space>`),
   example('icon', '图标', 'Icon', `
   <k-space>
-    <k-icon name="heart" :size="26" color="var(--k-danger)" :stroke-width="2.5"/>
+    <k-icon name="heart" animation="pulse" :size="26" color="var(--k-danger)" :stroke-width="2.5"/>
+    <k-icon name="star" animation="spin" :duration="4500" color="var(--k-warning)"/>
+    <k-icon name="rocket" animation="float" color="var(--k-primary)"/>
     ${iconNames.map(name => `<k-icon name="${name}" title="${name}"/>`).join('\n    ')}
   </k-space>`, null, 'star'),
   example('divider', '分割线', 'Divider', `
@@ -257,7 +259,9 @@ const data = [
       <k-tag v-for="tone in tones" :key="tone" :tone="tone" :effect="effect" :round="effect === 'plain'">{{ tone }}</k-tag>
     </k-space>
     <k-space>
-      <k-tag v-for="name in tags" :key="name" closable tone="primary" @close="tags = tags.filter(t => t !== name)">{{ name }}</k-tag>
+      <transition-group name="k-tag">
+        <k-tag v-for="name in tags" :key="name" closable tone="primary" @close="tags = tags.filter(t => t !== name)">{{ name }}</k-tag>
+      </transition-group>
       <k-button size="small" @click="tags = ['樱花', '晴空', '星辰']">重置</k-button>
     </k-space>
   </k-space>`, function tagsDemo() {

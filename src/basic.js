@@ -1,5 +1,20 @@
 import { h, mergeProps } from 'vue'
 import { KIcon } from './icons.js'
+import { reducedMotion } from './motion.js'
+
+/** 根据按下位置生成一次性水波纹，结束后释放节点。 */
+function ripple(event) {
+  if (reducedMotion() || event.button !== 0) return
+  const button = event.currentTarget
+  const rect = button.getBoundingClientRect()
+  const radius = Math.hypot(rect.width, rect.height)
+  const wave = document.createElement('i')
+  wave.className = 'k-ripple'
+  wave.style.cssText = `width:${radius * 2}px;height:${radius * 2}px;left:${event.clientX - rect.left - radius}px;top:${event.clientY - rect.top - radius}px`
+  button.append(wave)
+  wave.addEventListener('animationend', () => wave.remove(), { once: true })
+  wave.addEventListener('animationcancel', () => wave.remove(), { once: true })
+}
 
 /** 根据颜色与尺寸属性返回样式类。 */
 function variant({ tone, size }) {
@@ -18,7 +33,8 @@ export const KButton = {
         'is-plain': props.plain, 'is-round': props.round, 'is-circle': props.circle,
         'is-text': props.text, 'is-block': props.block
       }],
-      type: 'button', disabled: props.disabled || props.loading, 'aria-busy': props.loading
+      type: 'button', disabled: props.disabled || props.loading, 'aria-busy': props.loading,
+      onPointerdown: props.disabled || props.loading ? undefined : ripple
     }, [props.loading ? h('i', { class: 'k-spinner' }) : props.icon && h(KIcon, { name: props.icon }), slots.default?.()])
   }
 }

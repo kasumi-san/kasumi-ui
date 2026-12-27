@@ -42,11 +42,19 @@
 .k-large { --font: 16px; --height: 44px; }
 /* 未指定动效时跟随系统；显式设置优先于媒体查询。 */
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-k-motion="full"]) { --k-reduce: 1; --k-pulse-name: none; }
+  :root:not([data-k-motion="full"]) { --k-reduce: 1; --k-pulse-name: none; --k-motion-state: paused; }
 }
-:root[data-k-motion="reduce"] { --k-reduce: 1; --k-pulse-name: none; }
+:root[data-k-motion="reduce"] { --k-reduce: 1; --k-pulse-name: none; --k-motion-state: paused; }
 :root {
   --k-motion-scale: calc(1 - var(--k-reduce, 0));
+  --k-duration-fast: calc(120ms * var(--k-motion-scale));
+  --k-duration-normal: calc(180ms * var(--k-motion-scale));
+  --k-duration-slow: calc(260ms * var(--k-motion-scale));
+  --k-duration-progress: calc(400ms * var(--k-motion-scale));
+  --k-duration-color: calc(60ms + 100ms * var(--k-motion-scale));
+  --k-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --k-ease-smooth: cubic-bezier(.4, 0, .2, 1);
+  --k-ease-bounce: cubic-bezier(.34, 1.56, .64, 1);
   --k-spin-duration: calc(.7s + var(--k-reduce, 0) * .9s);
   --k-flower-duration: calc(2s + var(--k-reduce, 0) * 1.6s);
 }

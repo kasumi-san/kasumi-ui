@@ -38,7 +38,7 @@ export const KBadge = {
   setup(props, { slots }) {
     return () => h('span', { class: 'k-badge' }, [
       slots.default?.(), !props.hidden && (props.dot || props.count > 0) && h('sup', {
-        class: [props.tone && `k-${props.tone}`, { 'is-dot': props.dot }]
+        key: props.count, class: [props.tone && `k-${props.tone}`, { 'is-dot': props.dot }]
       }, props.dot ? '' : props.count > props.max ? `${props.max}+` : props.count)
     ])
   }

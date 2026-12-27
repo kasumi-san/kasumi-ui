@@ -38,12 +38,13 @@ const shapes = {
 export const iconNames = Object.freeze(Object.keys(shapes))
 
 export const KIcon = {
-  props: { name: String, size: { type: Number, default: 18 }, color: String, strokeWidth: { type: Number, default: 1.8 } },
+  props: { name: String, size: { type: Number, default: 18 }, color: String, strokeWidth: { type: Number, default: 1.8 }, animation: String, duration: Number },
   /** 按名称及尺寸返回统一线性图标。 */
   setup(props) {
     return () => h('svg', {
-      class: 'k-icon', width: props.size, height: props.size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
-      style: { color: props.color }, 'stroke-width': props.strokeWidth, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'aria-hidden': true
+      class: ['k-icon', props.animation && `is-${props.animation}`], width: props.size, height: props.size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+      style: { color: props.color, '--k-icon-duration': props.duration && `${props.duration}ms` },
+      'stroke-width': props.strokeWidth, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'aria-hidden': true
     }, h('path', { d: shapes[props.name] ?? shapes.grid }))
   }
 }

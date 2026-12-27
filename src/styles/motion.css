@@ -1,0 +1,95 @@
+/* 条件渲染的面板共用 Vue 过渡；设为减少动效后持续时间为零。 */
+.k-fade-enter-active, .k-fade-leave-active, .k-pop-enter-active, .k-pop-leave-active,
+.k-slide-enter-active, .k-slide-leave-active {
+  transition: opacity var(--k-duration-normal), transform var(--k-duration-normal) var(--k-ease-out);
+}
+.k-fade-enter-from, .k-fade-leave-to, .k-pop-enter-from, .k-pop-leave-to,
+.k-slide-enter-from, .k-slide-leave-to { opacity: 0; }
+.k-pop-enter-from, .k-pop-leave-to { transform: translateY(-4px) scale(.98); }
+.k-slide-enter-from, .k-slide-leave-to { transform: translateY(-8px); }
+.k-pop-leave-active, .k-fade-leave-active, .k-slide-leave-active { pointer-events: none; }
+.k-options { transform-origin: top; }
+.k-options.is-above { transform-origin: bottom; }
+@keyframes k-appear { from { opacity: 0; } }
+@keyframes k-bump { from { scale: .65; opacity: 0; } }
+@keyframes k-rise { from { opacity: 0; translate: 0 5px; } }
+@keyframes k-ripple { from { scale: 0; opacity: .25; } to { scale: 1; opacity: 0; } }
+@keyframes k-float { 50% { translate: 0 -3px; } }
+@keyframes k-breathe { 50% { scale: .92; } }
+.k-button { position: relative; overflow: hidden; transition: filter var(--k-duration-color), transform var(--k-duration-fast), border-color var(--k-duration-color); }
+.k-button:enabled:active { scale: calc(1 - .03 * var(--k-motion-scale)); }
+.k-ripple { position: absolute; border-radius: 50%; background: currentColor; pointer-events: none; animation: k-ripple var(--k-duration-progress) ease-out forwards; }
+.k-link, .k-pages button, .k-tabs button, .k-table tbody tr, .k-choice, .k-choice input, .k-field, .k-select-box, .k-number {
+  transition-duration: var(--k-duration-color);
+  transition-property: color, background-color, border-color, box-shadow;
+}
+.k-link:not(.is-never,.is-always,[aria-disabled=true]) {
+  background: linear-gradient(currentColor,currentColor) no-repeat left bottom / 0 1px;
+  transition: background-size var(--k-duration-normal), color var(--k-duration-color);
+  text-decoration: none;
+}
+.k-link:not(.is-never,.is-always,[aria-disabled=true]):hover { background-size: 100% 1px; }
+.k-tag, .k-badge sup, .k-token, .k-remove { animation: k-bump var(--k-duration-normal) var(--k-ease-bounce); }
+.k-tag-leave-active, .k-tag-move { transition: scale var(--k-duration-fast), opacity var(--k-duration-fast), transform var(--k-duration-normal); }
+.k-tag-leave-to { opacity: 0; scale: .7; }
+.k-avatar img, .k-tabset [role=tabpanel], .k-table tbody tr { animation: k-appear var(--k-duration-normal); }
+.k-divider::before, .k-divider::after { animation: k-expand var(--k-duration-slow) var(--k-ease-out); }
+@keyframes k-expand { from { scale: 0 1; } }
+.k-card.shadow-hover { transition: box-shadow var(--k-duration-normal), translate var(--k-duration-normal); }
+.k-card.shadow-hover:hover { translate: 0 calc(-3px * var(--k-motion-scale)); }
+.k-pages button:active:enabled { scale: calc(1 - .06 * var(--k-motion-scale)); }
+.k-choice input::before { transition-timing-function: var(--k-ease-bounce); }
+.k-choice input[type=checkbox]:not([role])::before { transform-origin: left; }
+.k-choice input[type=checkbox]:not([role],:checked,:indeterminate)::before { transform: scaleX(0); }
+.k-slider::-webkit-slider-thumb { transition: scale var(--k-duration-normal) var(--k-ease-bounce); }
+.k-slider:active::-webkit-slider-thumb { scale: calc(1 + .2 * var(--k-motion-scale)); }
+.k-tabs, .k-segmented { position: relative; isolation: isolate; }
+.k-tabs[data-indicator]:not(.is-card)::after, .k-segmented[data-indicator]::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  left: var(--indicator-x);
+  top: calc(var(--indicator-y) + var(--indicator-h) - 2px);
+  width: var(--indicator-w);
+  height: 2px;
+  background: var(--k-primary);
+  transition: all var(--k-duration-slow) var(--k-ease-out);
+}
+.k-tabset .k-tabs[data-indicator]:not(.is-card) button { border-color: transparent; background: transparent; }
+.k-tabset.is-vertical .k-tabs[data-indicator]:not(.is-card,.is-segment)::after { width: 2px; top: var(--indicator-y); height: var(--indicator-h); }
+.k-tabs[data-indicator].is-segment::after, .k-segmented[data-indicator]::after {
+  top: var(--indicator-y);
+  height: var(--indicator-h);
+  border-radius: var(--k-radius);
+  background: var(--k-surface);
+  box-shadow: var(--k-shadow);
+}
+.k-collapse summary { list-style: none; }
+.k-collapse summary::after { content: '›'; float: right; transition: rotate var(--k-duration-normal); }
+.k-collapse[open] summary::after { rotate: 90deg; }
+.k-collapse::details-content {
+  interpolate-size: allow-keywords;
+  height: 0;
+  overflow: clip;
+  transition: height var(--k-duration-slow) var(--k-ease-out), content-visibility var(--k-duration-slow) allow-discrete;
+}
+.k-collapse[open]::details-content { height: auto; }
+.k-progress::-webkit-progress-value { transition: width var(--k-duration-progress) var(--k-ease-smooth); }
+.k-progress::-moz-progress-bar { transition: transform var(--k-duration-progress); }
+.k-dialog, .k-tooltip [role=tooltip] {
+  transition: opacity var(--k-duration-normal), translate var(--k-duration-normal), scale var(--k-duration-normal),
+    display var(--k-duration-normal) allow-discrete, overlay var(--k-duration-normal) allow-discrete;
+}
+.k-dialog:not([open]), .k-tooltip:not(:hover,:focus-within) [role=tooltip] { opacity: 0; translate: 0 6px; scale: .97; }
+.k-dialog::backdrop { transition: opacity var(--k-duration-normal), display var(--k-duration-normal) allow-discrete, overlay var(--k-duration-normal) allow-discrete; }
+.k-dialog:not([open])::backdrop { opacity: 0; }
+@starting-style {
+  .k-dialog[open], .k-tooltip:is(:hover,:focus-within) [role=tooltip] { opacity: 0; translate: 0 6px; scale: .97; }
+  .k-dialog[open]::backdrop { opacity: 0; }
+}
+.k-icon.is-spin { animation: k-spin var(--k-icon-duration, 1.6s) linear infinite; }
+.k-icon.is-float { animation: k-float var(--k-icon-duration, 1.6s) ease-in-out infinite; }
+.k-icon.is-pulse { animation: k-pulse var(--k-icon-duration, 1.6s) ease-in-out infinite alternate; }
+.k-icon:is(.is-spin,.is-float,.is-pulse) { animation-play-state: var(--k-motion-state, running); }
+.k-loading-flower { animation: k-spin var(--k-flower-duration) linear infinite, k-breathe 1.6s ease-in-out infinite; animation-play-state: running, var(--k-motion-state, running); }

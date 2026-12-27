@@ -1,5 +1,6 @@
 import { computed, h, useId } from 'vue'
 import { KIcon } from './icons.js'
+import { useIndicator } from './motion.js'
 
 export const KTabs = {
   props: {
@@ -10,6 +11,7 @@ export const KTabs = {
   /** 从选项、当前值与内容插槽生成切换导航。 */
   setup(props, { slots, emit }) {
     const id = useId()
+    const bar = useIndicator()
     /** 切换至指定可用项，无返回值。 */
     function select(item) {
       if (item.disabled || item.value === props.modelValue) return
@@ -34,7 +36,7 @@ export const KTabs = {
     })
     return () => h('div', { class: ['k-tabset', { 'is-vertical': props.vertical }] }, [
       h('div', {
-        role: 'tablist', onKeydown: navigate, 'aria-orientation': props.vertical ? 'vertical' : 'horizontal',
+        ref: bar, role: 'tablist', onKeydown: navigate, 'aria-orientation': props.vertical ? 'vertical' : 'horizontal',
         class: ['k-tabs', props.type && `is-${props.type}`, props.size && `k-${props.size}`, { 'is-stretch': props.stretch }]
       }, props.items.map((item, index) => h('button', {
         key: item.value, id: `${id}-${index}`, role: 'tab', 'aria-controls': `${id}-panel`,
@@ -42,7 +44,7 @@ export const KTabs = {
         tabindex: index === focusIndex.value ? 0 : -1, onClick: () => select(item)
       }, slots.label?.({ item }) ?? [item.icon && h(KIcon, { name: item.icon, size: 16 }), item.label]))),
       h('div', {
-        role: 'tabpanel', id: `${id}-panel`, 'aria-labelledby': `${id}-${props.items.findIndex(i => i.value === props.modelValue)}`
+        key: props.modelValue, role: 'tabpanel', id: `${id}-panel`, 'aria-labelledby': `${id}-${props.items.findIndex(i => i.value === props.modelValue)}`
       }, slots.default?.({ value: props.modelValue }))
     ])
   }
