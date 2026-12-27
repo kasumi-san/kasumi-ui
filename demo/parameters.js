@@ -13,6 +13,12 @@ export const parameterColumns = [
 ]
 
 export const parameters = {
+  message: [['message / tone', 'string', '正文和状态色'], ['duration', 'number', '毫秒，0 表示常驻'], ['closeAll()', 'method', '关闭全部消息']],
+  notification: [['title / message', 'string', '标题与正文'], ['position', 'top-left / top-right / bottom-left / bottom-right', '通知位置'], ['duration', 'number', '毫秒，默认 4500']],
+  messagebox: [['alert / confirm / prompt', 'Promise', '接收正文、标题和配置；取消时拒绝']],
+  drawer: [['direction', 'left / right / top / bottom', '滑出方向'], ['size', 'CSS 长度', '默认 360px'], ['v-model', 'boolean', '控制显示']],
+  popover: [['trigger', 'click / hover', '打开方式'], ['width', 'CSS 长度', '浮层宽度'], ['#reference', 'slot', '触发器']],
+  popconfirm: [['title', 'string', '确认问题'], ['confirmText / cancelText', 'string', '按钮文案'], ['@confirm / @cancel', 'event', '用户选择']],
   form: [['model / rules', 'object', '字段模型与校验规则'], ['labelWidth / inline', 'CSS 长度 / boolean', '标签宽度和行内排列'], ['prop / required', 'string / boolean', 'KFormItem 的字段名与必填标记'], ['validate / resetFields', 'method', '执行校验或重置表单']],
   loading: [['mode', 'spinner / flower', '默认旋转圆环，flower 使用内置花朵'], ['loading', 'boolean', '默认 true，关闭后移除遮罩'], ['size', 'number', '图标边长，默认 32px'], ['text', 'string', '图标下方的提示文字'], ['#default', 'slot', '加载期间保留并遮罩的内容']],
   button: [size, tone, disabled,

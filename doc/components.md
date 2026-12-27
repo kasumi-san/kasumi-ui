@@ -36,6 +36,16 @@ setTheme('pink')
 
 ## 加载组件
 
+传入 `fullscreen` 将遮罩传送至 body。插件注册 `v-loading="busy"`，也可从根入口导入 vLoading 局部使用，支持布尔值或 `{loading, mode, text, size}` 及 `.fullscreen` 修饰符。指令用于能容纳子元素的区域，覆盖指针操作；需要同时禁止键盘交互时使用组件默认插槽。
+
+### 消息与浮层
+
+- 从根入口导入 `KMessage`、`KNotification`，传入字符串或 `{title,message,tone,position,duration,showClose,onClose}`。快捷方法 info、success、warning、error、danger。消息默认 top、3000ms；通知默认 top-right、4500ms，另有 top-left、bottom-left、bottom-right。0 表示常驻，悬停暂停，离开重新计时。返回 `{close}`，各服务有 closeAll()。仅在浏览器中调用。
+- `KMessageBox.alert/confirm/prompt(message,title?,options?)` 返回 Promise；确认返回 `'confirm'`，输入框返回 `{action,value}`，取消拒绝 `'cancel'`。输入可设 inputValue、inputPlaceholder。例：`KMessageBox.confirm('继续？').then(() => KMessage.success('已确认')).catch(() => {})`。
+- KDrawer 双向绑定开关，沿用 Dialog 标题和守卫，direction 为 left/right/top/bottom，size 为 CSS 长度。KPopover 接受 reference 触发器和默认内容插槽 `{close}`、title、width、trigger（click/hover）、placement（默认下方，不足时上翻）。KPopconfirm 用默认插槽作触发器，title、confirmText、cancelText 配置文案，触发 confirm 或 cancel。Esc 或点击外部关闭。
+
+### 加载模式
+
 `KLoading` 可从 `kasumi-ui/feedback` 导入，也随插件全局注册。默认 `mode="spinner"`，设置 `mode="flower"` 时内置花朵围绕自身中心旋转，跟随当前主题换色。开启系统减少动态效果偏好时降低旋转速度。
 
 ```vue

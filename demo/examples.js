@@ -1,5 +1,6 @@
 import { reactive, ref } from 'vue'
 import { iconNames } from '../src/icons.js'
+import { KMessage, KMessageBox, KNotification } from '../src/services.js'
 
 /** 从标识、标题、模板与可选初始化器生成可运行示例。 */
 function example(id, label, name, template, setup, icon = id) {
@@ -7,7 +8,10 @@ function example(id, label, name, template, setup, icon = id) {
   // 演示页直接加载未打包模块，从 setup 提取声明供单文件组件复用。
   const body = setup?.toString().split(/\r?\n/).slice(1, -2).map(line => line.slice(4)).join('\n')
   const bindings = ['ref', 'reactive'].filter(name => body?.includes(`${name}(`))
-  const script = setup ? `<script setup>\nimport { ${bindings.join(', ')} } from 'vue'\n${body}\n</script>\n\n` : ''
+  const services = ['KMessage', 'KMessageBox', 'KNotification'].filter(name => new RegExp(`\\b${name}\\b`).test(source + body))
+  const imports = [bindings.length && `import { ${bindings.join(', ')} } from 'vue'`,
+    services.length && `import { ${services.join(', ')} } from 'kasumi-ui'`].filter(Boolean).join('\n')
+  const script = setup ? `<script setup>\n${imports}\n${body}\n</script>\n\n` : ''
   return { id, label, name, icon, view: { template: source, setup }, code: `${script}<template>\n${source}\n</template>` }
 }
 
@@ -378,6 +382,58 @@ const navigation = [
 ]
 
 const feedback = [
+  example('message', '消息提示', 'Message', `
+  <k-space>
+    <k-button v-for="tone in ['info','success','warning','danger']" :key="tone" :tone="tone" plain
+      @click="KMessage[tone]('这是一条 ' + tone + ' 消息')">{{ tone }}</k-button>
+    <k-button @click="KMessage.closeAll()">全部关闭</k-button>
+  </k-space>`, function messages() {
+    return { KMessage }
+  }, 'alert'),
+  example('notification', '通知', 'Notification', `
+  <k-space>
+    <k-button v-for="position in ['top-left','top-right','bottom-left','bottom-right']" :key="position"
+      @click="KNotification.success({ title: '同步完成', message: '已保存所有更改', position })">{{ position }}</k-button>
+  </k-space>`, function notifications() {
+    return { KNotification }
+  }, 'dialog'),
+  example('messagebox', '消息框', 'MessageBox', `
+  <k-space>
+    <k-button @click="KMessageBox.alert('操作已经完成').catch(() => {})">提示</k-button>
+    <k-button @click="KMessageBox.confirm('是否保存？').then(() => KMessage.success('已保存')).catch(() => {})">确认</k-button>
+    <k-button @click="KMessageBox.prompt('请输入昵称').then(result => KMessage(result.value)).catch(() => {})">输入</k-button>
+  </k-space>`, function boxes() {
+    return { KMessageBox, KMessage }
+  }, 'dialog'),
+  example('drawer', '抽屉', 'Drawer', `
+  <k-space>
+    <k-button v-for="side in ['left','right','top','bottom']" :key="side" @click="direction = side; open = true">{{ side }}</k-button>
+    <k-drawer v-model="open" title="偏好设置" :direction="direction" size="320px">
+      <k-switch v-model="enabled">开启通知</k-switch>
+    </k-drawer>
+  </k-space>`, function drawer() {
+    const open = ref(false)
+    const direction = ref('right')
+    const enabled = ref(true)
+    return { open, direction, enabled }
+  }, 'layout'),
+  example('popover', '弹出框', 'Popover', `
+  <k-space>
+    <k-popover title="个人设置" width="220px">
+      <template #reference><k-button>点击展开</k-button></template>
+      <k-switch v-model="enabled">消息提醒</k-switch>
+    </k-popover>
+    <k-popover placement="top" trigger="hover"><template #reference><k-button>悬停查看</k-button></template>春日樱花</k-popover>
+  </k-space>`, function popover() {
+    const enabled = ref(true)
+    return { enabled }
+  }, 'dialog'),
+  example('popconfirm', '气泡确认', 'Popconfirm', `
+  <k-popconfirm title="确定删除此项？" @confirm="KMessage.success('已确认删除')">
+    <k-button tone="danger" plain>删除</k-button>
+  </k-popconfirm>`, function confirm() {
+    return { KMessage }
+  }, 'alert'),
   example('loading', '加载', 'Loading', `
   <k-space vertical :gap="20">
     <k-row :gap="8">
@@ -385,7 +441,9 @@ const feedback = [
       <k-col :span="12"><k-loading mode="flower" :size="42" text="旋转花朵" style="height: 116px"/></k-col>
     </k-row>
     <k-space>
-      <k-switch v-model="busy">区域加载</k-switch>
+    <k-switch v-model="busy">区域加载</k-switch>
+      <k-button @click="fullscreen = true; start()">全屏加载 1 秒</k-button>
+      <k-loading v-if="fullscreen" fullscreen :mode="mode"/>
       <k-radio-group v-model="mode" button size="small" :options="modes"/>
     </k-space>
     <k-loading :loading="busy" :mode="mode" :size="40" text="正在加载…">
@@ -393,12 +451,15 @@ const feedback = [
         <k-input v-model="note" placeholder="关闭加载后可编辑" aria-label="日记内容"/>
       </k-card>
     </k-loading>
+    <div v-loading="busy" style="padding:20px">v-loading 指令示例</div>
   </k-space>`, function loading() {
+    const fullscreen = ref(false)
+    const start = () => setTimeout(() => { fullscreen.value = false }, 1000)
     const busy = ref(true)
     const mode = ref('flower')
     const note = ref('海风拂过，樱花在蓝天下飘落。')
     const modes = [{ label: '圆环', value: 'spinner' }, { label: '花朵', value: 'flower' }]
-    return { busy, mode, note, modes }
+    return { busy, mode, note, modes, fullscreen, start }
   }, 'radio'),
   example('alert', '提示', 'Alert', `
   <k-space vertical>

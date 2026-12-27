@@ -1,12 +1,13 @@
-import { h, ref, watch, onMounted } from 'vue'
+import { h, ref, watch, onMounted, Teleport } from 'vue'
 import { KButton } from './basic.js'
 import { KIcon } from './icons.js'
 import { transition } from './motion.js'
+import { Floating } from './floating.js'
 
 export const KLoading = {
   props: {
     loading: { type: Boolean, default: true }, mode: { type: String, default: 'spinner' },
-    size: { type: Number, default: 32 }, text: String
+    size: { type: Number, default: 32 }, text: String, fullscreen: Boolean
   },
   /** 根据加载状态和模式返回居中指示器，有默认插槽时覆盖并保留原内容。 */
   setup(props, { slots }) {
@@ -15,10 +16,13 @@ export const KLoading = {
       style: { '--k-loading-size': `${props.size}px` }
     }, [
       slots.default && h('div', { inert: props.loading, 'aria-busy': props.loading }, slots.default()),
-      transition('k-fade', props.loading && h('div', { class: 'k-loading-mask', role: 'status', 'aria-label': props.text || '加载中' }, [
+      h(Teleport, { to: 'body', disabled: !props.fullscreen }, [transition('k-fade', props.loading && h('div', {
+        class: ['k-loading-mask', { 'is-fullscreen': props.fullscreen }], role: 'status', 'aria-label': props.text || '加载中',
+        style: { '--k-loading-size': `${props.size}px` }
+      }, [
         h('i', { class: props.mode === 'flower' ? 'k-loading-flower' : 'k-spinner', 'aria-hidden': true }),
         props.text && h('span', props.text)
-      ]))
+      ]))])
     ])
   }
 }
@@ -102,9 +106,9 @@ export const KDialog = {
       ref: dialog, class: ['k-dialog', { 'is-fullscreen': props.fullscreen }], 'aria-label': props.title,
       style: props.fullscreen ? {} : { width: props.width, maxWidth: '92vw' },
       onClick: event => {
-        const rect = dialog.value.getBoundingClientRect()
-        if (props.closeOnClickModal && event.target === dialog.value &&
-          (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) close()
+        if (!props.closeOnClickModal || event.target !== event.currentTarget) return
+        const rect = event.currentTarget.getBoundingClientRect()
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close()
       },
       onCancel: event => {
         event.preventDefault()
@@ -133,5 +137,42 @@ export const KTooltip = {
         role: 'tooltip', class: [props.placement && `is-${props.placement}`, { 'is-light': props.light }]
       }, slots.content?.() ?? props.text)
     ])
+  }
+}
+
+export const KDrawer = {
+  inheritAttrs: false,
+  props: { direction: { type: String, default: 'right' }, size: { type: String, default: '360px' } },
+  /** 将方向、尺寸和弹窗参数映射到原生模态抽屉。 */
+  setup(props, { attrs, slots }) {
+    return () => h(KDialog, {
+      closeOnClickModal: true, ...attrs, class: ['k-drawer', `from-${props.direction}`, attrs.class],
+      style: [{ '--drawer-size': props.size }, attrs.style]
+    }, { ...slots, footer: slots.footer ?? (() => null) })
+  }
+}
+
+export const KPopover = {
+  inheritAttrs: false, props: { title: String },
+  /** 根据标题和 reference 插槽生成可交互气泡。 */
+  setup(props, { attrs, slots }) {
+    return () => h(Floating, attrs, {
+      reference: slots.reference,
+      default: scope => [props.title && h('strong', props.title), slots.default?.(scope)]
+    })
+  }
+}
+
+export const KPopconfirm = {
+  inheritAttrs: false, props: { title: String, confirmText: String, cancelText: String }, emits: ['confirm', 'cancel'],
+  /** 根据确认文本和触发器返回就地确认框。 */
+  setup(props, { attrs, slots, emit }) {
+    return () => h(Floating, attrs, {
+      reference: slots.reference ?? slots.default,
+      default: ({ close }) => [props.title || '确定执行此操作？', h('div', { class: 'k-confirm-actions' }, [
+        h(KButton, { size: 'small', onClick: () => { close(); emit('cancel') } }, () => props.cancelText || '取消'),
+        h(KButton, { size: 'small', tone: 'primary', onClick: () => { close(); emit('confirm') } }, () => props.confirmText || '确定')
+      ])]
+    })
   }
 }
