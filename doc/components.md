@@ -26,3 +26,4 @@ setTheme('pink')
 - data：KTable 的 columns 为 `{key,label}[]`，rows 为对象数组，以 id 或索引为键，列名插槽接收 `{row,index}`，空数据使用 empty 插槽。KProgress 接受 value（限制为 0–100）、tone。KBadge 的 count 大于 99 显示 99+，非正数隐藏。KCollapse 接受 title 和原生 open。
 - navigation：KTabs 的 items 格式同 options，绑定当前 value，默认插槽接收 `{value}`。KPagination 接受总页数 pages，绑定从 1 开始的页码，长列表保留首尾和最多五个内部页。KBreadcrumb 使用直接子元素作为路径段。
 - feedback：KAlert 接受 tone 和 closable，关闭后隐藏并触发 close。KTooltip 的 text 在悬停或聚焦时出现。KDialog 用布尔值双向绑定，title 作为标题，默认确定按钮触发 confirm 后请求关闭，Esc 或取消请求关闭；footer 插槽接收 `{close}`。采用原生 dialog 管理键盘焦点和遮罩。
+- icons：KIcon 以 name 选择内置线性图形，size 为像素数（默认 18），颜色继承文字。`iconNames` 列出可用名称；未知名称显示网格。图标为装饰用途，仅图标按钮请提供 aria-label。
