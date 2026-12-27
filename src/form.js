@@ -1,6 +1,18 @@
-import { computed, h, inject, onBeforeUnmount, provide, ref, toRaw, watch } from 'vue'
+import { computed, h, inject, nextTick, onBeforeUnmount, provide, ref, toRaw, watch } from 'vue'
 
 const formKey = Symbol('form')
+const patterns = new WeakMap()
+
+/** 按规则复用正则并复位全局匹配游标，返回输入值是否匹配。 */
+function matches(rule, value) {
+  let cached = patterns.get(rule)
+  if (cached?.pattern !== rule.pattern) {
+    cached = { pattern: rule.pattern, regex: new RegExp(rule.pattern) }
+    patterns.set(rule, cached)
+  }
+  cached.regex.lastIndex = 0
+  return cached.regex.test(value)
+}
 
 /** 校验字段值，依次应用规则并返回首条错误或空字符串。 */
 export async function validateRules(value, rules, model = {}, trigger) {
@@ -11,7 +23,7 @@ export async function validateRules(value, rules, model = {}, trigger) {
     if (!empty) {
       const size = typeof value === 'number' ? value : value.length
       if (size < rule.min || size > rule.max) return rule.message || '超出允许范围'
-      if (rule.pattern && !new RegExp(rule.pattern).test(value)) return rule.message || '格式不正确'
+      if (rule.pattern && !matches(rule, value)) return rule.message || '格式不正确'
     }
     if (rule.validator) {
       try {
@@ -26,30 +38,65 @@ export async function validateRules(value, rules, model = {}, trigger) {
 }
 
 export const KForm = {
-  props: { model: { type: Object, required: true }, rules: Object, disabled: Boolean, inline: Boolean, labelWidth: String },
+  props: {
+    model: { type: Object, required: true }, rules: Object, disabled: Boolean, inline: Boolean,
+    labelWidth: String, validateDebounce: { type: Number, default: 0 }
+  },
   emits: ['submit', 'invalid'],
   /** 收集表单项，提供批量校验、重置方法并返回原生表单。 */
   setup(props, { slots, emit, expose }) {
     const fields = new Set()
-    provide(formKey, { props, fields })
+    const membership = ref(0)
+    const cancellation = ref(0)
+    let submission = 0
+    provide(formKey, { props, fields, membership })
+    onBeforeUnmount(() => { cancellation.value++ })
     /** 按字段名或字段名列表选择表单项，未指定时返回所有项。 */
     function targets(names) {
       return [...fields].filter(field => !names || [names].flat().includes(field.name()))
     }
-    /** 校验所有或指定字段，返回是否通过。 */
-    async function validate(names) {
-      return (await Promise.all(targets(names).map(field => field.validate()))).every(Boolean)
+    /** 在同一模型版本上校验指定字段，返回是否通过；仅最新提交发布事件。 */
+    async function validate(names, ticket) {
+      const epoch = cancellation.value
+      // 全量规则可以跨字段读 model，仅在校验期间监测整份模型，变化后丢弃整轮结果。
+      while (epoch === cancellation.value && (!ticket || ticket === submission)) {
+        await nextTick()
+        if (epoch !== cancellation.value || (ticket && ticket !== submission)) return false
+        let stale = false
+        let retry
+        const changed = new Promise(resolve => { retry = resolve })
+        const stop = watch([() => props.model, membership, cancellation], () => {
+          stale = true
+          retry()
+        }, { deep: true, flush: 'sync' })
+        try {
+          const results = await Promise.race([Promise.all(targets(names).map(field => field.validate())), changed])
+          if (stale || (ticket && ticket !== submission)) continue
+          const valid = results.every(Boolean)
+          if (ticket && !props.disabled) emit(valid ? 'submit' : 'invalid', props.model)
+          return valid
+        } finally {
+          stop()
+        }
+      }
+      return false
     }
     /** 将指定字段重置至初值并清除错误，无返回值。 */
     function resetFields(names) {
+      cancellation.value++
       targets(names).forEach(field => field.reset())
     }
-    expose({ validate, validateField: validate, resetFields, clearValidate: names => targets(names).forEach(f => f.clear()) })
+    /** 清除指定字段错误并使待提交结果失效，无返回值。 */
+    function clearValidate(names) {
+      cancellation.value++
+      targets(names).forEach(field => field.clear())
+    }
+    expose({ validate, validateField: validate, resetFields, clearValidate })
     return () => h('form', {
       class: 'k-form', novalidate: true,
-      onSubmit: async event => {
+      onSubmit: event => {
         event.preventDefault()
-        if (!props.disabled) emit(await validate() ? 'submit' : 'invalid', props.model)
+        if (!props.disabled) validate(undefined, ++submission)
       },
       onReset: event => { event.preventDefault(); resetFields() }
     }, h('fieldset', {
@@ -69,17 +116,25 @@ export const KFormItem = {
     const initial = structuredClone(toRaw(value.value))
     const error = ref('')
     let version = 0
-    let resetting = false
+    let timer
+    let full
     /** 按触发来源校验，仅最新一次异步结果可以修改错误信息，返回布尔值。 */
-    async function validate(trigger) {
+    function validate(trigger) {
+      clearTimeout(timer)
+      if (trigger && full) return full
       const current = ++version
-      const message = await validateRules(value.value, rules.value, form?.props.model, trigger)
-      if (version !== current) return false
-      error.value = message
-      return !message
+      const task = validateRules(value.value, rules.value, form?.props.model, trigger).then(message => {
+        if (version === current) error.value = message
+        if (full === task) full = null
+        return !message
+      })
+      if (!trigger) full = task
+      return task
     }
     /** 取消未完成校验并清除错误，无参数及返回值。 */
     function clear() {
+      clearTimeout(timer)
+      full = null
       version++
       error.value = ''
     }
@@ -87,15 +142,33 @@ export const KFormItem = {
       name: () => props.prop, validate, clear,
       /** 恢复字段初值，无参数及返回值。 */
       reset() {
-        resetting = true
+        stop()
         form.props.model[props.prop] = structuredClone(initial)
-        resetting = false
+        stop = observe()
         clear()
       }
     }
-    if (props.prop) form?.fields.add(field)
-    onBeforeUnmount(() => form?.fields.delete(field))
-    watch(value, () => { if (!resetting) validate('change') }, { deep: true, flush: 'sync' })
+    /** 合并同一轮字段修改，返回可在重置与卸载时停止的监听器。 */
+    function observe() {
+      return watch(value, () => {
+        version++
+        full = null
+        clearTimeout(timer)
+        const delay = form?.props.validateDebounce
+        if (delay > 0) timer = setTimeout(() => validate('change'), delay)
+        else validate('change')
+      }, { deep: true })
+    }
+    let stop = observe()
+    if (props.prop && form) {
+      form.fields.add(field)
+      form.membership.value++
+    }
+    onBeforeUnmount(() => {
+      stop()
+      clear()
+      if (form?.fields.delete(field)) form.membership.value++
+    })
     return () => h('div', { class: ['k-form-item', { 'has-error': error.value }] }, [
       props.label && h('label', { for: props.for }, [rules.value.some(r => r.required) && h('b', '* '), props.label]),
       h('div', { onFocusout: event => { if (!event.currentTarget.contains(event.relatedTarget)) validate('blur') } }, [

@@ -11,7 +11,7 @@ async function serve(request, response) {
   const file = path === '/' || /^\/component\/[a-z0-9-]+\/?$/.test(path) ? '/demo/index.html' : path
   const allowed = /^\/(demo|src)(\/[\w-]+)+\.(js|css|html|png|svg|webp)$/.test(file)
   try {
-    if (!allowed && file !== '/node_modules/vue/dist/vue.esm-browser.prod.js') throw new Error('未知资源')
+    if (!allowed && !['/node_modules/vue/dist/vue.esm-browser.prod.js', '/tests/browser.html', '/tests/browser.js'].includes(file)) throw new Error('未知资源')
     const data = await readFile(`.${file}`)
     response.writeHead(200, { 'Content-Type': `${types[extname(file)]}; charset=utf-8` })
     response.end(data)

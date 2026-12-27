@@ -4,6 +4,8 @@
 
 ## 下拉选择
 
+选中项按模型顺序显示和提交，当前候选集没有对应值时以原始值显示，更新选项后恢复标签。列表更新时按值保留可用的活动项。
+
 也可在 KSelect 内放入 `<k-option value="a" label="选项 A"/>`，支持 v-for、disabled 和自定义默认插槽。显式 options 优先。
 
 ```vue
@@ -34,6 +36,8 @@ KRadioGroup 和 KCheckboxGroup 传入与 KSelect 相同的 `options`，或在插
 
 ## 输入与滑动
 
+KInput、KTextarea 在输入法组合结束后才更新模型，布尔 `readonly` 禁止清空。KInputNumber 清空或输入非有限数时恢复模型值，不会写入 0。
+
 ### 选择器和评分
 
 - KDatePicker 双向绑定本地 `YYYY-MM-DD`，min/max 为同格式的包含端点边界；disabledDate(Date) 返回 true 时不可选。按本地年月日生成周一开始的六周网格，不依赖 UTC 转换。
@@ -53,5 +57,7 @@ beforeUpload(file) 可异步返回 false 拒绝发送。httpRequest({file,name,a
 - KSlider 绑定数值，可传 `tone`、`min`、`max` 和原生 `step`，范围默认 0–100。
 
 ## 表单校验
+
+`KForm.validateDebounce` 设置 change 校验延迟（毫秒，默认 0），不延迟失焦或提交。提交期间模型或字段集合变化时，重新检查全套规则，仅最新提交可以发事件；重置、清除校验和卸载取消待提交结果。自定义校验函数应只读取模型，避免写回导致重复校验。
 
 `<k-form :model="model" :rules="rules" @submit="save">` 内以 `<k-form-item prop="name" label="姓名" required>` 包裹双向绑定到 model.name 的控件。prop 对应顶层字段，rules 是以字段名为键的规则对象或数组，单项 rules 优先。规则支持 required、min/max（数字大小或长度）、pattern、message、trigger（change 或 blur）及异步 validator(value, model)，返回 false、错误文字或抛错表示失败。提交校验全部规则，成功触发 submit，失败触发 invalid；两者均带 model。组件 ref 的 validate、validateField 返回 Promise<boolean>，resetFields 恢复初始可结构化克隆值，clearValidate 清除错误，均可传字段名或数组。支持 inline、disabled、labelWidth。KInput 增加 showPassword 和 prefix/suffix 插槽；KRadioButton 是按钮式单选。

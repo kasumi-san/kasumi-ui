@@ -35,10 +35,11 @@ const SelectControl = {
     const query = ref('')
     const active = ref(-1)
     const values = computed(() => {
-      if (!props.multiple) return [props.modelValue]
+      if (!props.multiple) return props.modelValue == null ? [] : [props.modelValue]
       return Array.isArray(props.modelValue) ? props.modelValue : []
     })
-    const selected = computed(() => props.options.filter(item => values.value.includes(item.value)))
+    const byValue = computed(() => new Map(props.options.map(item => [item.value, item])))
+    const selected = computed(() => values.value.map(value => byValue.value.get(value) ?? { value, label: String(value) }))
     const matches = computed(() => props.loading ? [] : props.options.filter(item =>
       String(item.label).toLowerCase().includes(query.value.trim().toLowerCase())
     ))
@@ -78,8 +79,14 @@ const SelectControl = {
       emit('visible-change', state)
     }
     watch(() => props.disabled, disabled => { if (disabled) show(false) })
-    watch([matches, open], () => {
+    watch([matches, open, query], ([items, , term], [previous, wasOpen, oldTerm]) => {
       if (!open.value) return
+      const prior = previous[active.value]
+      if (wasOpen && term === oldTerm && prior) {
+        const retained = items.findIndex(item => item.value === prior.value && !blocked(item))
+        if (retained === active.value) return
+        if (retained >= 0) return highlight(retained)
+      }
       const index = matches.value.findIndex(item => !blocked(item) && values.value.includes(item.value))
       highlight(index < 0 ? matches.value.findIndex(item => !blocked(item)) : index)
     })
@@ -182,7 +189,7 @@ const SelectControl = {
           }),
           h(KIcon, { name: 'down', size: 16, class: 'k-chevron' })
         ]),
-        props.name && selected.value.map(item => h('input', { type: 'hidden', name: props.name, value: item.value, disabled: props.disabled })),
+        props.name && selected.value.map(item => h('input', { key: item.value, type: 'hidden', name: props.name, value: item.value, disabled: props.disabled })),
         transition('k-pop', open.value && h('div', {
           ref: list, id, role: 'listbox', 'aria-multiselectable': props.multiple,
           class: ['k-options', { 'is-above': above.value }], onMousedown: event => event.preventDefault()

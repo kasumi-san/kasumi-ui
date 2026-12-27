@@ -22,23 +22,43 @@ function styleOf(props) {
 function field(multiline) {
   return {
     inheritAttrs: false, emits: [...emits, 'clear'],
-    props: { ...model, clearable: Boolean, showCount: Boolean, showPassword: Boolean, prefixIcon: String, suffixIcon: String },
+    props: { ...model, readonly: Boolean, clearable: Boolean, showCount: Boolean, showPassword: Boolean, prefixIcon: String, suffixIcon: String },
     /** 绑定输入值、清空动作和字数显示，返回输入组件。 */
     setup(props, { attrs, emit, slots }) {
       const control = ref(null)
       const visible = ref(false)
+      let composing = false
+      let committed
+      /** 在输入法确认后同步完整文本，过滤浏览器追加的同值 input，无返回值。 */
+      function input(event) {
+        if (composing || event.isComposing) return
+        const text = event.target.value
+        if (text !== committed) emit('update:modelValue', text)
+        committed = undefined
+      }
+      /** 结束原生组合输入，提交最终值一次，无返回值。 */
+      function end(event) {
+        if (!composing) return
+        composing = false
+        committed = event.target.value
+        if (committed !== String(props.modelValue ?? '')) emit('update:modelValue', committed)
+      }
+      watch(() => props.modelValue, value => {
+        if (String(value ?? '') !== committed) committed = undefined
+      })
       return () => {
         const { class: classes, style, ...native } = attrs
         const count = String(props.modelValue ?? '').length
         return h('div', { class: ['k-field', classes, styleOf(props)], style }, [
           slots.prefix?.(), props.prefixIcon && h(KIcon, { name: props.prefixIcon }),
           h(multiline ? 'textarea' : 'input', mergeProps(native, {
-            ref: control, disabled: props.disabled, value: props.modelValue,
+            ref: control, disabled: props.disabled, readonly: props.readonly,
+            value: composing ? control.value.value : props.modelValue,
             type: props.showPassword ? visible.value ? 'text' : 'password' : native.type,
-            onInput: event => emit('update:modelValue', event.target.value)
+            onCompositionstart: () => { composing = true }, onCompositionend: end, onChange: end, onInput: input
           })),
-          props.showCount && h('small', native.maxlength ? `${count}/${native.maxlength}` : count),
-          props.clearable && count > 0 && !props.disabled && native.readonly == null && closeControl('清空输入', () => {
+          props.showCount && h('small', native.maxlength != null ? `${count}/${native.maxlength}` : count),
+          props.clearable && count > 0 && !props.disabled && !props.readonly && closeControl('清空输入', () => {
             emit('update:modelValue', '')
             emit('clear')
             control.value.focus()
@@ -166,6 +186,7 @@ export const KInputNumber = {
     })
     /** 限定数值精度和范围并通知父组件，返回实际值。 */
     function update(value) {
+      if (!Number.isFinite(value)) return props.modelValue ?? ''
       const rounded = Number(value.toFixed(Math.max(0, Math.min(20, props.precision))))
       const result = Math.max(props.min, Math.min(props.max, rounded))
       emit('update:modelValue', result)
@@ -180,11 +201,14 @@ export const KInputNumber = {
       }, direction > 0 ? '+' : '−')
     }
     return () => h('div', { class: ['k-number', styleOf(props)] }, [
-      step(-1), h('input', {
-        ...attrs, ref: input, type: 'number', step: props.step, value: props.modelValue, disabled: props.disabled,
+      step(-1), h('input', mergeProps(attrs, {
+        ref: input, type: 'number', step: props.step, value: props.modelValue, disabled: props.disabled,
         min: Number.isFinite(props.min) ? props.min : undefined, max: Number.isFinite(props.max) ? props.max : undefined,
-        onChange: event => { event.target.value = update(Number(event.target.value)) }
-      }), step(1)
+        onChange: event => { event.target.value = update(event.target.valueAsNumber) },
+        onBlur: event => {
+          if (!Number.isFinite(event.target.valueAsNumber)) event.target.value = props.modelValue ?? ''
+        }
+      })), step(1)
     ])
   }
 }
