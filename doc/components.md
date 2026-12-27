@@ -60,6 +60,8 @@ setTheme('pink')
 
 ## 变体和可选参数
 
+关闭和清空控件使用同一居中 SVG 与圆形悬停背景。通过 `--k-close-size` 同步设置宽高，默认 18px，小标签 16px，通知 22px，弹窗和提示 24px。
+
 ### 数据与交互扩展
 
 - KTable 的 rows（或 data）可配合 columns 或 `<k-table-column prop="name" label="姓名" sortable/>`，列支持 header、default({row,index})。点击标题依次升降序、还原，sort-change 返回 `{key,order}`（1/-1/0）。selection 列绑定 `v-model:selection` 行数组，rowKey 默认 id，缺失时按对象身份判断。全选只影响当前数据，selection-change、row-click 分别通知选择和行点击。

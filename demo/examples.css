@@ -20,7 +20,7 @@
 .variants { display: grid; gap: 20px; }
 .variants > div { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .variants small { width: 96px; }
-.showcase .k-options .k-icon { margin-right: 4px; }
+.showcase .k-options span > .k-icon { margin-right: 4px; }
 .showcase:has(.k-select.is-open) { position: relative; z-index: 2; }
 .showcase .k-options { z-index: 1; }
 .samples .k-space { gap: 14px; }

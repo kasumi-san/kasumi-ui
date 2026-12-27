@@ -1,6 +1,7 @@
 .k-alert, .k-dialog header, .k-dialog footer { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 .k-alert { padding: 12px 16px; border-radius: var(--k-radius); }
-.k-alert button, .k-dialog header button { background: none; border: 0; color: inherit; cursor: pointer; font-size: 20px; }
+.k-alert > .k-remove, .k-dialog > header > .k-remove { --k-close-size: 24px; }
+.k-alert > .k-remove svg, .k-dialog > header > .k-remove svg { width: 18px; height: 18px; }
 .k-dialog {
   width: min(420px, 90vw);
   padding: 24px;

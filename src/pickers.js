@@ -2,6 +2,7 @@ import { computed, h, ref } from 'vue'
 import { Floating } from './floating.js'
 import { KButton } from './basic.js'
 import { KIcon } from './icons.js'
+import { closeControl } from './close.js'
 
 const props = { modelValue: String, disabled: Boolean, clearable: Boolean, placeholder: String, size: String }
 const emits = ['update:modelValue', 'change', 'clear']
@@ -42,9 +43,7 @@ function picker(config, emit, icon, placeholder, content, onShow) {
       ]),
       default: () => content(commit)
     }),
-    config.clearable && config.modelValue && h('button', {
-      type: 'button', class: 'k-remove', disabled: config.disabled, 'aria-label': '清空', onClick: () => commit('')
-    }, '×')
+    config.clearable && config.modelValue && closeControl('清空', () => commit(''), { disabled: config.disabled })
   ])
 }
 

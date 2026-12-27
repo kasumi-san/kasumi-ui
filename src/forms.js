@@ -1,5 +1,6 @@
 import { h, mergeProps, ref, useId, watch } from 'vue'
 import { reducedMotion } from './motion.js'
+import { closeControl } from './close.js'
 import { children } from './slots.js'
 import { KIcon } from './icons.js'
 export { KSelect, KOption } from './select.js'
@@ -37,14 +38,11 @@ function field(multiline) {
             onInput: event => emit('update:modelValue', event.target.value)
           })),
           props.showCount && h('small', native.maxlength ? `${count}/${native.maxlength}` : count),
-          props.clearable && count > 0 && !props.disabled && native.readonly == null && h('button', {
-            class: 'k-remove', type: 'button', 'aria-label': '清空输入',
-            onClick: () => {
-              emit('update:modelValue', '')
-              emit('clear')
-              control.value.focus()
-            }
-          }, h(KIcon, { name: 'close', size: 14 })),
+          props.clearable && count > 0 && !props.disabled && native.readonly == null && closeControl('清空输入', () => {
+            emit('update:modelValue', '')
+            emit('clear')
+            control.value.focus()
+          }),
           props.showPassword && h('button', {
             type: 'button', class: 'k-action', disabled: props.disabled, 'aria-pressed': visible.value,
             onClick: () => { visible.value = !visible.value }

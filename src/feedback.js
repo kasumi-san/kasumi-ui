@@ -1,6 +1,7 @@
 import { h, ref, watch, onMounted, Teleport } from 'vue'
 import { KButton } from './basic.js'
 import { KIcon } from './icons.js'
+import { closeControl } from './close.js'
 import { transition } from './motion.js'
 import { Floating } from './floating.js'
 
@@ -41,7 +42,7 @@ export const KAlert = {
     return () => transition('k-slide', visible.value && h('div', { role: 'status', class: ['k-alert', `k-${props.tone}`, { 'is-solid': props.solid }] }, [
       props.icon && h(KIcon, { name: props.icon }),
       h('div', [props.title && h('strong', props.title), slots.default?.()]),
-      props.closable && h('button', { type: 'button', 'aria-label': '关闭', onClick: close }, '×')
+      props.closable && closeControl('关闭', close)
     ]))
   }
 }
@@ -118,7 +119,7 @@ export const KDialog = {
       h('header', {
         class: { 'is-draggable': props.draggable && !props.fullscreen }, onPointerdown: startDrag,
         onPointermove: move, onLostpointercapture: () => { drag = null }
-      }, [props.title, props.showClose && h('button', { type: 'button', 'aria-label': '关闭', onClick: () => close() }, '×')]),
+      }, [props.title, props.showClose && closeControl('关闭', () => close())]),
       slots.default?.(),
       h('footer', slots.footer?.({ close: () => close() }) ?? [
         h(KButton, { onClick: () => close() }, () => props.cancelText ?? '取消'),

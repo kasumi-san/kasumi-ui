@@ -1,5 +1,6 @@
 import { h, mergeProps } from 'vue'
 import { KIcon } from './icons.js'
+import { closeControl } from './close.js'
 import { reducedMotion } from './motion.js'
 export { KButtonGroup, KFrame, KSegmented, KBacktop } from './essentials.js'
 
@@ -70,7 +71,7 @@ export const KTag = {
   /** 根据外观及关闭事件返回标签，移除由父级决定。 */
   setup(props, { slots, emit }) {
     return () => h('span', { class: ['k-tag', variant(props), props.effect && `is-${props.effect}`, { 'is-round': props.round }] }, [
-      slots.default?.(), props.closable && h('button', { type: 'button', 'aria-label': '关闭标签', onClick: () => emit('close') }, '×')
+      slots.default?.(), props.closable && closeControl('关闭标签', () => emit('close'))
     ])
   }
 }

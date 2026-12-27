@@ -1,6 +1,7 @@
 import { h, nextTick, ref, render, TransitionGroup } from 'vue'
 import { KDialog, KLoading } from './feedback.js'
 import { KInput } from './forms.js'
+import { closeControl } from './close.js'
 
 let serial = 0
 const stacks = new Map()
@@ -29,7 +30,7 @@ function stackAt(position) {
         key: item.id, role: 'status', class: ['k-toast', `k-${item.tone}`],
         onMouseenter: item.pause, onMouseleave: item.resume
       }, [h('div', [item.title && h('strong', item.title), item.message]),
-        item.showClose !== false && h('button', { class: 'k-action', type: 'button', 'aria-label': '关闭', onClick: item.close }, '×')
+        item.showClose !== false && closeControl('关闭', item.close)
       ])))
     }
   }), host)

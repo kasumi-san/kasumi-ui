@@ -1,5 +1,6 @@
 import { computed, h, useId } from 'vue'
 import { KIcon } from './icons.js'
+import { closeControl } from './close.js'
 import { useIndicator } from './motion.js'
 import { children, declaration } from './slots.js'
 export * from './menu.js'
@@ -97,9 +98,10 @@ const TabList = {
         tabindex: index === focusIndex.value ? 0 : -1, onClick: () => select(item),
         onKeydown: event => { if (event.key === 'Delete' && (item.closable ?? props.closable)) remove(index) }
       }, [slots.label?.({ item }) ?? [item.icon && h(KIcon, { name: item.icon, size: 16 }), item.label],
-        (item.closable ?? props.closable) && h('span', {
-          class: 'k-remove', title: '关闭标签 (Delete)', onClick: event => { event.stopPropagation(); remove(index) }
-        }, '×')
+        (item.closable ?? props.closable) && closeControl('关闭标签 (Delete)', event => {
+          event.stopPropagation()
+          remove(index)
+        }, {}, true)
       ])), props.addable && h('button', { type: 'button', 'aria-label': '新增标签', onClick: () => emit('tab-add') }, '+')]),
       h('div', {
         key: currentValue.value, role: 'tabpanel', id: `${id}-panel`, 'aria-labelledby': `${id}-${focusIndex.value}`

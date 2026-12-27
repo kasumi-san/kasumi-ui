@@ -78,7 +78,27 @@
 .k-link[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
 .k-text.is-truncated { display: inline-block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .k-tag { align-items: center; gap: 6px; }
-.k-tag button { background: transparent; color: inherit; font: inherit; cursor: pointer; border: 0; padding: 0; }
+.k-remove {
+  display: inline-grid;
+  place-items: center;
+  align-self: center;
+  flex: none;
+  width: var(--k-close-size, 18px);
+  height: var(--k-close-size, 18px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--k-duration-color), color var(--k-duration-color);
+}
+.k-remove > svg { margin: 0; pointer-events: none; }
+.k-remove:not(:disabled):hover { color: white; background: var(--k-primary); }
+.k-remove:disabled, button:disabled .k-remove { cursor: not-allowed; pointer-events: none; }
+.k-token, .k-tag { --k-close-size: 16px; }
+.k-tag.is-solid .k-remove:hover, .k-alert.is-solid .k-remove:hover { background: #0002; }
 .k-tag.is-solid { background: var(--tone, var(--k-info)); color: white; }
 .k-tag.is-plain { background: transparent; }
 .k-avatar.is-square { border-radius: var(--k-radius); }

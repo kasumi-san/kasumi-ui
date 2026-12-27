@@ -1,5 +1,6 @@
 import { computed, h, mergeProps, nextTick, ref, useId, watch } from 'vue'
 import { KIcon } from './icons.js'
+import { closeControl } from './close.js'
 import { transition } from './motion.js'
 import { children, declaration } from './slots.js'
 
@@ -118,14 +119,10 @@ const SelectControl = {
 
     /** 按标签和动作生成不抢占输入焦点的清除按钮。 */
     function removeButton(label, action) {
-      return h('button', {
-        type: 'button', 'aria-label': label, class: 'k-remove',
-        onMousedown: event => event.preventDefault(),
-        onClick: event => {
-          event.stopPropagation()
-          action()
-        }
-      }, h(KIcon, { name: 'close', size: 14 }))
+      return closeControl(label, event => {
+        event.stopPropagation()
+        action()
+      }, { onMousedown: event => event.preventDefault() })
     }
 
     /** 根据选项及索引渲染列表行，允许替换选项内容。 */
