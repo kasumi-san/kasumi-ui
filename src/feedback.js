@@ -7,15 +7,17 @@ import { transition } from './motion.js'
 import { Floating } from './floating.js'
 
 export const KLoading = {
+  inheritAttrs: false,
   props: {
     loading: { type: Boolean, default: true }, mode: { type: String, default: 'spinner' },
     size: { type: Number, default: 32 }, text: String, fullscreen: Boolean
   },
   /** 根据加载状态和模式返回居中指示器，有默认插槽时覆盖并保留原内容。 */
-  setup(props, { slots }) {
+  setup(props, { slots, attrs }) {
     return () => h('div', {
-      class: ['k-loading', { 'has-content': !!slots.default }],
-      style: { '--k-loading-size': `${props.size}px` }
+      ...Object.fromEntries(Object.entries(attrs).filter(([key]) => /^(aria-|data-|on[A-Z]|id$|role$|title$|tabindex$|hidden$)/.test(key))),
+      class: ['k-loading', attrs.class, { 'has-content': !!slots.default }],
+      style: [{ '--k-loading-size': `${props.size}px` }, attrs.style]
     }, [
       slots.default && h('div', { inert: props.loading, 'aria-busy': props.loading }, slots.default()),
       h(Teleport, { to: 'body', disabled: !props.fullscreen }, [transition('k-fade', props.loading && h('div', {

@@ -177,12 +177,13 @@ export const KMenuItem = {
   },
   /** 按当前激活索引与禁用状态渲染导航按钮。 */
   setup(props, { slots }) {
-    const menu = inject(menuKey)
+    const menu = inject(menuKey, null)
+    if (!menu && !props.href) return () => h('span', { class: 'k-menu-item' }, slots.default?.())
     return () => h(props.href && !props.disabled ? 'a' : 'button', {
       class: 'k-menu-item', href: props.disabled ? undefined : props.href,
       type: props.href && !props.disabled ? undefined : 'button', disabled: props.disabled,
-      'aria-current': menu.active.value === props.index ? 'page' : undefined,
-      onClick: () => menu.select(props.index)
+      'aria-current': menu?.active.value === props.index ? 'page' : undefined,
+      onClick: () => menu?.select(props.index)
     }, [props.icon && h(KIcon, { name: props.icon }), h('span', slots.default?.()),
       (props.description || slots.description) && h('small', slots.description?.() ?? props.description)])
   }
@@ -192,7 +193,8 @@ export const KSubMenu = {
   props: { index: { type: [String, Number], required: true }, title: String, disabled: Boolean, icon: String },
   /** 将当前路径传给子菜单，返回标题和可折叠的子节点。 */
   setup(props, { slots }) {
-    const menu = inject(menuKey)
+    const menu = inject(menuKey, null)
+    if (!menu) return () => h('div', [slots.title?.() ?? props.title, slots.default?.()])
     const parents = inject(branchKey, [])
     provide(branchKey, [...parents, props.index])
     return () => {

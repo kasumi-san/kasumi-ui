@@ -21,12 +21,13 @@ export const KCarousel = {
     /** 返回当前有效索引，无入参。 */
     function active() { return Math.max(0, Math.min(count - 1, props.modelValue ?? local.value)) }
     /** 切换到指定页，循环时允许负索引。 */
-    function setActiveItem(index) {
+    function setActiveItem(index, automatic = false) {
       if (!count) return
       const next = props.loop ? ((index % count) + count) % count : Math.max(0, Math.min(count - 1, index))
       if (next === active()) return
       const previous = active()
       local.value = next
+      if (!automatic && props.autoplay) start()
       emit('update:modelValue', next)
       emit('change', next, previous)
     }
@@ -35,7 +36,7 @@ export const KCarousel = {
       clearInterval(timer)
       if (!props.autoplay) return
       timer = setInterval(() => {
-        if (!hover.value && !focus.value && !document.hidden && !reducedMotion()) setActiveItem(active() + 1)
+        if (!hover.value && !focus.value && !document.hidden && !reducedMotion()) setActiveItem(active() + 1, true)
       }, Math.max(500, props.interval))
     }
     onMounted(start)
@@ -78,6 +79,7 @@ export const KImage = {
   /** 从图片地址、裁切方式及预览列表返回带失败回退和模态查看器的图片。 */
   setup(props, { emit, slots }) {
     const open = ref(false)
+    const visited = ref(false)
     const failed = ref(false)
     const index = ref(0)
     const scale = ref(1)
@@ -92,6 +94,7 @@ export const KImage = {
     function show() {
       index.value = Math.max(0, sources.value.indexOf(props.src))
       scale.value = 1
+      visited.value = true
       open.value = true
     }
     return () => {
@@ -103,7 +106,7 @@ export const KImage = {
           onKeydown: event => { if (preview && event.key === 'Enter') show() },
           onLoad: event => emit('load', event), onError: event => { failed.value = true; emit('error', event) }
         }),
-        preview && h(KDialog, {
+        preview && visited.value && h(KDialog, {
           modelValue: open.value, 'onUpdate:modelValue': value => { open.value = value }, title: props.alt || '图片预览', width: '90vw',
           closeOnClickModal: true, onKeydown: event => {
             if (event.key === 'ArrowLeft') move(-1)

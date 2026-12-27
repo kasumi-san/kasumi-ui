@@ -1,4 +1,4 @@
-import { computed, h, useId } from 'vue'
+import { computed, h, useId, watchEffect } from 'vue'
 import { KIcon } from './icons.js'
 import { closeControl } from './close.js'
 import { useIndicator } from './motion.js'
@@ -48,7 +48,7 @@ export const KTabs = {
 const TabList = {
   props: {
     modelValue: [String, Number], items: { type: Array, required: true },
-    type: String, size: String, stretch: Boolean, vertical: Boolean, closable: Boolean, addable: Boolean
+    type: String, size: String, stretch: Boolean, vertical: Boolean, closable: Boolean, addable: Boolean, keepAlive: Boolean
   },
   emits: ['update:modelValue', 'change', 'tab-remove', 'tab-add'],
   /** 从选项、当前值与内容插槽生成切换导航。 */
@@ -56,6 +56,15 @@ const TabList = {
     const id = useId()
     const bar = useIndicator()
     const currentValue = computed(() => props.modelValue ?? props.items.find(item => !item.disabled)?.value)
+    const visited = new Set()
+    watchEffect(() => {
+      if (!props.keepAlive) return visited.clear()
+      const keys = new Set(props.items.map(item => item.value))
+      for (const value of visited) if (!keys.has(value)) visited.delete(value)
+      if (keys.has(currentValue.value)) visited.add(currentValue.value)
+    })
+    /** 根据标签索引返回当前缓存策略下的面板 ID。 */
+    function panelId(index) { return props.keepAlive ? `${id}-panel-${index}` : `${id}-panel` }
     /** 请求父级移除标签，并在关闭当前页时切换到最近可用项。 */
     function remove(index) {
       const item = props.items[index]
@@ -93,7 +102,7 @@ const TabList = {
         ref: bar, role: 'tablist', onKeydown: navigate, 'aria-orientation': props.vertical ? 'vertical' : 'horizontal',
         class: ['k-tabs', props.type && `is-${props.type}`, props.size && `k-${props.size}`, { 'is-stretch': props.stretch }]
       }, [...props.items.map((item, index) => h('button', {
-        key: item.value, id: `${id}-${index}`, role: 'tab', 'aria-controls': `${id}-panel`,
+        key: item.value, id: `${id}-${index}`, role: 'tab', 'aria-controls': panelId(index),
         type: 'button', disabled: item.disabled, 'aria-selected': item.value === currentValue.value,
         tabindex: index === focusIndex.value ? 0 : -1, onClick: () => select(item),
         onKeydown: event => { if (event.key === 'Delete' && (item.closable ?? props.closable)) remove(index) }
@@ -103,8 +112,11 @@ const TabList = {
           remove(index)
         }, {}, true)
       ])), props.addable && h('button', { type: 'button', 'aria-label': '新增标签', onClick: () => emit('tab-add') }, '+')]),
-      h('div', {
-        key: currentValue.value, role: 'tabpanel', id: `${id}-panel`, 'aria-labelledby': `${id}-${focusIndex.value}`
+      props.keepAlive ? props.items.map((item, index) => h('div', {
+        key: item.value, role: 'tabpanel', id: panelId(index), 'aria-labelledby': `${id}-${index}`,
+        hidden: item.value !== currentValue.value
+      }, visited.has(item.value) ? slots.default?.({ value: item.value }) : null)) : h('div', {
+        key: currentValue.value, role: 'tabpanel', id: panelId(focusIndex.value), 'aria-labelledby': `${id}-${focusIndex.value}`
       }, slots.default?.({ value: currentValue.value }))
     ])
   }

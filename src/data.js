@@ -1,4 +1,4 @@
-import { h, inject, provide, ref, useId } from 'vue'
+import { h, inject, mergeProps, provide, ref, useId } from 'vue'
 export * from './display.js'
 export * from './media.js'
 
@@ -51,7 +51,7 @@ function panel(id, props, slots, attrs, group) {
   const state = group ? { open: group.expanded(props.name) } : { name: props.name }
   return h('div', { class: ['k-collapse', classes], style }, [
     h('details', { ...native, ...state }, h('summary', {
-      'aria-controls': id, 'aria-disabled': disabled,
+      'aria-controls': id, 'aria-disabled': disabled, 'aria-expanded': state.open,
       onClick: event => {
         if (disabled || group) event.preventDefault()
         if (!disabled && group) group.toggle(props.name)
@@ -65,8 +65,11 @@ function panel(id, props, slots, attrs, group) {
 
 export const KCollapse = {
   inheritAttrs: false,
-  props: { title: String, disabled: Boolean, name: String, modelValue: [Array, String, Number], accordion: Boolean },
-  emits: ['update:modelValue', 'change'],
+  props: {
+    title: String, disabled: Boolean, name: String, accordion: Boolean,
+    modelValue: { type: [Array, String, Number, Boolean], default: undefined }
+  },
+  emits: ['update:modelValue', 'update:open', 'change'],
   /** 从标题和插槽返回原生可折叠面板。 */
   setup(props, { slots, emit, attrs }) {
     const id = useId()
@@ -82,8 +85,22 @@ export const KCollapse = {
       emit('change', next)
     }
     provide(collapseKey, { expanded, toggle, disabled: () => props.disabled })
-    return () => props.title || slots.title ? panel(id, props, slots, attrs) :
-      h('div', { ...attrs, class: ['k-collapses', attrs.class] }, slots.default?.())
+    const single = {
+      disabled: () => props.disabled,
+      expanded: () => typeof props.modelValue === 'boolean' ? props.modelValue : expanded(props.name),
+      /** 将独立面板的状态按传入模型类型回传，无参数和返回值。 */
+      toggle() {
+        if (Array.isArray(props.modelValue)) return toggle(props.name)
+        const next = typeof props.modelValue === 'boolean' ? !props.modelValue : expanded(props.name) ? '' : props.name
+        emit('update:modelValue', next)
+        emit('change', next)
+      }
+    }
+    return () => {
+      if (!props.title && !slots.title) return h('div', { ...attrs, class: ['k-collapses', attrs.class] }, slots.default?.())
+      if (props.modelValue !== undefined) return panel(id, props, slots, attrs, single)
+      return panel(id, props, slots, mergeProps(attrs, { onToggle: event => emit('update:open', event.target.open) }))
+    }
   }
 }
 
@@ -93,7 +110,7 @@ export const KCollapseItem = {
   /** 根据父折叠组提供的状态渲染受控详情节点。 */
   setup(props, { slots, attrs }) {
     const id = useId()
-    const group = inject(collapseKey)
+    const group = inject(collapseKey, null)
     return () => panel(id, props, slots, attrs, group)
   }
 }

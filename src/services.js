@@ -137,23 +137,28 @@ const masks = new WeakMap()
 /** 将指令布尔值或选项同步到独立加载节点，不替换原子元素。 */
 function updateLoading(el, binding) {
   const options = typeof binding.value === 'object' && binding.value ? binding.value : { loading: Boolean(binding.value) }
-  let host = masks.get(el)
-  if (!host) {
-    host = document.createElement('div')
-    host.className = 'k-directive-mask'
-    masks.set(el, host)
+  let mask = masks.get(el)
+  if (!mask) {
+    mask = { host: document.createElement('div') }
+    mask.host.className = 'k-directive-mask'
+    masks.set(el, mask)
     if (getComputedStyle(el).position === 'static') el.classList.add('k-loading-target')
   }
+  const { host, previous } = mask
   if (host.parentElement !== el) el.append(host)
-  host.hidden = options.loading === false
-  render(h(KLoading, { ...options, fullscreen: binding.modifiers.fullscreen || options.fullscreen }), host)
+  const { loading, mode, size, text } = options
+  const props = { loading, mode, size, text, fullscreen: binding.modifiers.fullscreen || options.fullscreen }
+  if (previous && Object.keys(props).every(key => previous[key] === props[key])) return
+  mask.previous = props
+  host.hidden = loading === false
+  render(h(KLoading, props), host)
 }
 
 export const vLoading = {
   mounted: updateLoading, updated: updateLoading,
   /** 按宿主元素移除指令创建的节点与定位类。 */
   beforeUnmount(el) {
-    const host = masks.get(el)
+    const host = masks.get(el)?.host
     if (!host) return
     render(null, host)
     host.remove()

@@ -145,12 +145,58 @@ async function boxes() {
   check(await result === 'confirm' && events.join() === 'confirm', '消息框回调只触发一次')
 }
 
+/** 验证保留面板、单项折叠、预览首次挂载和上传批处理，返回测试任务。 */
+async function states() {
+  const tab = ref('a')
+  const items = ref([{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }])
+  await mount(() => h(K.KTabs, { keepAlive: true, modelValue: tab.value, items: items.value },
+    ({ value }) => h('input', { name: value })))
+  check(host.querySelectorAll('input').length === 1, '未访问标签懒挂载')
+  find('input').value = '草稿'
+  tab.value = 'b'
+  await nextTick()
+  check(find('[name=a]').parentElement.hidden && !find('[name=b]').value, '隐藏面板状态隔离')
+  tab.value = 'a'
+  items.value.pop()
+  await nextTick()
+  check(find('input').value === '草稿' && !find('[name=b]'), '标签保留草稿并释放移除项')
+  const open = ref(true)
+  await mount(() => h(K.KCollapse, { title: '单项', modelValue: open.value, 'onUpdate:modelValue': v => { open.value = v } }))
+  check(find('details').open, '折叠项初始模型')
+  find('summary').click()
+  await nextTick()
+  check(!open.value && !find('details').open, '折叠项回写状态')
+  await mount(() => h(K.KImage, { preview: true, src: '/src/assets/flower.svg' }))
+  check(!find('dialog'), '关闭预览不预建弹窗')
+  find('img').click()
+  await nextTick()
+  check(find('dialog').open, '首次预览打开')
+  const api = ref(null)
+  const changes = []
+  const errors = []
+  await mount(() => h(K.KUpload, {
+    ref: api, multiple: true, beforeUpload: () => false, httpRequest: () => errors.push('sent'),
+    onChange: files => changes.push(files.length), onError: error => errors.push(error)
+  }))
+  const data = new DataTransfer()
+  for (const name of ['a', 'b', 'c']) data.items.add(new File(['x'], name))
+  find('input').files = data.files
+  find('input').dispatchEvent(new Event('change'))
+  await nextTick()
+  changes.length = 0
+  api.value.clearFiles()
+  check(!errors.length && changes.join() === '0', '上传拦截不报错，清空仅通知一次')
+  await mount(() => h(K.KSubMenu, { index: 'm', title: '分类' }, () => h(K.KMenuItem, { index: 'x' }, () => '项目')))
+  check(host.textContent.includes('项目'), '孤立菜单降级为内容')
+}
+
 document.documentElement.dataset.kMotion = 'reduce'
 try {
   await inputs()
   await forms()
   await layers()
   await boxes()
+  await states()
   results.textContent = `通过 ${passed.length} 项\n${passed.join('\n')}`
 } catch (error) {
   results.textContent = `失败：${error.stack}`

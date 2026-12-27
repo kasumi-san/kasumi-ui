@@ -263,6 +263,11 @@ add('steps', '纵向步骤', `
   <k-steps vertical :active="value" @change="value = $event">
     <k-step title="下单"/><k-step title="配送中"/><k-step title="已签收"/>
   </k-steps>`, 1)
+add('tabs', '保留输入草稿', `
+  <k-tabs v-model="value" keep-alive>
+    <k-tab-pane name="a" label="第一章"><input aria-label="第一章" placeholder="输入草稿再切换标签"/></k-tab-pane>
+    <k-tab-pane name="b" label="第二章"><input aria-label="第二章" placeholder="第二章草稿"/></k-tab-pane>
+  </k-tabs>`, 'a')
 add('tabs', '禁用标签', `
   <k-tabs v-model="value" type="card" stretch>
     <k-tab-pane name="a" label="正文">第一章</k-tab-pane><k-tab-pane name="b" label="附录" disabled>整理中</k-tab-pane>

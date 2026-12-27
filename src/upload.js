@@ -50,7 +50,10 @@ export const KUpload = {
       item.status = '上传中'
       item.percent = 0
       try {
-        if (props.beforeUpload && await props.beforeUpload(item.file) === false) throw new Error('文件未通过校验')
+        if (props.beforeUpload && await props.beforeUpload(item.file) === false) {
+          if (!signal.aborted) item.status = '待上传'
+          return
+        }
         if (signal.aborted) return
         const response = await (props.httpRequest ?? send)({
           file: item.file, name: props.name, action: props.action, signal,
@@ -103,7 +106,16 @@ export const KUpload = {
       emit('remove', item.file)
       emit('change', list.value.map(row => row.file))
     }
-    expose({ submit: () => Promise.all(list.value.map(upload)), abort, clearFiles: () => list.value.forEach(remove) })
+    /** 批量中止并清空队列，逐项通知移除，仅发布一次列表变更，无参数和返回值。 */
+    function clearFiles() {
+      const removed = list.value
+      if (!removed.length) return
+      abort()
+      list.value = []
+      for (const item of removed) emit('remove', item.file)
+      emit('change', [])
+    }
+    expose({ submit: () => Promise.all(list.value.map(upload)), abort, clearFiles })
     onBeforeUnmount(() => abort())
     return () => h('div', { class: 'k-upload' }, [
       h('input', {

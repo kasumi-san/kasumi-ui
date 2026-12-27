@@ -106,6 +106,8 @@ function choose(value) {
 
 ## 表单与交互
 
+`KTabs` 默认切换时重建面板。`keep-alive` 按唯一的标签值保留已访问面板，隐藏时仍挂载，移除标签即释放。自定义默认插槽应根据传入的 `{value}` 渲染各自的内容。`KCollapse` 独立带标题模式可用布尔 `v-model` 控制，或以 `name` 匹配字符串/数组模型；不传 `v-model` 时保留原生 `open` 和同名互斥，支持 `v-model:open` 跟踪原生切换。
+
 气泡、下拉、选择器及文字提示共享 `viewport.js` 的顶层定位。支持原生 Popover API 的浏览器使用 manual 模式，避免祖先滤镜改变坐标系、表格溢出裁剪和模态框外部不可交互；旧浏览器退回普通 fixed，需避开裁剪和变换祖先。滚动与尺寸变化按帧合并。
 
 `KDialog` 保持受控。内部原生 `method="dialog"` 提交按确认动作通过 `beforeClose`，直接调用原生 `close()` 则以取消动作回写（此时浏览器已关闭，无法再拦截）。页脚插槽接收 `{ close, confirm, pending }`。`KMessageBox` 同样走关闭守卫，支持 `footer` 函数、`onClose(action)`、`inputValue` 和 `inputPlaceholder`；Promise 在动作确定时结算，离场完成后销毁宿主。

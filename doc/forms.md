@@ -50,7 +50,7 @@ KInput、KTextarea 在输入法组合结束后才更新模型，布尔 `readonly
 
 `<k-upload action="/api/files" name="file" multiple drag :limit="3" accept="image/*"/>` 默认自动以 multipart/form-data POST 到 action，2xx 视为成功，响应为文本。没有 action 和 httpRequest 时只选择文件。maxSize 按单文件字节限制；change 传 File[]，超限触发 exceed，校验或网络错误触发 error(error,file)。客户端 accept 仅用于筛选，服务端负责实际校验。
 
-beforeUpload(file) 可异步返回 false 拒绝发送。httpRequest({file,name,action,signal,onProgress}) 可替代默认请求，返回 Promise，调用 onProgress(0–100) 上报进度；success 传响应和文件。autoUpload=false 时用 ref.submit() 启动；abort() 中止队列，clearFiles() 清空，卸载自动中止。
+beforeUpload(file) 可异步返回 false 拒绝发送，此时保留为待上传，不触发 error；抛错或拒绝 Promise 则按失败处理。httpRequest({file,name,action,signal,onProgress}) 可替代默认请求，返回 Promise，调用 onProgress(0–100) 上报进度；success 传响应和文件。autoUpload=false 时用 ref.submit() 启动；abort() 中止队列，clearFiles() 中止并清空非空队列，逐项触发 remove 后仅触发一次 change，卸载自动中止。
 
 - KInput、KTextarea 绑定字符串，原生属性与输入事件传给内部控件，class 和 style 放在外层。`prefixIcon`、`suffixIcon` 使用图标名，`clearable` 清空时发出 clear，`showCount` 配合 `maxlength` 显示计数。
 - KInputNumber 绑定数字。点击加减或提交输入后按 `precision`（0–20，默认 10）舍入，再限制在 `min` 和 `max` 之间。`step` 默认 1，上下限默认不限制。
