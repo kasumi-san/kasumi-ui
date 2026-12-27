@@ -15,7 +15,7 @@
   white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 2px 3px #182c5006;
-  transition: filter .15s, transform .15s, border-color .15s;
+  transition: filter .15s, transform calc(.15s * var(--k-motion-scale)), border-color .15s;
 }
 .k-button:where(.k-primary,.k-success,.k-warning,.k-danger,.k-info,.k-dark) { color: white; }
 .k-button.is-plain, .k-alert, .k-tag {
@@ -24,15 +24,15 @@
   border: 1px solid color-mix(in srgb, var(--tone, var(--k-info)) 44%, var(--k-surface));
   box-shadow: none;
 }
-.k-button:enabled:hover { filter: brightness(.96); transform: translateY(-1px); }
-.k-button:enabled:active { transform: translateY(1px); }
+.k-button:enabled:hover { filter: brightness(.96); transform: translateY(calc(-1px * var(--k-motion-scale))); }
+.k-button:enabled:active { transform: translateY(calc(1px * var(--k-motion-scale))); }
 .k-spinner {
   width: 1em;
   height: 1em;
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
-  animation: k-spin .7s linear infinite;
+  animation: k-spin var(--k-spin-duration) linear infinite;
 }
 @keyframes k-spin { to { transform: rotate(360deg); } }
 .k-text, .k-link, .k-tag { font-size: var(--font, 14px); }

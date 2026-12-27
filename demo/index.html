@@ -91,6 +91,15 @@
         </k-space>
         <p>组件圆角 · {{ radius }} px</p>
         <k-slider v-model="radius" aria-label="圆角" min="0" max="14"></k-slider>
+        <div class="motion-setting">
+          <k-switch v-model="reduced">减少动画效果</k-switch>
+          <button :disabled="motion === 'system'" @click="motion = 'system'">{{ motion === 'system' ? '跟随系统' : '恢复跟随系统' }}</button>
+        </div>
+        <div class="motion-preview" aria-label="动画预览">
+          <k-loading :size="24"></k-loading>
+          <k-loading mode="flower" :size="34"></k-loading>
+          <k-skeleton animated :rows="2"></k-skeleton>
+        </div>
         <pre>{{ themeCode }}</pre>
         <k-button tone="primary" @click="copy(themeCode)">复制配置</k-button>
       </template>

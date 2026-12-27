@@ -2,7 +2,7 @@
 .k-select-box { flex-wrap: wrap; cursor: pointer; }
 .k-select .k-select-box input { flex: 1 1 36px; width: 0; }
 .k-select input[readonly] { cursor: inherit; }
-.k-chevron { transition: transform .16s; }
+.k-chevron { transition: transform calc(.16s * var(--k-motion-scale)); }
 .k-select.is-open .k-chevron { transform: rotate(180deg); color: var(--k-primary); }
 .k-token {
   display: inline-flex;

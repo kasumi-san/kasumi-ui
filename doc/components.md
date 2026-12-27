@@ -28,6 +28,10 @@ setTheme('pink')
 - feedback：KAlert 接受 tone 和 closable，关闭后隐藏并触发 close。KTooltip 的 text 在悬停或聚焦时出现。KDialog 用布尔值双向绑定，title 作为标题，默认确定按钮触发 confirm 后请求关闭，Esc 或取消请求关闭；footer 插槽接收 `{close}`。采用原生 dialog 管理键盘焦点和遮罩。
 - icons：KIcon 以 name 选择内置线性图形，size 为像素数（默认 18），颜色继承文字。`iconNames` 列出可用名称；未知名称显示网格。图标为装饰用途，仅图标按钮请提供 aria-label。
 
+## 动画偏好
+
+默认按系统 `prefers-reduced-motion` 调整动画。在文档根元素设置 `data-k-motion="full"` 可强制使用完整动画，`data-k-motion="reduce"` 可强制减少动画，移除该属性恢复跟随系统。减少动画时圆环、花朵每圈分别从 0.7 秒、2 秒变为 1.6 秒、3.6 秒，关闭骨架屏渐变、按钮位移与选择控件的变形过渡。
+
 ## 加载组件
 
 `KLoading` 可从 `kasumi-ui/feedback` 导入，也随插件全局注册。默认 `mode="spinner"`，设置 `mode="flower"` 时内置花朵围绕自身中心旋转，跟随当前主题换色。开启系统减少动态效果偏好时降低旋转速度。

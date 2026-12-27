@@ -16,6 +16,24 @@ const root = document.documentElement
 const theme = ref(setTheme(localStorage.getItem('kasumi-theme')))
 const dark = ref(localStorage.getItem('kasumi-mode') === 'dark')
 const radius = ref(Number(localStorage.getItem('kasumi-radius') ?? 6))
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+const systemReduced = ref(motionQuery.matches)
+motionQuery.addEventListener('change', event => { systemReduced.value = event.matches })
+const savedMotion = localStorage.getItem('kasumi-motion')
+const motion = ref(['reduce', 'full'].includes(savedMotion) ? savedMotion : 'system')
+const reduced = computed({
+  get: () => motion.value === 'system' ? systemReduced.value : motion.value === 'reduce',
+  set: enabled => { motion.value = enabled ? 'reduce' : 'full' }
+})
+watch(motion, value => {
+  if (value === 'system') {
+    delete root.dataset.kMotion
+    localStorage.removeItem('kasumi-motion')
+  } else {
+    root.dataset.kMotion = value
+    localStorage.setItem('kasumi-motion', value)
+  }
+}, { immediate: true })
 const palette = { primary: '主色 Primary', success: '成功 Success', warning: '警告 Warning', danger: '危险 Danger', info: '信息 Info', ink: '深色 Dark' }
 const colors = ref([])
 /** 读取生效的 CSS 变量，返回当前色板数组。 */
@@ -79,7 +97,12 @@ const app = createApp({
     const expanded = reactive({})
     const details = reactive({})
     const collapsed = reactive({})
-    const themeCode = computed(() => `import { setTheme } from 'kasumi-ui'\nsetTheme('${theme.value}')\ndocument.documentElement.style.setProperty('--k-radius', '${radius.value}px')`)
+    const themeCode = computed(() => [
+      `import { setTheme } from 'kasumi-ui'`,
+      `setTheme('${theme.value}')`,
+      `document.documentElement.style.setProperty('--k-radius', '${radius.value}px')`,
+      motion.value === 'system' ? 'delete document.documentElement.dataset.kMotion' : `document.documentElement.dataset.kMotion = '${motion.value}'`
+    ].join('\n'))
     const results = computed(() => items.filter(item => `${item.name}${item.label}`.toLowerCase().includes(query.value.trim().toLowerCase())))
 
     /** 重置关键字并打开搜索面板，无参数和返回值。 */
@@ -133,7 +156,7 @@ const app = createApp({
     })
     return {
       groups, items, collapsed, expanded, current, drawer, sidebar, scrolled, home, jump,
-      themes, theme, dark, radius, changeTheme, toggleDark, themeCode, guide, titles,
+      themes, theme, dark, radius, motion, reduced, changeTheme, toggleDark, themeCode, guide, titles,
       panel, query, results, openSearch, copy, notice, source, details, parameterColumns, parameterRows
     }
   }

@@ -32,7 +32,5 @@
 .k-skeleton { display: grid; gap: 12px; }
 .k-skeleton span { background: var(--k-line); height: 14px; border-radius: 4px; }
 .k-skeleton span:last-child { width: 64%; }
-@media (prefers-reduced-motion: no-preference) {
-  .k-skeleton.is-animated span { animation: k-pulse 1.2s ease-in-out infinite alternate; }
-  @keyframes k-pulse { to { opacity: .4; } }
-}
+.k-skeleton.is-animated span { animation: var(--k-pulse-name, k-pulse) 1.2s ease-in-out infinite alternate; }
+@keyframes k-pulse { to { opacity: .4; } }

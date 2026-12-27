@@ -135,6 +135,20 @@ h1 span { color: var(--k-primary); }
 .notice { top: 85px; left: 50%; transform: translateX(-50%); padding: 12px 18px; }
 .popup { width: min(560px,92vw); }
 .popup p { margin: 16px 0; }
+.motion-setting { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 12px; }
+.motion-setting button { color: var(--k-primary); font-size: 13px; }
+.motion-setting button:disabled { color: var(--k-muted); cursor: default; }
+.motion-preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 24px;
+  border: 1px solid var(--k-line);
+  border-radius: var(--k-radius);
+}
+.motion-preview .k-skeleton { gap: 8px; }
+.motion-preview .k-skeleton span { height: 10px; }
 .results { max-height: 45vh; overflow: auto; margin-top: 10px; }
 .results button { width: 100%; padding: 11px; gap: 12px; }
 @media (max-width: 1140px) {

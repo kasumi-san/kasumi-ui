@@ -57,9 +57,5 @@
 .k-loading-flower {
   background: url('../assets/flower.svg') center / contain no-repeat;
   filter: var(--k-flower-filter);
-  animation: k-spin 2s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .k-loading-mask > .k-spinner { animation-duration: 1.6s; }
-  .k-loading-flower { animation-duration: 3.6s; }
+  animation: k-spin var(--k-flower-duration) linear infinite;
 }

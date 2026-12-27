@@ -74,7 +74,7 @@
   transition: background .16s, border-color .16s, box-shadow .16s;
 }
 .k-choice input[type=radio] { border-radius: 50%; }
-.k-choice input::before { content: ''; transform: scale(0); transition: transform .15s; }
+.k-choice input::before { content: ''; transform: scale(0); transition: transform calc(.15s * var(--k-motion-scale)); }
 .k-choice input[type=radio]::before { width: .52em; height: .52em; border-radius: 50%; background: white; }
 .k-choice input[type=checkbox]:not([role])::before {
   width: .72em;

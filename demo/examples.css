@@ -36,7 +36,7 @@
   border-radius: var(--k-radius);
   transition: transform .15s;
 }
-.palette button:hover { transform: translateY(-2px); }
+.palette button:hover { transform: translateY(calc(-2px * var(--k-motion-scale))); }
 .palette b { font-size: 15px; font-weight: 600; }
 .palette span { display: block; font-size: 13px; margin-top: 5px; letter-spacing: .4px; }
 .palette i {

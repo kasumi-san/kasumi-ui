@@ -40,6 +40,16 @@
 .k-dark { --tone: var(--k-ink); }
 .k-small { --font: 12px; --height: 30px; }
 .k-large { --font: 16px; --height: 44px; }
+/* 未指定动效时跟随系统；显式设置优先于媒体查询。 */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-k-motion="full"]) { --k-reduce: 1; --k-pulse-name: none; }
+}
+:root[data-k-motion="reduce"] { --k-reduce: 1; --k-pulse-name: none; }
+:root {
+  --k-motion-scale: calc(1 - var(--k-reduce, 0));
+  --k-spin-duration: calc(.7s + var(--k-reduce, 0) * .9s);
+  --k-flower-duration: calc(2s + var(--k-reduce, 0) * 1.6s);
+}
 :where([class^="k-"], [class*=" k-"]) { box-sizing: border-box; }
 :where([class^="k-"], [class*=" k-"], .k-choice input, .k-pages button, .k-tabs button):focus-visible {
   outline: 3px solid color-mix(in srgb, var(--k-primary) 48%, transparent);
