@@ -4,6 +4,7 @@
 
 - [接入、主题、模块与组件契约](components.md)
 - [文字与图片水印](components.md#水印)
+- [视觉小说组件：剧情对话框与选项](components.md#视觉小说组件)
 - [表单组件与键盘交互](forms.md)
 - [基础扩展、媒体展示和菜单导航](extensions.md)
 - [设备适配、栅格断点与触屏交互](responsive.md)

@@ -783,8 +783,40 @@ const feedback = [
   </k-space>`, null, 'dialog')
 ]
 
+const novel = [
+  example('novel-dialog', '剧情对话框', 'NovelDialog', `
+  <div class="novel-scene">
+    <k-novel-dialog :speaker="lines[step].speaker" :text="lines[step].text" :interval="65"
+      @next="step = (step + 1) % lines.length" />
+  </div>
+  <p>点击对话框补全台词，花朵出现后再点继续。聚焦后也可以按空格或回车。</p>`, function novelDialog() {
+    const step = ref(0)
+    const lines = [
+      { speaker: '小霞', text: '你听，放学的铃声里，好像混进了风铃的声音。' },
+      { text: '一阵风吹过，窗台上的明信片翻了个面。背面只有一行字——' },
+      { speaker: '小霞', text: '「今天傍晚，老车站见。」\n咦？这不是我小时候的笔迹吗？' }
+    ]
+    return { step, lines }
+  }, 'dialog'),
+  example('novel-choices', '剧情选项', 'NovelChoices', `
+  <div class="novel-scene">
+    <k-novel-choices v-if="!route" :options="options" @select="route = $event" />
+    <k-novel-dialog v-else speaker="小霞" :text="replies[route]" @next="route = ''" />
+  </div>
+  <p>选择去向，读完回应后点击对话框重新选择。</p>`, function novelChoices() {
+    const route = ref('')
+    const options = [
+      { label: '陪小霞去老车站', value: 'station' },
+      { label: '先去问问寄信的邮差', value: 'post' },
+      { label: '打开储物柜（还没有钥匙）', value: 'locker', disabled: true }
+    ]
+    const replies = { station: '那就跑过去吧！赶在最后一班列车进站之前。', post: '好主意！这个时间，他应该还在桥边的邮筒旁。' }
+    return { route, options, replies }
+  }, 'book')
+]
+
 export const groups = [
   { title: '基础组件', items: basic }, { title: '表单组件', items: forms },
   { title: '数据展示', items: data }, { title: '导航组件', items: navigation },
-  { title: '反馈组件', items: feedback }
+  { title: '反馈组件', items: feedback }, { title: '视觉小说组件', items: novel }
 ]

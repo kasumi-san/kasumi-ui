@@ -1,0 +1,67 @@
+.k-novel-dialog, .k-novel-option {
+  position: relative;
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--k-primary) 45%, var(--k-surface));
+  border-radius: var(--k-radius);
+  background: color-mix(in srgb, var(--k-surface) 93%, transparent);
+  box-shadow: inset 0 0 0 4px var(--k-surface), inset 0 0 0 5px var(--k-soft), 0 5px 18px #172b5314;
+  color: var(--k-ink);
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: .045em;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.k-novel-dialog { display: block; padding: 24px 6% 36px; text-align: left; }
+.k-novel-speaker {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: -42px 0 12px -2%;
+  padding: 6px 28px;
+  border: 2px solid var(--k-surface);
+  border-radius: var(--k-radius);
+  background: linear-gradient(115deg, var(--k-primary), color-mix(in srgb, var(--k-primary) 78%, var(--k-ink)));
+  box-shadow: 0 3px 10px #172b5321;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .12em;
+}
+.k-novel-dialog:has(.k-novel-speaker) { margin-top: 18px; }
+.k-novel-line { display: block; min-height: 3.8em; line-height: 1.9; white-space: pre-wrap; }
+.k-novel-flower {
+  position: absolute;
+  right: 18px;
+  bottom: 12px;
+  width: 24px;
+  height: 24px;
+  background: url('../assets/flower.svg') center / contain no-repeat;
+  filter: var(--k-flower-filter);
+  animation: k-spin var(--k-flower-duration) linear infinite;
+  animation-play-state: var(--k-motion-state, running);
+}
+.k-novel-choices { display: grid; gap: 12px; width: min(100%, 460px); margin: auto; }
+.k-novel-option {
+  padding: 14px 36px;
+  line-height: 1.5;
+  transition: background-color var(--k-duration-fast), color var(--k-duration-fast);
+}
+.k-novel-option::before, .k-novel-option::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: var(--k-primary);
+}
+.k-novel-option::before { left: 18px; }
+.k-novel-option::after { right: 18px; }
+.k-novel-option:enabled:is(:hover, :focus-visible) {
+  background: var(--k-soft);
+  border-color: var(--k-primary);
+  color: color-mix(in srgb, var(--k-primary) 72%, var(--k-ink));
+}
+.k-novel-option:disabled { color: var(--k-muted); cursor: not-allowed; filter: grayscale(1); }

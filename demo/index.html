@@ -57,8 +57,8 @@
             <icon name="code" :size="17"></icon>{{ expanded[item.id] ? '收起代码' : '查看代码' }}
           </button>
         </template>
-        <k-space v-if="item.id === 'collapse' && reduced" class="motion-hint">
-          <k-text size="small" tone="info">减少动画效果已开启，面板会立即展开或收起。</k-text>
+        <k-space v-if="reduced && (item.id === 'collapse' || item.id.startsWith('novel-'))" class="motion-hint">
+          <k-text size="small" tone="info">减少动画效果已开启，{{ item.id === 'collapse' ? '面板会立即展开或收起。' : '台词会整句显示，花朵静止。' }}</k-text>
           <button class="k-action" @click="panel = 'theme'">主题配置</button>
         </k-space>
         <component :is="item.view"></component>

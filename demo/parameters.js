@@ -13,6 +13,14 @@ export const parameterColumns = [
 ]
 
 export const parameters = {
+  'novel-dialog': [
+    ['speaker', 'string', '角色名，省略时显示旁白'], ['text', 'string', '台词，保留换行'],
+    ['interval', 'number', '每字间隔，默认 45 毫秒，0 立即显示'],
+    ['@finish', 'event', '整句显示完成，包括点击补全'], ['@next', 'event', '整句显示后再次点击']
+  ],
+  'novel-choices': [
+    ['options', 'array', '每项含 label、唯一 value 和可选 disabled'], ['@select', 'event', '返回点击选项的 value']
+  ],
   scrollbar: [tone, ['height / maxHeight', 'number / string', '视口高度或最大高度，数值单位 px'],
     ['showStar', 'boolean', '显示滑块中央的星芒装饰，默认 true'],
     ['size / minSize', 'number', '轨道粗细与滑块最小长度，默认 10 / 28px'], ['always', 'boolean', '有溢出时保持轨道可见'],

@@ -144,3 +144,12 @@ pre { padding: 18px; overflow: auto; background: var(--k-bg); border-radius: 6px
   .showcase > .k-card-body { padding: 28px; }
   .select-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
 }
+.novel-scene {
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(320px, 40vw, 440px);
+  padding: clamp(14px, 3vw, 36px);
+  background: var(--hero-bg) var(--art) center 40% / cover no-repeat;
+  border-radius: var(--k-radius);
+}
+.novel-scene + p { margin: 12px 0 0; color: var(--k-text); font-size: 14px; }

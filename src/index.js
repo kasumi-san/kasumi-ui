@@ -4,6 +4,7 @@ import * as forms from './forms.js'
 import * as data from './data.js'
 import * as navigation from './navigation.js'
 import * as feedback from './feedback.js'
+import * as novel from './novel.js'
 import * as icons from './icons.js'
 import { vLoading } from './services.js'
 
@@ -13,6 +14,7 @@ export * from './forms.js'
 export * from './data.js'
 export * from './navigation.js'
 export * from './feedback.js'
+export * from './novel.js'
 export * from './theme.js'
 export * from './icons.js'
 export * from './services.js'
@@ -20,7 +22,7 @@ export * from './services.js'
 /** 向传入的 Vue 应用注册所有 K 前缀组件，无返回值。 */
 export function install(app) {
   app.directive('loading', vLoading)
-  for (const group of [basic, layout, forms, data, navigation, feedback, icons]) {
+  for (const group of [basic, layout, forms, data, navigation, feedback, novel, icons]) {
     for (const [name, component] of Object.entries(group)) {
       if (name.startsWith('K')) app.component(name, component)
     }

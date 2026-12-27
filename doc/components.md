@@ -11,6 +11,27 @@ setTheme('pink')
 
 也可以从 `kasumi-ui/basic` 等模块导入命名组件，使用 Vue 渲染函数以兼容无编译器的运行时。基础、表单、数据、导航与反馈共享图标、动效、浮层和声明式插槽工具。表格和树复用复选框，图片预览和抽屉复用对话框。演示页不在发布清单中。建议统一引入 `kasumi-ui/style.css`，以包含跨组复用的样式、动效与资源。
 
+## 视觉小说组件
+
+使用全局插件或从 `kasumi-ui/novel` 导入 `KNovelDialog`、`KNovelChoices`。组件只管理当前一句的播放和选项输入，剧情进度由调用方维护，方便复用同一选项进入不同分支。
+
+```vue
+<script setup>
+import { ref } from 'vue'
+const route = ref('')
+const options = [{ label: '去车站', value: 'station' }, { label: '去海边', value: 'sea' }]
+</script>
+<template>
+  <k-novel-choices v-if="!route" :options="options" @select="route = $event" />
+  <k-novel-dialog v-else speaker="小霞" :interval="60"
+    :text="route === 'sea' ? '去听浪声吧！' : '末班车快到了。'" @next="route = ''" />
+</template>
+```
+
+- `speaker` 省略时为旁白。`text` 为纯文本，默认空串，保留换行。`interval` 为每字毫秒数，默认 45。使用 `Intl.Segmenter` 按字素切分，避免拆开组合表情。上述参数变化会重新播放；连续相同台词可用不同的 `key` 重播。
+- 点击或聚焦后按回车、空格可补全。自然结束、补全、空串或间隔非正时触发无参 `finish`，右下角显示随主题旋转的 `flower.svg`，再次操作触发无参 `next`。减少动画时直接显示整句，花朵静止。卸载时清理定时器。
+- `options` 必传数组，每项为 `{ label: string, value: string | number, disabled?: boolean }`，值须唯一。点击可用按钮触发 `select(value)`；禁用项不可选。空数组不渲染按钮。
+
 ## 主题与基础
 
 `setTheme(name, target = document.documentElement)` 设置 `data-k-theme` 并返回生效的主题名。`themeNames` 导出四个可选值：`blue`（晴空蓝，默认及未知值回退）、`pink`（樱花粉）、`orange`（蜜柑橙）、`green`（薄荷绿）。也可在容器直接设置该属性。用 `--k-primary`、`--k-soft`、`--k-line`、`--k-radius`、`--k-shadow` 定制品牌色、浅色、边线、圆角和阴影。其余语义色跨主题保持一致，便于识别状态。
