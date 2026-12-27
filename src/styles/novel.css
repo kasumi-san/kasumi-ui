@@ -46,6 +46,7 @@ html:has(.k-novel-stage[open]) { overflow: hidden; }
   user-select: none;
 }
 .k-novel-content .k-novel-portrait { width: min(480px, 55dvh); max-height: 50dvh; }
+.k-novel-portrait.is-flipped { transform: scaleX(-1); }
 .k-novel-portrait[data-position="center"] { margin-inline: auto; object-position: center bottom; }
 .k-novel-portrait[data-position="right"] { margin-left: auto; object-position: right bottom; }
 .k-novel-panel, .k-novel-option {

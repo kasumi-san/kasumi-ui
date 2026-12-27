@@ -42,6 +42,7 @@ export const KNovelDialog = {
     speaker: String,
     portrait: String,
     showPortrait: { type: Boolean, default: true },
+    flipPortrait: Boolean,
     portraitPosition: { type: String, default: 'left' },
     portraitWidth: [Number, String],
     text: { type: String, default: '' },
@@ -98,7 +99,7 @@ export const KNovelDialog = {
       ])
       return h('div', { class: 'k-novel-dialog' }, [
         props.portrait && props.showPortrait && h('img', {
-          class: 'k-novel-portrait', src: props.portrait, alt: '', draggable: false,
+          class: ['k-novel-portrait', { 'is-flipped': props.flipPortrait }], src: props.portrait, alt: '', draggable: false,
           'data-position': props.portraitPosition,
           style: { width: typeof props.portraitWidth === 'number' ? `${props.portraitWidth}px` : props.portraitWidth }
         }),

@@ -41,6 +41,8 @@ const options = [{ label: '去车站', value: 'station' }, { label: '去海边',
 
 ### 角色立绘
 
+`flipPortrait` 默认为 `false`，设置 `flip-portrait` 可水平镜像立绘，保留当前对齐位置和台词进度。
+
 `KNovelDialog` 的 `portrait` 接收图片 URL，省略时不占空间。`showPortrait` 默认为 `true`，可临时隐藏图片。`portraitPosition` 取 `left`（默认）、`center` 或 `right`。`portraitWidth` 为像素数或 CSS 长度，默认页内 300px、全屏 `min(480px, 55dvh)`。图片保持比例，宽度不超过对话框，全屏高度上限为 `50dvh`。立绘位于面板上方，姓名牌覆盖底边，切换立绘不会重播台词。
 
 ```vue

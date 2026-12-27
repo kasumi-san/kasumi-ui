@@ -26,6 +26,7 @@ export const parameters = {
     ['speaker', 'string', '角色名，省略时显示旁白'], ['text', 'string', '台词，保留换行'],
     ['portrait', 'string', '立绘图片地址，未传时不显示'], ['showPortrait', 'boolean', '显示已配置的立绘，默认 true'],
     ['portraitPosition', 'left / center / right', '立绘位于对话框上方，默认靠左'],
+    ['flipPortrait', 'boolean', '左右翻转立绘，默认关闭'],
     ['portraitWidth', 'number / string', '立绘宽度，数字为像素，也可传 CSS 长度'],
     ['interval', 'number', '每字间隔，默认 45 毫秒，0 立即显示'],
     ['waitForChoice', 'boolean', '显示完毕后等待选项，隐藏花朵，不触发 next'],
