@@ -7,6 +7,25 @@ const menuKey = Symbol('menu')
 const dropdownKey = Symbol('dropdown')
 const branchKey = Symbol('menu-parents')
 const selectedItem = '.k-menu-item[aria-current=page]'
+const activeTrigger = `:scope.is-horizontal > .k-submenu:has(${selectedItem}) > .k-menu-trigger`
+
+/** 按父子顺序定位横向菜单浮层，空间不足时翻转或改为内联，无返回值。 */
+function positionBranches(root) {
+  const edge = document.documentElement.clientWidth - 8
+  for (const panel of root.querySelectorAll('.k-menu-branch:not([hidden])')) {
+    if (!panel.offsetWidth) continue
+    panel.style.removeProperty('left')
+    panel.classList.remove('is-inline')
+    const anchor = panel.parentElement.getBoundingClientRect()
+    const width = panel.offsetWidth
+    if (panel.parentElement.parentElement === root) {
+      panel.style.left = `${Math.max(8 - anchor.left, Math.min(0, edge - anchor.left - width))}px`
+    } else if (anchor.right + width + 8 > edge) {
+      if (anchor.left - width >= 16) panel.style.left = `${-width - 8}px`
+      else panel.classList.add('is-inline')
+    }
+  }
+}
 
 export const KDropdown = {
   props: { trigger: String, placement: String, disabled: Boolean, hideOnClick: { type: Boolean, default: true } },
@@ -67,9 +86,47 @@ export const KMenu = {
   /** 管理当前项与展开的分支，渲染横向或纵向导航。 */
   setup(props, { slots, emit }) {
     const current = ref(props.defaultActive)
-    const bar = useIndicator(selectedItem)
+    const bar = useIndicator(`${activeTrigger}, ${selectedItem}`)
+    const horizontal = computed(() => props.mode === 'horizontal')
     const active = computed(() => props.modelValue ?? current.value)
     const opened = ref(new Set(props.defaultOpeneds))
+    /** 仅保留给定祖先路径，通知被关闭的横向分支，无返回值。 */
+    function closeExcept(path = []) {
+      for (const index of [...opened.value].reverse()) {
+        if (!path.includes(index) && opened.value.delete(index)) emit('close', index)
+      }
+    }
+    /** 对外部指针或焦点事件收起浮层，无返回值。 */
+    function dismiss(event) {
+      if (!bar.value.contains(event.target)) closeExcept()
+    }
+    /** 布局变化后更新当前菜单的展开面板，无入参与返回值。 */
+    function place() {
+      positionBranches(bar.value)
+    }
+    watch([horizontal, bar, () => [...opened.value]], ([enabled, root, branches], old, cleanup) => {
+      if (!enabled || !root || !branches.length) return
+      place()
+      document.addEventListener('pointerdown', dismiss)
+      document.addEventListener('focusin', dismiss)
+      window.addEventListener('resize', place)
+      cleanup(() => {
+        document.removeEventListener('pointerdown', dismiss)
+        document.removeEventListener('focusin', dismiss)
+        window.removeEventListener('resize', place)
+      })
+    }, { flush: 'post' })
+    /** 按 Escape 收起最近一层并还原焦点，接收键盘事件，无返回值。 */
+    function escape(event) {
+      if (event.key !== 'Escape' || !opened.value.size) return
+      const trigger = event.target.closest('.k-menu-trigger[aria-expanded=true]')
+        ?? event.target.closest('.k-menu-branch')?.previousElementSibling
+      if (trigger) {
+        trigger.click()
+        trigger.focus()
+      } else closeExcept()
+      event.stopPropagation()
+    }
     // 仅滚动菜单本身，避免外部更新 v-model 时带动整页跳转。
     watch(active, () => {
       const root = bar.value
@@ -82,9 +139,13 @@ export const KMenu = {
     }, { flush: 'post' })
     provide(branchKey, [])
     provide(menuKey, {
-      active, opened,
+      active, opened, horizontal,
       /** 通过唯一索引选中菜单项。 */
       select(index) {
+        if (horizontal.value) {
+          bar.value.querySelector(':scope > .k-submenu:focus-within > .k-menu-trigger')?.focus()
+          closeExcept()
+        }
         current.value = index
         emit('update:modelValue', index)
         emit('select', index)
@@ -92,6 +153,10 @@ export const KMenu = {
       /** 切换指定分支，独占展开时保留该分支的祖先。 */
       toggle(index, parents) {
         const closing = opened.value.has(index)
+        if (horizontal.value) {
+          closeExcept(parents)
+          if (closing) return
+        }
         if (closing) opened.value.delete(index)
         else {
           if (props.uniqueOpened) opened.value = new Set(parents)
@@ -100,7 +165,8 @@ export const KMenu = {
         emit(closing ? 'close' : 'open', index)
       }
     })
-    return () => h('nav', { ref: bar, class: ['k-menu', { 'is-horizontal': props.mode === 'horizontal' }] }, slots.default?.())
+    return () => h('nav', { ref: bar, class: ['k-menu', { 'is-horizontal': horizontal.value }],
+      onKeydown: horizontal.value ? escape : undefined }, slots.default?.())
   }
 }
 
@@ -137,7 +203,9 @@ export const KSubMenu = {
           onClick: () => menu.toggle(props.index, parents)
         }, [props.icon && h(KIcon, { name: props.icon }), h('span', slots.title?.() ?? props.title),
           h(KIcon, { class: 'k-menu-arrow', name: 'down', size: 15 })]),
-        transition('k-fade', open && h('div', { class: 'k-menu-branch' }, slots.default?.()))
+        // 横向收起后仍保留当前项，供顶层指示条追踪外部 v-model 更新。
+        menu.horizontal.value ? h('div', { class: 'k-menu-branch', hidden: !open }, slots.default?.())
+          : transition('k-fade', open && h('div', { class: 'k-menu-branch' }, slots.default?.()))
       ])
     }
   }

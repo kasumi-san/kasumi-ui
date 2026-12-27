@@ -74,20 +74,44 @@
   background: var(--k-primary);
 }
 .k-menu.is-horizontal { display: flex; flex-wrap: wrap; gap: 4px; }
+.k-menu.is-horizontal:has(.k-menu-branch:not([hidden])) { z-index: 2; }
 .k-menu.is-horizontal > .k-menu-item, .k-menu.is-horizontal > .k-submenu { width: auto; max-width: 100%; }
-.k-menu.is-horizontal[data-indicator]::after { top: calc(var(--indicator-h) - 2px); height: 2px; width: var(--indicator-w); }
-.k-menu.is-horizontal > .k-submenu { position: relative; }
-.k-menu.is-horizontal > .k-submenu > .k-menu-branch {
+.k-menu.is-horizontal[data-indicator]::after {
+  top: calc(var(--indicator-h) - 3px);
+  translate: calc(var(--indicator-x) + var(--indicator-w) / 2 - 10px) var(--indicator-y);
+  width: 20px;
+  height: 3px;
+}
+.k-menu.is-horizontal .k-submenu { position: relative; }
+.k-menu.is-horizontal .k-menu-branch[hidden] { display: none; }
+.k-menu.is-horizontal .k-menu-branch {
   position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
   z-index: 2;
   width: max-content;
-  margin: 4px 0 0;
+  min-width: min(160px, 100vw - 24px);
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  margin: 0;
   padding: 6px;
   background: var(--k-surface);
   border: 1px solid var(--k-line);
   border-radius: var(--k-radius);
   box-shadow: 0 6px 18px #18336320;
 }
-.k-menu.is-horizontal:has(.k-menu-branch [aria-current])::before,
-.k-menu.is-horizontal:has(.k-menu-branch [aria-current])::after { display: none; }
+.k-menu.is-horizontal .k-menu-branch .k-menu-branch { top: -7px; left: calc(100% + 8px); }
+.k-menu.is-horizontal .k-menu-branch .k-menu-branch.is-inline {
+  position: static;
+  width: 100%;
+  min-width: 0;
+  padding: 0 0 0 10px;
+  box-shadow: none;
+  border: 0;
+  border-left: 1px solid var(--k-line);
+}
+.k-menu.is-horizontal > .k-submenu > .k-menu-trigger > .k-menu-arrow { rotate: 0deg; }
+.k-menu.is-horizontal > .k-submenu > [aria-expanded=true] > .k-menu-arrow { rotate: 180deg; }
+.k-menu.is-horizontal .k-submenu:has([aria-current]) > .k-menu-trigger { color: var(--k-primary); font-weight: 600; }
+.k-menu.is-horizontal .k-submenu:has([aria-current]) > .k-menu-trigger svg { color: inherit; }
 .k-menu.is-horizontal .k-menu-branch .k-menu-item[aria-current] { background: var(--k-soft); }

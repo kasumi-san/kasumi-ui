@@ -586,9 +586,19 @@ const navigation = [
     </k-menu>
   </div>
   <k-divider position="left">横向菜单</k-divider>
-    <k-menu v-model="horizontal" mode="horizontal">
+    <k-menu v-model="horizontal" mode="horizontal" aria-label="横向菜单">
       <k-menu-item index="home" icon="grid">概览</k-menu-item>
-      <k-menu-item index="guide" icon="book">指南</k-menu-item>
+      <k-sub-menu index="components" title="组件" icon="layout">
+        <k-menu-item index="buttons" icon="button">按钮</k-menu-item>
+        <k-sub-menu index="fields" title="表单组件" icon="input">
+          <k-menu-item index="select">选择器</k-menu-item>
+          <k-menu-item index="switch">开关</k-menu-item>
+        </k-sub-menu>
+      </k-sub-menu>
+      <k-sub-menu index="guide" title="指南" icon="book">
+        <k-menu-item index="start">快速开始</k-menu-item>
+        <k-menu-item index="theme">主题配置</k-menu-item>
+      </k-sub-menu>
       <k-menu-item index="other" disabled>禁用</k-menu-item>
     </k-menu>
   `, function menuDemo() {
