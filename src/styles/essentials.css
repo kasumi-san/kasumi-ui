@@ -6,6 +6,8 @@
 .k-button-group.is-vertical > button:not(:last-child) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .k-button-group button:hover, .k-button-group button:focus-visible { z-index: 1; }
 .k-frame {
+  --decoration: var(--frame-line, var(--tone, var(--k-primary)));
+  --pixel: var(--frame-line, var(--tone, var(--k-ink)));
   --edge: var(--frame-line, var(--tone, var(--k-line)));
   position: relative;
   padding: 18px;
@@ -17,12 +19,12 @@
 .k-frame.is-dashed { border-style: dashed; }
 .k-frame.is-dotted { border-style: dotted; }
 .k-frame.is-double { border: 4px double var(--edge); }
-.k-frame.is-gradient { border: 2px solid transparent; background: linear-gradient(var(--k-surface),var(--k-surface)) padding-box, linear-gradient(120deg,var(--k-primary),#f395bd) border-box; }
-.k-frame.is-glow { box-shadow: 0 0 14px color-mix(in srgb, var(--k-primary) 28%, transparent); }
-.k-frame.has-shadow { box-shadow: 4px 4px var(--k-ink); }
-.k-frame.is-pixel { border: 2px solid var(--k-ink); border-radius: 0; box-shadow: 3px 3px var(--k-soft), 6px 6px var(--k-ink); }
+.k-frame.is-gradient { border: 2px solid transparent; background: linear-gradient(var(--k-surface),var(--k-surface)) padding-box, linear-gradient(120deg,var(--decoration),#f395bd) border-box; }
+.k-frame.is-glow { box-shadow: 0 0 14px color-mix(in srgb, var(--decoration) 28%, transparent); }
+.k-frame.has-shadow { box-shadow: 4px 4px var(--pixel); }
+.k-frame.is-pixel { border: 2px solid var(--pixel); border-radius: 0; box-shadow: 3px 3px var(--k-soft), 6px 6px var(--pixel); }
 .k-frame.is-corner::before, .k-frame.is-corner::after {
-  content: ''; position: absolute; inset: -2px; pointer-events: none; border: 3px solid var(--k-primary);
+  content: ''; position: absolute; inset: -2px; pointer-events: none; border: 3px solid var(--decoration);
   clip-path: polygon(0 0,18px 0,18px 18px,0 18px,0 100%,18px 100%,18px calc(100% - 18px),0 calc(100% - 18px));
 }
 .k-frame.is-corner::after { rotate: 180deg; }

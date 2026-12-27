@@ -1,5 +1,6 @@
 import { reactive, ref } from 'vue'
 import { iconNames } from '../src/icons.js'
+import { toneNames } from '../src/theme.js'
 import { KMessage, KMessageBox, KNotification } from '../src/services.js'
 
 /** 从标识、标题、模板与可选初始化器生成可运行示例。 */
@@ -8,7 +9,7 @@ function example(id, label, name, template, setup, icon = id) {
   // 演示页直接加载未打包模块，从 setup 提取声明供单文件组件复用。
   const body = setup?.toString().split(/\r?\n/).slice(1, -2).map(line => line.slice(4)).join('\n')
   const bindings = ['ref', 'reactive'].filter(name => body?.includes(`${name}(`))
-  const services = ['KMessage', 'KMessageBox', 'KNotification'].filter(name => new RegExp(`\\b${name}\\b`).test(source + body))
+  const services = ['KMessage', 'KMessageBox', 'KNotification', 'toneNames'].filter(name => new RegExp(`\\b${name}\\b`).test(source + body))
   const imports = [bindings.length && `import { ${bindings.join(', ')} } from 'vue'`,
     services.length && `import { ${services.join(', ')} } from 'kasumi-ui'`].filter(Boolean).join('\n')
   const script = setup ? `<script setup>\n${imports}\n${body}\n</script>\n\n` : ''
@@ -441,7 +442,7 @@ const data = [
       <k-button size="small" @click="tags = ['樱花', '晴空', '星辰']">重置</k-button>
     </k-space>
   </k-space>`, function tagsDemo() {
-    const tones = ['primary', 'success', 'warning', 'danger', 'info']
+    const tones = toneNames
     const tags = ref(['樱花', '晴空', '星辰'])
     return { tones, tags }
   }),
@@ -817,11 +818,15 @@ const novel = [
   example('novel-choices', '剧情选项', 'NovelChoices', `
   <k-space>
     <k-button tone="primary" @click="open = true">全屏体验</k-button>
+    <k-button :tone="tone" plain @click="palette = true">语义色：{{ tone }}</k-button>
     <k-button tone="danger" plain @click="confirming = true">删除存档</k-button>
     <span role="status">{{ result }}</span>
   </k-space>
   <k-novel-stage v-model="open" label="选择去向">
-    <k-novel-choices :options="options" @select="route = $event; open = false" />
+    <k-novel-choices :options="options" :tone="tone" @select="route = $event; open = false" />
+  </k-novel-stage>
+  <k-novel-stage v-model="palette" label="选择选项语义色">
+    <k-novel-choices :options="colors" @select="tone = $event; palette = false; route = ''" />
   </k-novel-stage>
   <k-novel-stage v-model="confirming" label="你真的要删除吗？" @open="result = ''">
     <k-novel-choices :options="actions" @select="choose" />
@@ -830,11 +835,14 @@ const novel = [
     </k-novel-dialog>
   </k-novel-stage>
   <div class="novel-scene">
-    <k-novel-choices v-if="!route" :options="options" @select="route = $event" />
+    <k-novel-choices v-if="!route" :options="options" :tone="tone" @select="route = $event" />
     <k-novel-dialog v-else speaker="小霞" :text="replies[route]" @next="route = ''" />
   </div>
   <p>选择去向，读完回应后点击对话框重新选择。</p>`, function novelChoices() {
     const route = ref('')
+    const palette = ref(false)
+    const tone = ref('primary')
+    const colors = toneNames.map(value => ({ label: value, value, tone: value }))
     const open = ref(false)
     const confirming = ref(false)
     const result = ref('')
@@ -850,7 +858,7 @@ const novel = [
       { label: '打开储物柜（还没有钥匙）', value: 'locker', disabled: true }
     ]
     const replies = { station: '那就跑过去吧！赶在最后一班列车进站之前。', post: '好主意！这个时间，他应该还在桥边的邮筒旁。' }
-    return { route, options, replies, open, confirming, result, actions, choose }
+    return { route, options, replies, open, confirming, result, actions, choose, palette, tone, colors }
   }, 'book')
 ]
 

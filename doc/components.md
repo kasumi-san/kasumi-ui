@@ -11,6 +11,12 @@ setTheme('pink')
 
 也可以从 `kasumi-ui/basic` 等模块导入命名组件，使用 Vue 渲染函数以兼容无编译器的运行时。基础、表单、数据、导航与反馈共享图标、动效、浮层和声明式插槽工具。表格和树复用复选框，图片预览和抽屉复用对话框。演示页不在发布清单中。建议统一引入 `kasumi-ui/style.css`，以包含跨组复用的样式、动效与资源。
 
+## 语义色
+
+所有接受 `tone` 的入口均支持 `primary`（主题色）、`success`（成功）、`warning`（警告）、`danger`（危险）、`info`（信息）、`dark`（墨色）。从 `kasumi-ui` 导入只读数组 `toneNames` 可枚举这六项。省略时各组件保留自身默认外观。`dark` 使用 `--k-ink`，实色底上的文字与选中标记采用 `--k-surface`，适配反色主题。
+
+适用入口：KButton、KLink、KText、KTag、KAvatar、KDivider、KFrame、KScrollbar、KRadio、KRadioButton、KRadioGroup、KCheckbox、KCheckboxGroup、KSwitch、KSlider、KProgress、KBadge、KEmpty、KResult、KTimelineItem、KAlert、KNovelChoices，以及 KMessage 和 KNotification。单选组、复选组和剧情选项均优先采用单项 `tone`，未指定的项继承组级 `tone`。
+
 ## 视觉小说组件
 
 使用全局插件或从 `kasumi-ui/novel` 导入 `KNovelDialog`、`KNovelChoices`、`KNovelStage`。组件只管理当前一句的播放和选项输入，剧情进度由调用方维护，方便复用同一选项进入不同分支。
@@ -31,7 +37,7 @@ const options = [{ label: '去车站', value: 'station' }, { label: '去海边',
 - `speaker` 省略时为旁白。`text` 为纯文本，默认空串，保留换行。`interval` 为每字毫秒数，默认 45。使用 `Intl.Segmenter` 按字素切分，避免拆开组合表情。上述参数变化会重新播放；连续相同台词可用不同的 `key` 重播。
 - 点击或聚焦后按回车、空格可补全。自然结束、补全、空串或间隔非正时触发无参 `finish`，右下角显示随主题旋转的 `flower.svg`，再次操作触发无参 `next`。减少动画时直接显示整句，花朵静止。卸载时清理定时器。
 - 对话框默认插槽位于台词下方，接收 `{ done }` 表示台词是否已显示完。可放图片、强调文本、链接、输入框或按钮；插槽操作独立于台词推进。只用插槽时可省略 `text`。`waitForChoice` 允许补全台词，但完成后不显示花朵、不触发 `next`，用于等待选择。
-- `options` 必传数组，每项为 `{ label: string, value: string | number, disabled?: boolean, tone?: 'primary' | 'warning' | 'danger' }`，值须唯一。默认跟随主题，警告用橙色、危险用红色。点击可用按钮触发 `select(value)`；禁用项不可选。空数组不渲染按钮。
+- `options` 必传数组，每项为 `{ label: string, value: string | number, disabled?: boolean, tone?: string }`，值须唯一。组件和单项均支持[六种语义色](#语义色)，默认 `primary`。点击可用按钮触发 `select(value)`；禁用项不可选。空数组不渲染按钮。
 
 ### 全屏组合与删除确认
 
@@ -107,7 +113,7 @@ function choose(value) {
 
 ### 消息与浮层
 
-- 从根入口导入 `KMessage`、`KNotification`，传入字符串或 `{title,message,tone,position,duration,showClose,onClose}`。快捷方法 info、success、warning、error、danger。消息默认 top、3000ms；通知默认 top-right、4500ms，另有 top-left、bottom-left、bottom-right。0 表示常驻，悬停暂停，离开重新计时。返回 `{close}`，各服务有 closeAll()。仅在浏览器中调用。
+- 从根入口导入 `KMessage`、`KNotification`，传入字符串或 `{title,message,tone,position,duration,showClose,onClose}`。六种语义色均有同名快捷方法，如 `KMessage.dark('已归档')`，`error` 是 `danger` 的别名。消息默认 top、3000ms；通知默认 top-right、4500ms，另有 top-left、bottom-left、bottom-right。0 表示常驻，悬停暂停，离开重新计时。返回 `{close}`，各服务有 closeAll()。仅在浏览器中调用。
 - `KMessageBox.alert/confirm/prompt(message,title?,options?)` 返回 Promise；确认返回 `'confirm'`，输入框返回 `{action,value}`，取消拒绝 `'cancel'`。输入可设 inputValue、inputPlaceholder。例：`KMessageBox.confirm('继续？').then(() => KMessage.success('已确认')).catch(() => {})`。
 - KDrawer 双向绑定开关，沿用 Dialog 标题和守卫，direction 为 left/right/top/bottom，size 为 CSS 长度。KPopover 接受 reference 触发器和默认内容插槽 `{close}`、title、width、trigger（click/hover）、placement（默认下方，不足时上翻）。KPopconfirm 用默认插槽作触发器，title、confirmText、cancelText 配置文案，触发 confirm 或 cancel。Esc 或点击外部关闭。
 

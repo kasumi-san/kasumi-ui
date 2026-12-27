@@ -2,6 +2,7 @@ import { h, nextTick, ref, render, TransitionGroup } from 'vue'
 import { KDialog, KLoading } from './feedback.js'
 import { KInput } from './forms.js'
 import { closeControl } from './close.js'
+import { toneNames } from './theme.js'
 
 let serial = 0
 const stacks = new Map()
@@ -69,9 +70,10 @@ function service(notification) {
     return { close }
   }
   show.closeAll = () => handles.forEach(close => close())
-  for (const tone of ['success', 'info', 'warning', 'error', 'danger']) {
-    show[tone] = input => show({ ...(typeof input === 'string' ? { message: input } : input), tone: tone === 'error' ? 'danger' : tone })
+  for (const tone of toneNames) {
+    show[tone] = input => show({ ...(typeof input === 'string' ? { message: input } : input), tone })
   }
+  show.error = show.danger
   return show
 }
 

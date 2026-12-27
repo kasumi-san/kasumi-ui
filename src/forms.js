@@ -127,7 +127,7 @@ function group(component) {
         return h('div', {
           role: component === KRadio ? 'radiogroup' : 'group', class: ['k-choices', { 'is-vertical': vertical }]
         }, entries.map(item => h(component, {
-          ...shared, name: name ?? id, key: item.value, value: item.value, disabled: props.disabled || item.disabled,
+          ...shared, tone: item.tone ?? props.tone, name: name ?? id, key: item.value, value: item.value, disabled: props.disabled || item.disabled,
           button: props.button || item.component === KRadioButton, border: props.border || item.border === '' || Boolean(item.border),
           'onUpdate:modelValue': value => emit('update:modelValue', value), onChange: value => emit('change', value)
         }, () => item.slots?.default?.() ?? item.label)))

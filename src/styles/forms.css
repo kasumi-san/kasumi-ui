@@ -85,11 +85,11 @@
 }
 .k-choice input[type=radio] { border-radius: 50%; }
 .k-choice input::before { content: ''; transform: scale(0); transition: transform calc(.15s * var(--k-motion-scale)); }
-.k-choice input[type=radio]::before { width: .52em; height: .52em; border-radius: 50%; background: white; }
+.k-choice input[type=radio]::before { width: .52em; height: .52em; border-radius: 50%; background: var(--on-tone, white); }
 .k-choice input[type=checkbox]:not([role])::before {
   width: .72em;
   height: .58em;
-  background: white;
+  background: var(--on-tone, white);
   clip-path: polygon(0 48%,14% 31%,39% 57%,86% 0,100% 15%,40% 95%);
 }
 .k-choice input[type=checkbox]:not([role]):indeterminate::before { clip-path: inset(37% 0 37%); }
@@ -107,7 +107,7 @@
 .k-choice.is-bordered:has(:checked) { background: color-mix(in srgb, var(--accent) 7%, var(--k-surface)); }
 .k-choice.is-button input { position: absolute; opacity: 0; }
 .k-choice.is-button:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.k-choice.is-button:has(:checked) { color: white; background: var(--accent); border-color: var(--accent); }
+.k-choice.is-button:has(:checked) { color: var(--on-tone, white); background: var(--accent); border-color: var(--accent); }
 .k-choice input[role=switch] {
   width: 2.8em;
   height: 1.56em;
@@ -125,7 +125,7 @@
   background: white;
   box-shadow: 0 1px 4px #13245435;
 }
-.k-choice input[role=switch]:checked::before { transform: translateX(1.24em); }
+.k-choice input[role=switch]:checked::before { transform: translateX(1.24em); background: var(--on-tone, white); }
 .k-slider {
   --accent: var(--tone, var(--k-primary));
   appearance: none;

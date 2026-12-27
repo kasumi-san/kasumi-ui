@@ -1,5 +1,8 @@
+import { toneNames } from '../src/theme.js'
+
 const size = ['size', 'small / default / large', '控件尺寸，省略为常规']
-const tone = ['tone', 'primary / success / warning / danger / info / dark', '主题色或状态色']
+const tone = ['tone', toneNames.join(' / '), '主题色或状态色']
+const itemTone = ['options[].tone', tone[1], '单项颜色优先于组级 tone']
 const disabled = ['disabled', 'boolean', '禁用操作，默认 false']
 const options = ['options', '{ label, value, disabled? }[]', '选项组数据，value 须唯一']
 const gap = ['gap', 'number', '子项间距，单位 px']
@@ -9,7 +12,7 @@ const stage = [
   ['KNovelStage #default', 'slot', '放入选项、对话框或两者组合'],
   ['KNovelStage @open / @close', 'event', '舞台打开或关闭后触发']
 ]
-const choice = [options, size, tone, disabled,
+const choice = [options, size, tone, itemTone, disabled,
   ['button / border', 'boolean', '显示为按钮或带边框的选项'],
   ['vertical', 'boolean', '组选项纵向排列'],
   ['name', 'string', '表单字段名称，组内共享']]
@@ -28,7 +31,7 @@ export const parameters = {
   ],
   'novel-choices': [
     ['options', 'array', '每项含 label、唯一 value 和可选 disabled、tone'],
-    ['options[].tone', 'primary / warning / danger', '默认主题色、橙色警告、红色危险'],
+    tone, itemTone,
     ['@select', 'event', '返回点击选项的 value'], ...stage
   ],
   scrollbar: [tone, ['height / maxHeight', 'number / string', '视口高度或最大高度，数值单位 px'],
@@ -44,7 +47,7 @@ export const parameters = {
   empty: [['title / description / icon', 'string', '标题、说明与图标'], tone],
   result: [['title / description / icon', 'string', '标题、说明与图标'], tone, ['#extra', 'slot', '操作区']],
   statistic: [['value / precision', 'number', '数值和小数位'], ['title / prefix / suffix', 'string', '说明、前后缀'], ['animated / duration', 'boolean / number', '数字滚动与毫秒时长']],
-  timeline: [['reverse', 'boolean', '倒序显示'], ['timestamp / tone / hollow', 'string / string / boolean', '时间线节点时间、颜色、空心']],
+  timeline: [['reverse', 'boolean', '倒序显示'], ['timestamp / hollow', 'string / boolean', '时间线节点时间、空心'], ['KTimelineItem tone', tone[1], '节点颜色']],
   descriptions: [['column / border / vertical', 'number / boolean / boolean', '列数、边框与纵向样式'], ['label / span', 'string / number', '描述项标题、跨度']],
   carousel: [['v-model', 'number', '从 0 开始的索引'], ['height / effect', 'string', '高度与 slide 或 fade 效果'], ['autoplay / loop / indicators', 'boolean', '自动播放、循环和指示点'], ['interval', 'number', '自动切换间隔，默认 4000ms']],
   image: [['src / alt / fit', 'string', '地址、描述、填充模式'], ['lazy / preview', 'boolean', '懒加载和预览'], ['previewSrcList', 'string[]', '预览图集']],
@@ -58,8 +61,8 @@ export const parameters = {
   transfer: [['data', '{ key, label, disabled? }[]', '全部项目'], ['v-model', 'array', '右侧项目键'], ['filterable', 'boolean', '双栏独立过滤']],
   upload: [['action / httpRequest', 'string / function', '上传地址或异步发送函数'], ['accept / limit / maxSize', 'string / number / number', '类型、数量、单文件字节上限'], ['multiple / drag / autoUpload', 'boolean', '多文件、拖放、自动上传'], ['submit / abort / clearFiles', 'method', '提交、中止、清空']],
   tree: [['data / nodeKey', 'array / string', '嵌套数据与唯一键名'], ['showCheckbox / checkStrictly', 'boolean', '复选和独立勾选'], ['filter', 'string', '匹配标签并保留父节点'], ['v-model / expandedKeys', 'array', '勾选键与展开键']],
-  message: [['message / tone', 'string', '正文和状态色'], ['duration', 'number', '毫秒，0 表示常驻'], ['closeAll()', 'method', '关闭全部消息']],
-  notification: [['title / message', 'string', '标题与正文'], ['position', 'top-left / top-right / bottom-left / bottom-right', '通知位置'], ['duration', 'number', '毫秒，默认 4500']],
+  message: [['message', 'string', '正文'], tone, ['duration', 'number', '毫秒，0 表示常驻'], ['closeAll()', 'method', '关闭全部消息']],
+  notification: [['title / message', 'string', '标题与正文'], tone, ['position', 'top-left / top-right / bottom-left / bottom-right', '通知位置'], ['duration', 'number', '毫秒，默认 4500']],
   messagebox: [['alert / confirm / prompt', 'Promise', '接收正文、标题和配置；取消时拒绝']],
   drawer: [['direction', 'left / right / top / bottom', '滑出方向'], ['size', 'CSS 长度', '默认 360px'], ['v-model', 'boolean', '控制显示']],
   popover: [['trigger', 'click / hover', '打开方式'], ['width', 'CSS 长度', '浮层宽度'], ['#reference', 'slot', '触发器']],

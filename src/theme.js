@@ -1,4 +1,5 @@
 export const themeNames = Object.freeze(['blue', 'pink', 'orange', 'green'])
+export const toneNames = Object.freeze(['primary', 'success', 'warning', 'danger', 'info', 'dark'])
 
 /** 将主题名写入目标元素（默认根节点），返回实际主题名。 */
 export function setTheme(name, target = document.documentElement) {

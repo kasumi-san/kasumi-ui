@@ -1,6 +1,7 @@
 import { h, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { reducedMotion } from './motion.js'
 import { closeControl } from './close.js'
+import { toneNames } from './theme.js'
 
 export const KNovelStage = {
   name: 'KNovelStage',
@@ -97,15 +98,17 @@ export const KNovelDialog = {
 
 export const KNovelChoices = {
   name: 'KNovelChoices',
-  props: { options: { type: Array, required: true } },
+  props: { options: { type: Array, required: true }, tone: { type: String, default: 'primary' } },
   emits: ['select'],
   /** 根据分支列表与事件上下文返回一组可键盘操作的选项。 */
   setup(props, { emit }) {
     return () => h('div', { class: 'k-novel-choices', role: 'group', 'aria-label': '剧情选项' },
-      props.options.map(option => h('button', {
-        type: 'button', class: ['k-novel-option', { 'is-warning': option.tone === 'warning', 'is-danger': option.tone === 'danger' }],
-        key: option.value, disabled: option.disabled,
-        onClick: () => emit('select', option.value)
-      }, option.label)))
+      props.options.map(option => {
+        const tone = option.tone ?? props.tone
+        return h('button', {
+          type: 'button', class: ['k-novel-option', toneNames.includes(tone) ? `k-${tone}` : 'k-primary'],
+          key: option.value, disabled: option.disabled, onClick: () => emit('select', option.value)
+        }, option.label)
+      }))
   }
 }

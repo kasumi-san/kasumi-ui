@@ -37,7 +37,8 @@
 .k-warning { --tone: var(--k-warning); }
 .k-danger { --tone: var(--k-danger); }
 .k-info { --tone: var(--k-info); }
-.k-dark { --tone: var(--k-ink); }
+.k-primary, .k-success, .k-warning, .k-danger, .k-info { --on-tone: white; }
+.k-dark { --tone: var(--k-ink); --on-tone: var(--k-surface); }
 .k-small { --font: 12px; --height: 30px; }
 .k-large { --font: 16px; --height: 44px; }
 /* 未指定动效时跟随系统；显式设置优先于媒体查询。 */

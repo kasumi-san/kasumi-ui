@@ -37,7 +37,7 @@
 .k-tooltip [role=tooltip].is-light { background: var(--k-surface); color: var(--k-text); border: 1px solid var(--k-line); box-shadow: var(--k-shadow); }
 .k-alert > div { flex: 1; }
 .k-alert strong { display: block; margin-bottom: 4px; }
-.k-alert.is-solid { background: var(--tone); color: white; }
+.k-alert.is-solid { background: var(--tone); color: var(--on-tone, white); }
 .k-loading { position: relative; width: 100%; }
 .k-loading:not(.has-content) { height: 100%; display: grid; }
 .k-loading-mask {
