@@ -34,6 +34,20 @@ KRadioGroup 和 KCheckboxGroup 传入与 KSelect 相同的 `options`，共享组
 
 ## 输入与滑动
 
+### 选择器和评分
+
+- KDatePicker 双向绑定本地 `YYYY-MM-DD`，min/max 为同格式的包含端点边界；disabledDate(Date) 返回 true 时不可选。按本地年月日生成周一开始的六周网格，不依赖 UTC 转换。
+- KTimePicker 绑定 `HH:mm` 或启用 seconds 后的 `HH:mm:ss`。step 为正整数分钟间距，min/max 为同格式边界；点确定才提交。KColorPicker 绑定 `#RRGGBB`，colors 提供预设。三类选择器均支持 placeholder、size、disabled、clearable，清空为空字符串；change 回传新值。
+- KRate 绑定整数，默认 max=5，可传 icon、disabled、showScore、clearable；重复点击选中项可清空至 0。
+- KTransfer 的 data 为 `{key,label,disabled?}[]`，v-model 为右栏键数组。filterable 启用过滤，titles 为左右标题，change 返回 `(keys,direction,movedKeys)`。只移动当前可见且可用的勾选项。
+- KTree 的 data 使用 `{id,label,children?,disabled?}`，nodeKey 默认 id，要求键全局唯一。showCheckbox 时 v-model 绑定全选键数组，以叶子键汇总父项；check 发送全选和半选键。checkStrictly 关闭联动。filter 按标签匹配并保留祖先。展开使用 defaultExpandAll 或 v-model:expandedKeys。
+
+### 文件上传
+
+`<k-upload action="/api/files" name="file" multiple drag :limit="3" accept="image/*"/>` 默认自动以 multipart/form-data POST 到 action，2xx 视为成功，响应为文本。没有 action 和 httpRequest 时只选择文件。maxSize 按单文件字节限制；change 传 File[]，超限触发 exceed，校验或网络错误触发 error(error,file)。客户端 accept 仅用于筛选，服务端负责实际校验。
+
+beforeUpload(file) 可异步返回 false 拒绝发送。httpRequest({file,name,action,signal,onProgress}) 可替代默认请求，返回 Promise，调用 onProgress(0–100) 上报进度；success 传响应和文件。autoUpload=false 时用 ref.submit() 启动；abort() 中止队列，clearFiles() 清空，卸载自动中止。
+
 - KInput、KTextarea 绑定字符串，原生属性与输入事件传给内部控件，class 和 style 放在外层。`prefixIcon`、`suffixIcon` 使用图标名，`clearable` 清空时发出 clear，`showCount` 配合 `maxlength` 显示计数。
 - KInputNumber 绑定数字。点击加减或提交输入后按 `precision`（0–20，默认 10）舍入，再限制在 `min` 和 `max` 之间。`step` 默认 1，上下限默认不限制。
 - KSlider 绑定数值，可传 `tone`、`min`、`max` 和原生 `step`，范围默认 0–100。

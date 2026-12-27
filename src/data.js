@@ -1,6 +1,7 @@
 import { h } from 'vue'
 
 export { KTable, KTableColumn } from './table.js'
+export { KTree } from './tree.js'
 
 export const KProgress = {
   props: { value: Number, tone: String, height: Number, indeterminate: Boolean, type: String, showText: Boolean, width: Number },

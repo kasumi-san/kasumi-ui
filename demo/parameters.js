@@ -13,6 +13,13 @@ export const parameterColumns = [
 ]
 
 export const parameters = {
+  date: [['v-model / min / max', 'YYYY-MM-DD', '本地日期及可选范围'], ['disabledDate', 'function', '返回 true 时禁用当天'], ['clearable', 'boolean', '允许清除']],
+  time: [['v-model', 'HH:mm 或 HH:mm:ss', '时间字符串'], ['step', 'number', '分钟步长'], ['seconds', 'boolean', '显示秒列']],
+  colorpicker: [['v-model', '#RRGGBB', '六位十六进制颜色'], ['colors', 'string[]', '预设色板']],
+  rate: [['max', 'number', '默认 5 星'], ['icon', 'string', '评分图标'], ['showScore / clearable', 'boolean', '显示分值或再次点击清空']],
+  transfer: [['data', '{ key, label, disabled? }[]', '全部项目'], ['v-model', 'array', '右侧项目键'], ['filterable', 'boolean', '双栏独立过滤']],
+  upload: [['action / httpRequest', 'string / function', '上传地址或异步发送函数'], ['accept / limit / maxSize', 'string / number / number', '类型、数量、单文件字节上限'], ['multiple / drag / autoUpload', 'boolean', '多文件、拖放、自动上传'], ['submit / abort / clearFiles', 'method', '提交、中止、清空']],
+  tree: [['data / nodeKey', 'array / string', '嵌套数据与唯一键名'], ['showCheckbox / checkStrictly', 'boolean', '复选和独立勾选'], ['filter', 'string', '匹配标签并保留父节点'], ['v-model / expandedKeys', 'array', '勾选键与展开键']],
   message: [['message / tone', 'string', '正文和状态色'], ['duration', 'number', '毫秒，0 表示常驻'], ['closeAll()', 'method', '关闭全部消息']],
   notification: [['title / message', 'string', '标题与正文'], ['position', 'top-left / top-right / bottom-left / bottom-right', '通知位置'], ['duration', 'number', '毫秒，默认 4500']],
   messagebox: [['alert / confirm / prompt', 'Promise', '接收正文、标题和配置；取消时拒绝']],

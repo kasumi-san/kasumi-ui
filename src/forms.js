@@ -3,6 +3,9 @@ import { reducedMotion } from './motion.js'
 import { KIcon } from './icons.js'
 export { KSelect, KOption } from './select.js'
 export { KForm, KFormItem, validateRules } from './form.js'
+export { KDatePicker, KTimePicker, KColorPicker, KRate } from './pickers.js'
+export { KUpload } from './upload.js'
+export { KTransfer } from './transfer.js'
 
 const scalar = [String, Number, Boolean]
 const model = { modelValue: { type: scalar, default: null }, disabled: Boolean, size: String }

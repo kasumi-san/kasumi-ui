@@ -133,6 +133,46 @@ const basic = [
 ]
 
 const forms = [
+  example('date', '日期选择', 'DatePicker', `
+  <k-space>
+    <k-date-picker v-model="date" clearable/>
+    <k-date-picker v-model="weekday" :disabled-date="d => [0, 6].includes(d.getDay())" placeholder="仅工作日"/>
+    <k-date-picker disabled placeholder="不可选"/>
+  </k-space>`, function dates() {
+    const date = ref('')
+    const weekday = ref('')
+    return { date, weekday }
+  }, 'table'),
+  example('time', '时间选择', 'TimePicker', `
+  <k-space><k-time-picker v-model="time" clearable :step="5"/><k-time-picker v-model="precise" seconds/></k-space>`, function times() {
+    const time = ref('09:30')
+    const precise = ref('12:00:00')
+    return { time, precise }
+  }, 'radio'),
+  example('colorpicker', '颜色选择', 'ColorPicker', `
+  <k-space><k-color-picker v-model="color" clearable/><k-icon name="heart" :color="color" :size="28"/></k-space>`, function colorsDemo() {
+    const color = ref('#397afa')
+    return { color }
+  }, 'color'),
+  example('rate', '评分', 'Rate', `
+  <k-space vertical><k-rate v-model="value" clearable show-score/><k-rate :model-value="value" icon="heart" disabled/></k-space>`, function rateDemo() {
+    const value = ref(3)
+    return { value }
+  }, 'star'),
+  example('upload', '上传', 'Upload', `
+  <k-upload drag multiple accept="image/*" :limit="3" :max-size="5242880" :auto-upload="false"
+    @error="error => status = error.message" @exceed="status = '最多 3 张图片'" @change="files => status = '已选择 ' + files.length + ' 张图片'">
+    选择图片<template #tip><k-text tone="info">本地选择演示 · 最多 3 张，每张 5MB · {{ status }}</k-text></template>
+  </k-upload>`, function uploadDemo() {
+    const status = ref('尚未选择')
+    return { status }
+  }, 'download'),
+  example('transfer', '穿梭框', 'Transfer', `
+  <k-transfer v-model="selected" :data="data" filterable :titles="['全部花卉','我的花园']"/>`, function transferDemo() {
+    const selected = ref([1, 3])
+    const data = ['樱花','绣球','百合','玫瑰','雏菊','风铃草','桃花'].map((label, key) => ({ label, key, disabled: key === 4 }))
+    return { selected, data }
+  }, 'arrow'),
   example('form', '表单', 'Form', `
   <k-form :model="model" :rules="rules" label-width="68px" @submit="result = '校验通过'" @invalid="result = ''">
     <k-form-item label="昵称" prop="name" for="nickname">
@@ -256,6 +296,20 @@ const forms = [
 ]
 
 const data = [
+  example('tree', '树形控件', 'Tree', `
+  <k-space vertical>
+    <k-input v-model="filter" placeholder="搜索节点" prefix-icon="search" clearable/>
+    <k-tree v-model="keys" :data="data" :filter="filter" show-checkbox default-expand-all/>
+    <k-text tone="info">已选键：{{ keys.join('、') || '无' }}</k-text>
+  </k-space>`, function treeDemo() {
+    const filter = ref('')
+    const keys = ref([2])
+    const data = [
+      { id: 1, label: '基础组件', children: [{ id: 2, label: '按钮' }, { id: 3, label: '标签' }] },
+      { id: 4, label: '表单组件', children: [{ id: 5, label: '输入框' }, { id: 6, label: '选择器' }, { id: 7, label: '禁用项', disabled: true }] }
+    ]
+    return { keys, data, filter }
+  }, 'menu'),
   example('table', '表格', 'Table', `
   <k-space vertical>
   <k-space>

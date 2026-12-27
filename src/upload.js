@@ -1,0 +1,128 @@
+import { h, ref, onBeforeUnmount, TransitionGroup } from 'vue'
+import { KButton } from './basic.js'
+
+/** 输入文件及逗号分隔的扩展名或 MIME 类型，返回是否符合约束。 */
+export function accepts(file, accept) {
+  if (!accept) return true
+  return accept.toLowerCase().split(',').some(part => {
+    const filter = part.trim()
+    if (filter.startsWith('.')) return file.name.toLowerCase().endsWith(filter)
+    return filter.endsWith('/*') ? file.type.startsWith(filter.slice(0, -1)) : file.type === filter
+  })
+}
+
+/** 使用表单请求上传一个文件，根据取消信号中止，返回响应文本。 */
+function send({ file, name, action, signal, onProgress }) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    const body = new FormData()
+    body.append(name, file)
+    xhr.open('POST', action)
+    xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(Math.round(e.loaded * 100 / e.total)) }
+    xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve(xhr.responseText) : reject(new Error(`HTTP ${xhr.status}`))
+    xhr.onerror = () => reject(new Error('网络连接失败'))
+    xhr.onabort = () => reject(new Error('上传已取消'))
+    signal.addEventListener('abort', () => xhr.abort(), { once: true })
+    xhr.send(body)
+  })
+}
+
+export const KUpload = {
+  props: {
+    action: String, name: { type: String, default: 'file' }, accept: String, multiple: Boolean, drag: Boolean,
+    limit: Number, maxSize: Number, disabled: Boolean, autoUpload: { type: Boolean, default: true },
+    beforeUpload: Function, httpRequest: Function
+  },
+  emits: ['change', 'remove', 'success', 'error', 'progress', 'exceed'],
+  /** 管理文件队列、校验、上传和中止，返回可拖放的文件控件。 */
+  setup(props, { slots, emit, expose }) {
+    const input = ref(null)
+    const list = ref([])
+    const over = ref(false)
+    const requests = new Map()
+    let uid = 0
+    /** 上传一个队列项，将结果与进度发送给调用方。 */
+    async function upload(item) {
+      if (props.disabled || (!props.action && !props.httpRequest) || requests.has(item.id) || item.status === '完成') return
+      const controller = new AbortController()
+      requests.set(item.id, controller)
+      const signal = controller.signal
+      item.status = '上传中'
+      item.percent = 0
+      try {
+        if (props.beforeUpload && await props.beforeUpload(item.file) === false) throw new Error('文件未通过校验')
+        if (signal.aborted) return
+        const response = await (props.httpRequest ?? send)({
+          file: item.file, name: props.name, action: props.action, signal,
+          onProgress: percent => {
+            if (!signal.aborted && item.status === '上传中') {
+              item.percent = Math.max(0, Math.min(100, percent))
+              emit('progress', item.percent, item.file)
+            }
+          }
+        })
+        if (signal.aborted) return
+        item.status = '完成'
+        item.percent = 100
+        emit('success', response, item.file)
+      } catch (error) {
+        if (signal.aborted) return
+        item.status = '失败'
+        emit('error', error, item.file)
+      } finally {
+        if (requests.get(item.id) === controller) requests.delete(item.id)
+      }
+    }
+    /** 校验文件列表并加入队列，不符合约束时发出事件。 */
+    function add(files) {
+      if (props.disabled) return
+      for (const file of Array.from(files).slice(0, props.multiple ? files.length : 1)) {
+        if (props.limit && list.value.length >= props.limit) { emit('exceed', file); break }
+        if (!accepts(file, props.accept) || (props.maxSize && file.size > props.maxSize)) {
+          emit('error', new Error('文件类型或大小不符合要求'), file)
+          continue
+        }
+        list.value.push({ id: ++uid, file, percent: 0, status: '待上传' })
+        emit('change', list.value.map(row => row.file))
+        if (props.autoUpload) upload(list.value.at(-1))
+      }
+    }
+    /** 取消指定项或整个队列的上传，无返回值。 */
+    function abort(target) {
+      for (const item of list.value) {
+        if (target && item !== target) continue
+        requests.get(item.id)?.abort()
+        requests.delete(item.id)
+        if (item.status === '上传中') item.status = '待上传'
+      }
+    }
+    /** 移除指定队列项并通知当前文件列表。 */
+    function remove(item) {
+      abort(item)
+      list.value = list.value.filter(row => row !== item)
+      emit('remove', item.file)
+      emit('change', list.value.map(row => row.file))
+    }
+    expose({ submit: () => Promise.all(list.value.map(upload)), abort, clearFiles: () => list.value.forEach(remove) })
+    onBeforeUnmount(() => abort())
+    return () => h('div', { class: 'k-upload' }, [
+      h('input', {
+        ref: input, type: 'file', hidden: true, accept: props.accept, multiple: props.multiple, disabled: props.disabled,
+        onChange: event => { add(event.target.files); event.target.value = '' }
+      }),
+      h('div', {
+        class: { 'k-drop': props.drag, 'is-over': over.value },
+        onDragover: event => { event.preventDefault(); over.value = props.drag && !props.disabled },
+        onDragleave: () => { over.value = false },
+        onDrop: event => { event.preventDefault(); over.value = false; if (props.drag) add(event.dataTransfer.files) }
+      }, [h(KButton, { disabled: props.disabled, tone: 'primary', onClick: () => input.value.click() }, () => slots.default?.() ?? '选择文件'),
+        props.drag && h('span', '或将文件拖至此处')]),
+      slots.tip?.(),
+      h(TransitionGroup, { tag: 'div', name: 'k-slide' }, () => list.value.map(item => h('div', { key: item.id, class: 'k-file' }, [
+        h('span', item.file.name), h('small', item.status === '上传中' ? `${item.percent}%` : item.status),
+        item.status === '失败' && h('button', { type: 'button', class: 'k-action', disabled: props.disabled, onClick: () => upload(item) }, '重试'),
+        h('button', { type: 'button', class: 'k-action', disabled: props.disabled, onClick: () => remove(item) }, '移除')
+      ])))
+    ])
+  }
+}

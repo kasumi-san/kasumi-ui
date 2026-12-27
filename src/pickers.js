@@ -1,0 +1,159 @@
+import { computed, h, ref } from 'vue'
+import { Floating } from './floating.js'
+import { KButton } from './basic.js'
+import { KIcon } from './icons.js'
+
+const props = { modelValue: String, disabled: Boolean, clearable: Boolean, placeholder: String, size: String }
+const emits = ['update:modelValue', 'change', 'clear']
+
+/** 将本地日期转为不受时区换日影响的日历字符串。 */
+export function dateKey(date) {
+  return [date.getFullYear().toString().padStart(4, '0'), pad(date.getMonth() + 1), pad(date.getDate())].join('-')
+}
+
+/** 将数字补齐两位，返回字符串。 */
+function pad(number) { return String(number).padStart(2, '0') }
+
+/** 根据当月任意日期生成从周一开始的六周日历。 */
+export function calendarDays(date) {
+  const first = new Date(date.getFullYear(), date.getMonth(), 1)
+  const offset = (first.getDay() + 6) % 7
+  return Array.from({ length: 42 }, (_, i) => new Date(first.getFullYear(), first.getMonth(), i + 1 - offset))
+}
+
+/** 根据选择器属性、图标、提示和弹层内容返回触发器及通用选择逻辑。 */
+function picker(config, emit, icon, placeholder, content, onShow) {
+  const open = ref(false)
+  /** 确认新值并关闭面板，无返回值。 */
+  function commit(value) {
+    emit('update:modelValue', value)
+    emit('change', value)
+    if (!value) emit('clear')
+    open.value = false
+  }
+  return () => h('span', { class: 'k-picker' }, [
+    h(Floating, {
+      modelValue: open.value, disabled: config.disabled, onShow,
+      'onUpdate:modelValue': value => { open.value = value }
+    }, {
+      reference: () => h(KButton, { disabled: config.disabled, size: config.size }, () => [
+        icon === 'color' ? h('i', { class: 'k-swatch', style: { background: config.modelValue } }) : h(KIcon, { name: icon, size: 16 }),
+        config.modelValue || config.placeholder || placeholder, h(KIcon, { name: 'down', size: 14 })
+      ]),
+      default: () => content(commit)
+    }),
+    config.clearable && config.modelValue && h('button', {
+      type: 'button', class: 'k-remove', disabled: config.disabled, 'aria-label': '清空', onClick: () => commit('')
+    }, '×')
+  ])
+}
+
+export const KDatePicker = {
+  props: { ...props, min: String, max: String, disabledDate: Function }, emits,
+  /** 从日期字符串、范围及禁用函数生成可跨年切换的日历。 */
+  setup(config, { emit }) {
+    const month = ref(new Date())
+    const days = computed(() => calendarDays(month.value))
+    /** 根据上下界及回调判断日期是否不可选。 */
+    function blocked(date) {
+      const key = dateKey(date)
+      return key < config.min || key > config.max || config.disabledDate?.(date)
+    }
+    /** 根据月份增量返回翻页按钮。 */
+    function shift(amount, label) {
+      return h('button', {
+        type: 'button', 'aria-label': label,
+        onClick: () => { month.value = new Date(month.value.getFullYear(), month.value.getMonth() + amount, 1) }
+      }, ({ '-12': '«', '-1': '‹', 1: '›', 12: '»' })[amount])
+    }
+    return picker(config, emit, 'table', '选择日期', commit => h('div', { class: 'k-calendar' }, [
+      h('div', { class: 'k-calendar-head' }, [shift(-12, '上一年'), shift(-1, '上个月'),
+        h('b', dateKey(month.value).slice(0, 7)), shift(1, '下个月'), shift(12, '下一年')]),
+      h('div', { class: 'k-days', key: dateKey(month.value) }, [
+        ...Array.from('一二三四五六日', label => h('small', label)),
+        ...days.value.map(date => {
+          const value = dateKey(date)
+          return h('button', {
+            type: 'button', title: value, 'aria-label': value, disabled: blocked(date), 'aria-pressed': config.modelValue === value,
+            class: { outside: date.getMonth() !== month.value.getMonth(), today: value === dateKey(new Date()) },
+            onClick: () => commit(value)
+          }, date.getDate())
+        })
+      ]),
+      h('button', { type: 'button', class: 'k-action', disabled: blocked(new Date()), onClick: () => commit(dateKey(new Date())) }, '今天')
+    ]), () => {
+      const current = new Date(`${config.modelValue}T12:00:00`)
+      month.value = Number.isNaN(current.getTime()) ? new Date() : current
+    })
+  }
+}
+
+export const KTimePicker = {
+  props: { ...props, seconds: Boolean, step: { type: Number, default: 1 }, min: String, max: String }, emits,
+  /** 按时、分和可选秒生成滚动列表，确认后输出时间字符串。 */
+  setup(config, { emit }) {
+    const parts = ref([0, 0, 0])
+    const value = computed(() => parts.value.slice(0, config.seconds ? 3 : 2).map(pad).join(':'))
+    return picker(config, emit, 'radio', '选择时间', commit => [
+      h('div', { class: 'k-time' }, ['时', '分', '秒'].slice(0, config.seconds ? 3 : 2).map((label, index) =>
+        h('div', [h('b', label), h('div', Array.from({ length: index ? 60 : 24 }, (_, n) => {
+          if (index === 1 && n % Math.max(1, config.step)) return null
+          return h('button', {
+            type: 'button', 'aria-pressed': parts.value[index] === n,
+            onClick: () => { parts.value[index] = n }
+          }, pad(n))
+        }))])
+      )),
+      h('div', { class: 'k-confirm-actions' }, [value.value, h(KButton, {
+        tone: 'primary', size: 'small', disabled: value.value < config.min || value.value > config.max,
+        onClick: () => commit(value.value)
+      }, () => '确定')])
+    ], () => {
+      const values = (config.modelValue || '').split(':').map(Number)
+      parts.value = [0, 1, 2].map(i => values[i] || 0)
+      parts.value[1] -= parts.value[1] % Math.max(1, config.step)
+    })
+  }
+}
+
+export const KColorPicker = {
+  props: { ...props, colors: { type: Array, default: () => ['#397afa', '#f3619e', '#ef7126', '#139c60', '#8355de', '#20293c'] } }, emits,
+  /** 接受预设列表和 HEX 值，返回预设、原生拾色和手工输入组合面板。 */
+  setup(config, { emit }) {
+    const color = ref('#397afa')
+    const valid = computed(() => /^#[0-9a-f]{6}$/i.test(color.value))
+    return picker(config, emit, 'color', '选择颜色', commit => [
+      h('div', { class: 'k-swatches' }, config.colors.map(value => h('button', {
+        type: 'button', title: value, 'aria-label': value, style: { background: value }, onClick: () => commit(value)
+      }))),
+      h('div', { class: 'k-color-edit' }, [
+        h('input', { type: 'color', 'aria-label': '自定义颜色', value: valid.value ? color.value : '#000000', onInput: e => { color.value = e.target.value } }),
+        h('input', { 'aria-label': 'HEX', maxlength: 7, value: color.value, onInput: e => { color.value = e.target.value } }),
+        h(KButton, { disabled: !valid.value, size: 'small', tone: 'primary', onClick: () => commit(color.value) }, () => '确定')
+      ])
+    ], () => { color.value = config.modelValue || '#397afa' })
+  }
+}
+
+export const KRate = {
+  props: { modelValue: Number, max: { type: Number, default: 5 }, icon: String, disabled: Boolean, clearable: Boolean, showScore: Boolean },
+  emits,
+  /** 根据评分和悬浮值渲染星级按钮，点击后提交整数分数。 */
+  setup(config, { emit }) {
+    const hover = ref(0)
+    return () => h('div', { class: 'k-rate', onMouseleave: () => { hover.value = 0 } }, [
+      ...Array.from({ length: config.max }, (_, i) => h('button', {
+        type: 'button', disabled: config.disabled, 'aria-label': `${i + 1} 分`, 'aria-pressed': config.modelValue === i + 1,
+        class: { filled: i < (hover.value || config.modelValue) },
+        onMouseenter: () => { if (!config.disabled) hover.value = i + 1 },
+        onClick: () => {
+          const value = config.clearable && config.modelValue === i + 1 ? 0 : i + 1
+          emit('update:modelValue', value)
+          emit('change', value)
+          hover.value = 0
+        }
+      }, h(KIcon, { name: config.icon || 'star', size: 22 }))),
+      config.showScore && h('span', `${hover.value || config.modelValue || 0} 分`)
+    ])
+  }
+}
