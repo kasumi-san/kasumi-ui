@@ -24,6 +24,7 @@ export const KScrollbar = {
   props: {
     height: [String, Number], maxHeight: [String, Number], always: Boolean, tone: String, horizontalWheel: Boolean,
     showStar: { type: Boolean, default: true },
+    striped: Boolean,
     size: { type: Number, default: 10 }, minSize: { type: Number, default: 28 },
     label: { type: String, default: '滚动区域' }
   },
@@ -170,7 +171,7 @@ export const KScrollbar = {
         key: axis.key, ref: el => { axis.track = el }, class: `k-track k-track-${axis.key}`, 'aria-hidden': true,
         onPointerdown: event => start(event, axis), onPointermove: move,
         onLostpointercapture: stop, onPointercancel: stop, onWheel: event => wheel(event, axis)
-      }, h('div', { ref: el => { axis.thumb = el }, class: ['k-thumb', { 'has-star': props.showStar }] })))
+      }, h('div', { ref: el => { axis.thumb = el }, class: ['k-thumb', { 'has-star': props.showStar, 'is-striped': props.striped }] })))
     ])
   }
 }

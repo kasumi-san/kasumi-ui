@@ -49,6 +49,7 @@ export const parameters = {
   ],
   scrollbar: [tone, ['height / maxHeight', 'number / string', '视口高度或最大高度，数值单位 px'],
     ['showStar', 'boolean', '显示滑块中央的星芒装饰，默认 true'],
+    ['striped', 'boolean', '显示横纵滑块斜纹，默认 false'],
     ['size / minSize', 'number', '轨道粗细与滑块最小长度，默认 10 / 28px'], ['always', 'boolean', '有溢出时保持轨道可见'],
     ['horizontalWheel', 'boolean', '只有横向溢出时允许用纵向滚轮横移'], ['label', 'string', '滚动区的无障碍名称'],
     ['@scroll', 'event', '回传 scrollTop 与 scrollLeft'], ['scrollTo / setScrollTop / setScrollLeft', 'method', '按坐标或单轴定位'],

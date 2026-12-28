@@ -8,11 +8,12 @@ export default [
       <k-text bold>纵向滚动</k-text>
       <k-switch v-model="always" size="small">常显滑块</k-switch>
       <k-switch v-model="showStar" size="small">星芒装饰</k-switch>
+      <k-switch v-model="striped" size="small">滑块斜纹</k-switch>
       <k-button size="small" @click="list.scrollTo({ top: 0, behavior: 'smooth' })">回到顶部</k-button>
       <k-button size="small" @click="list.setScrollTop(list.wrapRef.scrollHeight)">移至底部</k-button>
       <k-text tone="info" size="small">{{ offset }} px</k-text>
     </k-space>
-    <k-scrollbar ref="list" :height="196" :always="always" :show-star="showStar" label="星空日记" @scroll="offset = Math.round($event.scrollTop)">
+    <k-scrollbar ref="list" :height="196" :always="always" :show-star="showStar" :striped="striped" label="星空日记" @scroll="offset = Math.round($event.scrollTop)">
       <k-space vertical :gap="8">
         <div v-for="(name, index) in diary" :key="name" class="diary-row">
           <k-icon :name="index % 2 ? 'moon' : 'star'" :size="16"/>
@@ -21,7 +22,7 @@ export default [
       </k-space>
     </k-scrollbar>
     <k-text bold>横向滚动</k-text>
-    <k-scrollbar always horizontal-wheel :show-star="showStar" :size="12" label="主题画廊">
+    <k-scrollbar always horizontal-wheel :show-star="showStar" :striped="striped" :size="12" label="主题画廊">
       <div class="scroll-gallery" style="display:flex; width:max-content; gap:12px">
         <template v-for="round in 2" :key="round">
           <img v-for="color in ['blue','pink','orange','green']" :key="color" loading="lazy" decoding="async"
@@ -34,7 +35,7 @@ export default [
       <k-button size="small" :disabled="rows <= 1" @click="rows--">减少</k-button>
       <k-button size="small" tone="primary" @click="rows++">增加</k-button>
     </k-space>
-    <k-scrollbar :max-height="120" :show-star="showStar" tone="success" always label="动态列表">
+    <k-scrollbar :max-height="120" :show-star="showStar" :striped="striped" tone="success" always label="动态列表">
       <div v-for="n in rows" :key="n" class="diary-row">第 {{ n }} 条记录</div>
     </k-scrollbar>
   </k-space>`, model),

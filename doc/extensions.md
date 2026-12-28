@@ -20,10 +20,10 @@
 ```
 
 - `height`、`maxHeight` 支持数字像素或 CSS 长度。横向内容可设置 `width:max-content`，超出视口时自动出现对应轴。无溢出时不显示轨道；`always` 默认 false，悬停、聚焦、滚动或拖动时可见。`label` 是滚动区无障碍名称。
-- `showStar` 默认为 true。设置 `:show-star="false"` 可隐藏当前滚动区横、纵滑块中央的星芒，保留渐变和斜纹。
+- `striped` 默认关闭，使用 `<k-scrollbar striped>` 可为横、纵滑块添加斜纹。中央星芒由 `showStar` 独立控制，默认显示，设置 `:show-star="false"` 可隐藏。
 - 滑块默认跟随主题，`tone` 可指定状态色。`size` 为轨道粗细（默认 10px，最小 6px），`minSize` 为滑块最小长度（默认 28px，短轨道最多占 90%）。可直接拖动或点击轨道定位。`horizontalWheel` 仅在纯横向溢出时将纵向滚轮转换为横移，抵达边界后允许页面继续滚动。
 - `scroll` 事件返回 `{ scrollTop, scrollLeft }`。通过组件 ref 可调用 `scrollTo(left, top)`、`scrollTo({ top, left, behavior: 'smooth' })`、`setScrollTop(top)`、`setScrollLeft(left)`；减少动画模式下立即定位。`wrapRef` 为原生视口；视口与内容变化由 ResizeObserver 和 MutationObserver 触发重算，特殊布局可手动调用 `update()`。
-- 浏览器原生视口负责触控、焦点、键盘和滚轮，自绘轨道只映射滚动比例。系统强制颜色模式使用原生滚动条。仅需为普通溢出容器换肤时加 `class="k-scroll-style"` 即可；原生滚动条的纹理支持取决于浏览器。
+- 浏览器原生视口负责触控、焦点、键盘和滚轮，自绘轨道只映射滚动比例。系统强制颜色模式使用原生滚动条。仅需为普通溢出容器换肤时加 `class="k-scroll-style"` 即可；原生皮肤默认无斜纹，在该容器上添加 `data-k-striped` 属性可启用，需浏览器支持 `::-webkit-scrollbar-thumb`。
 
 ## 数据展示（data）
 
