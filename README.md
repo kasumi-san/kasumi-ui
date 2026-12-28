@@ -16,8 +16,6 @@ Kasumi UI 是 Vue 3.5 组件库，包含按钮、表单、表格等基础组件�
 npm install @kasumi-san/kasumi-ui
 ```
 
-**需要图表？** npm 发布的 `0.1.2` 不含图表。使用包含 `charts` 入口的版本；如果还没发布，请在本仓库执行 `npm pack`，把生成的 `.tgz` 复制到你的 Vue 项目，用 `npm install ./实际文件名.tgz` 代替上面的安装命令。安装后可执行 `node -p "require.resolve('@kasumi-san/kasumi-ui/charts')"` 检查，输出应指向 `src/charts.js`。
-
 ### 2. 注册组件（`src/main.js`）
 
 ```js

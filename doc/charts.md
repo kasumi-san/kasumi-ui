@@ -5,7 +5,7 @@
 ## 第一张图
 
 1. 准备一个 Vue 3.5 项目。若还没有，用 `npm create vite@latest my-dashboard -- --template vue` 创建，进入 `my-dashboard` 后运行 `npm install`。
-2. 按 [README 安装说明](../README.md#快速开始) 安装带图表的 Kasumi UI。**npm 发布的 `0.1.2` 不含图表**，当前源码可用 `npm pack` 生成本地安装包。本模块不需要 ECharts 或其他绘图库。
+2. 在项目根目录执行 `npm install @kasumi-san/kasumi-ui`。图表已内置，无需额外安装绘图库。
 3. 将下面的内容保存为 `src/App.vue`，启动 `npm run dev`。使用已有项目时，也可另存为 `Visits.vue` 并在页面中引入。
 
 ```vue
@@ -198,7 +198,7 @@ SVG 使用实际布局尺寸，复制最终图元（包含标题、图例、文�
 
 | 现象 | 先检查这里 |
 |---|---|
-| 构建报找不到 `/charts` | 在使用方项目执行 `node -p "require.resolve('@kasumi-san/kasumi-ui/charts')"`。若缺少 `src/charts.js`，先安装包含图表的包。不要另装名为 `charts` 的包。 |
+| 构建报找不到 `/charts` | 确认已在当前项目安装 `@kasumi-san/kasumi-ui`，导入路径为 `@kasumi-san/kasumi-ui/charts`。`charts` 是包内入口，无需单独安装。 |
 | 控制台提示无法解析 `KLineChart` | 仅 `.use(Kasumi)` 不够。局部命名导入，或在 `mount` 前 `.use(Charts)`。 |
 | 图表看起来只有一小块或缺色 | 核对主样式和图表样式；先用 `:height="300"` 验证。`height="100%"` 要求外层有明确高度。 |
 | 显示暂无数据或线条断开 | 检查 `:series` 和 `:data` 是否传反、是否传了数字字符串、`categories` 是否为空。雷达图每组至少三维且不能缺值，饼环总和须大于 0。 |
