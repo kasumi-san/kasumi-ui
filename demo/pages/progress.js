@@ -6,6 +6,9 @@ export default [
   <k-space vertical>
     <k-space><k-progress type="circle" :value="percent" show-text/><k-input-number v-model="percent" :min="0" :max="100" :step="10"/></k-space>
     <k-progress :value="percent" show-text striped/>
+    <k-progress type="petal" :value="percent" show-text tone="danger"/>
+    <k-progress type="diamond" :value="percent" show-text/>
+    <k-progress type="sparkle" :value="percent" show-text tone="warning"/>
     <k-progress v-for="(tone,i) in ['primary','success','warning','danger']" :key="tone"
       :value="90 - i * 15" :height="6 + i * 2" :tone="tone" :aria-label="tone"/>
   </k-space>`, model),

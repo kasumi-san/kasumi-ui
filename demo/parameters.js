@@ -48,9 +48,20 @@ function chartRows(kind) {
 }
 
 export const parameters = {
+  anime: [
+    ['KNovelStory', 'lines / v-model / saveKey / @end', '剧情列表、当前行、可选本地存档键和结束事件'],
+    ['KBackground', 'pattern / particles / animated / intensity', '背景图案、粒子、动画开关、0 到 1 的浓度'],
+    ['KDecoration', 'type / size', '图案与像素大小'],
+    ['KCharacter / KMascot', 'src / name', '立绘地址与替代文本；看板娘支持 lines 与 v-model 台词索引'],
+    ['KStatusBar / KAffinity', 'value / max / label', '当前进度、上限和说明'],
+    ['KQuest / KReward / KDailyCheckIn', 'title / done / disabled / @claim', '业务侧确认后更新完成状态'],
+    ['KCharacterSelect / KChapter / KSkillTree', 'options / v-model', '选项含 label、value、可选 src 与 disabled'],
+    ['KClickEffect / KCursorEffect', 'type', 'sparkle 或 sakura；挂载后全页面生效']
+  ],
   'line-chart': chartRows('line'), 'bar-chart': chartRows('bar'), 'area-chart': chartRows('area'),
   'pie-chart': chartRows('pie'), 'donut-chart': chartRows('donut'), 'radar-chart': chartRows('radar'), sparkline: chartRows('spark'),
   heading: [
+    ['index / subtitle / decoration', 'string', '编号、副标题和标记 diamond / slash'],
     ['level', '1 / 2 / 3 / 4 / 5 / 6', '对应原生 h1 至 h6，默认 2，非法值回退到 2'],
     ['tone', tone[1], '竖线颜色，默认 primary，文字保持正文标题色'],
     ['marker', 'boolean', '显示左侧竖线，默认 true'],
@@ -153,6 +164,7 @@ export const parameters = {
     ['text', 'string', '图标下方的提示文字'],
     ['#default', 'slot', '加载期间保留并遮罩的内容']],
   button: [size, tone, disabled,
+    ['variant', 'classic / campus / sakura / comic / terminal', '单个按钮的设计风格，tech 等价于 terminal'],
     ['plain / text', 'boolean', '朴素或文字样式'], ['circle / round', 'boolean', '圆形或胶囊形按钮'],
     ['icon', 'string', '前置图标名'], ['loading', 'boolean', '显示加载指示并锁定点击'], ['block', 'boolean', '占满容器宽度']],
   color: [['--k-primary / --k-soft', 'CSS 颜色', '主色与浅色背景'], ['--k-ink / --k-text / --k-muted', 'CSS 颜色', '标题、正文和辅助文本']],
@@ -214,6 +226,7 @@ export const parameters = {
     ['padding', 'number', '内容内边距，单位 px'],
     ['#header / #footer', 'slot', '自定义页眉与页脚']],
   progress: [tone, ['value', '0–100', '当前百分比'],
+    ['type 扩展', 'diamond / petal / sparkle', '十段图案进度，支持部分填充'],
     ['height', 'number', '高度，单位 px'],
     ['indeterminate / striped', 'boolean', '进度未知或流动条纹'],
     ['type / width / showText', 'circle / number / boolean', '圆环、直径和百分比文字']],

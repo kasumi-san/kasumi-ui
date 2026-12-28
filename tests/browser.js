@@ -380,7 +380,38 @@ async function charts() {
 }
 
 document.documentElement.dataset.kMotion = 'reduce'
+/** 验证局部风格、显式变体、故事存档与减少动效，无入参，返回测试任务。 */
+async function anime() {
+  const index = ref(0)
+  await mount(() => h('div', { 'data-k-style': 'campus', 'data-k-intensity': 'high' }, [
+    h(K.KButton, { id: 'inherited' }), h(K.KButton, { variant: 'comic', id: 'explicit' }),
+    h('div', { 'data-k-style': 'classic' }, h(K.KButton, { id: 'plain' })),
+    h(K.KNovelStory, { lines: [{ text: '序章' }, { text: '尾声' }], interval: 0, modelValue: index.value,
+      'onUpdate:modelValue': value => { index.value = value } }), h(K.KClickEffect)
+  ]))
+  check(getComputedStyle(find('#inherited')).clipPath.startsWith('polygon'), '学园按钮继承切角')
+  check(getComputedStyle(find('#explicit')).borderTopWidth === '2px', '漫画变体覆盖学园风格')
+  check(getComputedStyle(find('#plain')).clipPath === 'none', '嵌套经典容器隔离外层风格')
+  const [save, load, history] = host.querySelectorAll('.k-story .k-button')
+  save.click()
+  find('.k-novel-advance').click()
+  history.click()
+  await nextTick()
+  check(index.value === 1 && host.querySelectorAll('.k-story li').length === 2, '剧情推进并回看台词')
+  load.click()
+  await nextTick()
+  check(index.value === 0 && host.querySelectorAll('.k-story li').length === 1, '读档恢复零下标')
+  const root = document.documentElement
+  const mode = root.dataset.kMotion
+  root.dataset.kMotion = 'reduce'
+  find('#inherited').dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, bubbles: true }))
+  check(!document.querySelector('.k-pointer-spark'), '减少动效时不生成点击粒子')
+  if (mode) root.dataset.kMotion = mode
+  else delete root.dataset.kMotion
+}
+
 try {
+  await anime()
   await icons()
   await inputs()
   await forms()

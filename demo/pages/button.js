@@ -14,6 +14,13 @@ export default [
       <k-button tone="info">信息按钮</k-button>
     </k-space>
     <k-space>
+      <span>设计风格</span>
+      <k-button tone="primary" variant="campus">青空学园</k-button>
+      <k-button tone="primary" variant="sakura">樱色物语</k-button>
+      <k-button tone="primary" variant="comic">漫画时刻</k-button>
+      <k-button tone="primary" variant="tech">幻想终端</k-button>
+    </k-space>
+    <k-space>
       <span>朴素按钮</span>
       <k-button plain>默认按钮</k-button>
       <k-button plain tone="primary">主要按钮</k-button>

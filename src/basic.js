@@ -2,6 +2,7 @@ import { h, mergeProps } from 'vue'
 import { KIcon } from './icons.js'
 import { closeControl } from './close.js'
 import { reducedMotion } from './motion.js'
+import { styleNames } from './theme.js'
 export { KButtonGroup, KFrame, KSegmented, KBacktop } from './essentials.js'
 export { KWatermark } from './watermark.js'
 
@@ -31,11 +32,12 @@ function variant({ tone, size }) {
 export const KButton = {
   props: {
     tone: String, size: String, plain: Boolean, loading: Boolean, disabled: Boolean,
-    round: Boolean, circle: Boolean, text: Boolean, block: Boolean, icon: String
+    round: Boolean, circle: Boolean, text: Boolean, block: Boolean, icon: String, variant: String
   },
   /** 读取按钮属性与默认插槽，返回原生按钮。 */
   setup(props, { slots }) {
     return () => h('button', {
+      'data-k-style': props.variant === 'tech' ? 'terminal' : styleNames.includes(props.variant) ? props.variant : undefined,
       class: ['k-button', variant(props), {
         'is-plain': props.plain, 'is-round': props.round, 'is-circle': props.circle,
         'is-text': props.text, 'is-block': props.block
@@ -53,15 +55,17 @@ export const KHeading = {
     level: { type: [Number, String], default: 2 },
     tone: { type: String, default: 'primary' },
     marker: { type: Boolean, default: true },
-    truncate: Boolean
+    truncate: Boolean, subtitle: String, index: [String, Number], decoration: String
   },
   /** 根据标题层级、竖线配置和默认插槽，返回原生标题节点的渲染函数。 */
   setup(props, { slots }) {
     return () => {
       const level = /^[1-6]$/.test(String(props.level)) ? props.level : 2
       return h(`h${level}`, {
+        'data-decoration': props.decoration,
         class: ['k-heading', `k-${props.tone}`, { 'has-marker': props.marker, 'is-truncated': props.truncate }]
-      }, slots.default?.())
+      }, [props.index != null && h('b', { class: 'k-heading-index' }, props.index), slots.default?.(),
+        props.subtitle && h('small', { class: 'k-heading-subtitle' }, props.subtitle)])
     }
   }
 }

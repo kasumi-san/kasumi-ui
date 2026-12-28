@@ -1,5 +1,5 @@
 import { createApp, ref, shallowRef, reactive, computed, watch, nextTick, onMounted } from 'vue'
-import Kasumi, { KIcon, sakuraUrl, setDarkMode, setTheme } from '../src/index.js'
+import Kasumi, { KIcon, sakuraUrl, setDarkMode, setTheme, setStyle, setIntensity } from '../src/index.js'
 import { groups, loadSections } from './catalog.js'
 import { reducedMotion } from '../src/motion.js'
 import Charts from '@kasumi-san/kasumi-ui/charts'
@@ -17,6 +17,7 @@ function routeIndex() {
   return items.findIndex(item => pageUrl(item) === location.pathname.replace(/\/$/, ''))
 }
 const aliases = {
+  anime: 'Background Backdrop Decoration ClickEffect CursorEffect PageTransition Character CharacterCard CharacterSelect AvatarFrame Affinity Level SpeechBubble Mascot Quest Achievement Reward ItemCard Rarity Inventory StatusBar DailyCheckIn Chapter SkillTree Sticker Tape Polaroid Ticket Ribbon Stamp NovelStory 看板娘 粒子 背景 角色 任务 好感度 存档 读档 剧情',
   heading: 'H1 H2 H3 H4 H5 H6 Title',
   'novel-dialog': 'NovelStage 全屏舞台', 'novel-choices': 'NovelStage 全屏舞台 删除确认',
   buttons: 'ButtonGroup', form: 'FormItem', input: 'Textarea', select: 'Option', radio: 'RadioButton RadioGroup',
@@ -27,6 +28,14 @@ const aliases = {
 const root = document.documentElement
 document.querySelector('link[rel="icon"]').href = sakuraUrl
 const theme = ref(setTheme(localStorage.getItem('kasumi-theme')))
+const styles = { campus: '青空学园', sakura: '樱色物语', comic: '漫画时刻', terminal: '幻想终端', classic: '经典' }
+const levels = { low: '轻量', medium: '标准', high: '高浓度' }
+const design = ref(setStyle(localStorage.getItem('kasumi-style') || 'campus'))
+const intensity = ref(setIntensity(localStorage.getItem('kasumi-intensity') || 'high'))
+watch([design, intensity], ([style, level]) => {
+  localStorage.setItem('kasumi-style', setStyle(style))
+  localStorage.setItem('kasumi-intensity', setIntensity(level))
+})
 const dark = ref(localStorage.getItem('kasumi-mode') === 'dark')
 const radius = ref(Number(localStorage.getItem('kasumi-radius') ?? 6))
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -176,7 +185,9 @@ const app = createApp({
     }
     const collapsed = reactive({})
     const themeCode = computed(() => [
-      `import { setTheme, setDarkMode } from '@kasumi-san/kasumi-ui'`,
+      `import { setTheme, setDarkMode, setStyle, setIntensity } from '@kasumi-san/kasumi-ui'`,
+      `setStyle('${design.value}')`,
+      `setIntensity('${intensity.value}')`,
       `setTheme('${theme.value}')`,
       `setDarkMode(${dark.value})`,
       `document.documentElement.style.setProperty('--k-radius', '${radius.value}px')`,
@@ -251,6 +262,7 @@ const app = createApp({
       reveal()
     })
     return {
+      styles, levels, design, intensity, sparks: ref(false), anime: items.find(item => item.id === 'anime'),
       groups, items, collapsed, expanded, current, drawer, sidebar, jump, pageUrl, page, index, category, sections, locate,
       themes, theme, dark, radius, motion, reduced, changeTheme, toggleDark, themeCode, guide, includeCharts, titles,
       panel, query, results, openSearch, copy, notice, source, api, failed, toggleCode

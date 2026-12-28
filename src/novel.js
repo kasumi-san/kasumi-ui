@@ -3,6 +3,64 @@ import { reducedMotion } from './motion.js'
 import { closeControl } from './close.js'
 import { KIcon } from './icons.js'
 import { toneNames } from './theme.js'
+import { KButton } from './basic.js'
+
+export const KNovelStory = {
+  props: { lines: Array, modelValue: Number, saveKey: String, interval: Number },
+  emits: ['update:modelValue', 'end'],
+  /** 将线性剧情、进度与可选存档键组合为可回看的故事播放器。 */
+  setup(props, { emit }) {
+    const history = ref(false)
+    const message = ref('')
+    const checkpoint = ref(null)
+    /** 以当前行号保存或读取同一故事的进度，无返回值。 */
+    function transfer(save, index) {
+      const key = `kasumi:story:${props.saveKey}`
+      try {
+        if (save) {
+          if (props.saveKey) localStorage.setItem(key, String(index))
+          checkpoint.value = index
+          message.value = `已存档 · ${index + 1}`
+          return
+        }
+        const raw = props.saveKey ? localStorage.getItem(key) : checkpoint.value
+        const saved = Number(raw)
+        if (raw == null || !Number.isInteger(saved) || !props.lines?.[saved]) {
+          message.value = '没有可用存档'
+          return
+        }
+        emit('update:modelValue', saved)
+        message.value = `已读档 · ${saved + 1}`
+      } catch {
+        message.value = '浏览器存储不可用'
+      }
+    }
+    return () => {
+      const index = props.modelValue ?? 0
+      const line = props.lines?.[index]
+      if (!line) return null
+      return h('section', { class: 'k-story' }, [
+        h('div', { class: 'k-space' }, [
+          h(KButton, { size: 'small', onClick: () => transfer(true, index) }, () => '存档'),
+          h(KButton, { size: 'small', onClick: () => transfer(false, index) }, () => '读档'),
+          h(KButton, { size: 'small', 'aria-expanded': history.value, onClick: () => { history.value = !history.value } }, () => '历史记录'),
+          h('small', { role: 'status' }, message.value)
+        ]),
+        history.value && h('ol', props.lines.slice(0, index + 1).map((item, i) => h('li', { key: i }, `${item.speaker || '旁白'}：${item.text}`))),
+        h('div', { class: 'k-story-scene', 'data-effect': line.effect }, [
+          line.background && h('img', { key: line.background, src: line.background, alt: '', class: 'k-story-bg' }),
+          line.chapter && h('strong', { class: 'k-ribbon' }, line.chapter),
+          h('div', { class: 'k-story-cast' }, line.cast?.map(actor => h('img', {
+            src: actor.src, alt: actor.name || '', class: { 'is-speaking': actor.name === line.speaker },
+            style: { transform: actor.flip ? 'scaleX(-1)' : undefined }
+          }))),
+          h(KNovelDialog, { speaker: line.speaker, text: line.text, interval: props.interval,
+            onNext: () => index + 1 < props.lines.length ? emit('update:modelValue', index + 1) : emit('end') })
+        ])
+      ])
+    }
+  }
+}
 
 export const KNovelStage = {
   name: 'KNovelStage',

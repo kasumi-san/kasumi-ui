@@ -1,5 +1,6 @@
 export const groups = [
   { title: '基础组件', items: [
+    { id: 'anime', label: '学园体验室', name: 'Anime', icon: 'star' },
     { id: 'button', label: '按钮', name: 'Button', icon: 'button' },
     { id: 'color', label: '色彩', name: 'Color', icon: 'color' },
     { id: 'border', label: '边框', name: 'Border', icon: 'border' },

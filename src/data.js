@@ -1,4 +1,5 @@
 import { h, inject, mergeProps, provide, ref, useId } from 'vue'
+import { KDecoration } from './scene.js'
 export * from './display.js'
 export * from './media.js'
 
@@ -12,6 +13,16 @@ export const KProgress = {
     return () => {
       const value = Math.min(100, Math.max(0, props.value || 0))
       const tone = props.tone && `k-${props.tone}`
+      if (['petal','diamond','sparkle'].includes(props.type) && !props.indeterminate) {
+        const marks = []
+        for (let i = 0; i < 10; i++) {
+          const fill = Math.min(100, Math.max(0, (value - i * 10) * 10))
+          marks.push(h('span', { style: { '--k-fill': `${fill}%` } }, [
+            h(KDecoration, { type: props.type }), h(KDecoration, { type: props.type })]))
+        }
+        return h('div', { class: ['k-mark-progress', tone], role: 'progressbar', 'aria-valuenow': value },
+          [h('div', { style: { height: `${props.height || 20}px` } }, marks), props.showText && `${value}%`])
+      }
       if (props.type === 'circle') return h('div', {
         class: ['k-circle-progress', tone], role: 'progressbar', 'aria-valuenow': value, style: { width: `${props.width || 90}px` }
       }, [h('svg', { viewBox: '0 0 100 100' }, [
