@@ -65,7 +65,7 @@ import '@kasumi-san/kasumi-ui/style.css'
 app.use(Kasumi)
 ```
 
-`npm test` 验证示例编译、绑定与服务端渲染。打开[浏览器回归页](http://127.0.0.1:5173/tests/browser.html)运行不依赖演示页全局样式的 DOM 交互验证。
+`npm test` 验证示例编译、绑定与服务端渲染。打开[浏览器回归页](http://127.0.0.1:5173/tests/browser.html)运行不依赖演示页全局样式的 DOM 交互验证。发布新版本运行 `python3 scripts/publish.py`，详见 [版本发布脚本](doc/publish.md)。
 
 ## 项目结构
 
