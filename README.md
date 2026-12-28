@@ -43,7 +43,8 @@
 - 导航菜单支持独立折叠的分类、纵向多级展开和横向级联菜单，居中短横线标记当前横向入口。
 - [图标库](http://127.0.0.1:5173/component/icon)将 111 个图标分为 Kasumi 专属图标（20 个）和普通图标（91 个）两个独立展示区，支持跨组搜索、预览和点击复制。使用 `<k-icon name="sakura" gradient />` 显示渐变樱花，图片地址可直接导入 `sakuraUrl`。
 - `KIcon` 可通过 `source` 使用路径、图片或 Vue 组件。通过 `app.use(createIconRegistry({ 'app:logo': { src: '/logo.svg' } }))` 注册后，按钮、链接和菜单可直接使用 `icon="app:logo"`。详见[外部图标](doc/components.md#外部图标)。
-- [组件总览](http://127.0.0.1:5173/)按分类导航至 65 个独立文档页，共 137 个示例，支持参数对比、子组件搜索、源码复制和主题预览。可直接打开[标签页](http://127.0.0.1:5173/component/tabs)体验草稿保留。
+- 另有 7 个可选原生 SVG [图表](doc/charts.md)，合计 92 个组件。主入口不加载绘图模块。
+- [组件总览](http://127.0.0.1:5173/)按分类导航至 72 个独立文档页，共 151 个示例，支持参数对比、子组件搜索、源码复制和主题预览。可直接打开[标签页](http://127.0.0.1:5173/component/tabs)体验草稿保留。
 
 ## 快速开始
 
@@ -65,6 +66,14 @@ npm install @kasumi-san/kasumi-ui
 import Kasumi from '@kasumi-san/kasumi-ui'
 import '@kasumi-san/kasumi-ui/style.css'
 app.use(Kasumi)
+```
+
+使用图表时额外引入：
+
+```js
+import Charts from '@kasumi-san/kasumi-ui/charts'
+import '@kasumi-san/kasumi-ui/styles/charts.css'
+app.use(Charts)
 ```
 
 `npm test` 验证示例编译、绑定与服务端渲染。打开[浏览器回归页](http://127.0.0.1:5173/tests/browser.html)运行不依赖演示页全局样式的 DOM 交互验证。发布新版本运行 `python3 scripts/publish.py`，详见 [版本发布脚本](doc/publish.md)。

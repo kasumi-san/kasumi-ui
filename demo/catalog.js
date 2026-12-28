@@ -52,6 +52,15 @@ export const groups = [
     { id: 'carousel', label: '走马灯', name: 'Carousel', icon: 'layout' },
     { id: 'image', label: '图片预览', name: 'Image', icon: 'card' },
   ] },
+  { title: '数据可视化', items: [
+    { id: 'line-chart', label: '折线图', name: 'LineChart', icon: 'slider' },
+    { id: 'bar-chart', label: '柱状图', name: 'BarChart', icon: 'table' },
+    { id: 'area-chart', label: '面积图', name: 'AreaChart', icon: 'layout' },
+    { id: 'pie-chart', label: '饼图', name: 'PieChart', icon: 'radio' },
+    { id: 'donut-chart', label: '环形图', name: 'DonutChart', icon: 'radio' },
+    { id: 'radar-chart', label: '雷达图', name: 'RadarChart', icon: 'star' },
+    { id: 'sparkline', label: '迷你趋势图', name: 'Sparkline', icon: 'slider' }
+  ] },
   { title: '导航组件', items: [
     { id: 'menu', label: '导航菜单', name: 'Menu', icon: 'menu' },
     { id: 'dropdown', label: '下拉菜单', name: 'Dropdown', icon: 'down' },

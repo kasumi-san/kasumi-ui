@@ -21,7 +21,32 @@ export const parameterColumns = [
   { key: 'name', label: '参数' }, { key: 'values', label: '类型 / 可选值' }, { key: 'detail', label: '说明' }
 ]
 
+/** 按图形族返回该组件实际支持的参数行。 */
+function chartRows(kind) {
+  const spark = kind === 'spark', round = ['pie', 'donut'].includes(kind), radar = kind === 'radar'
+  const rows = [tone, ['palette', 'string[]', '按原始顺序循环的 CSS 色板'], ['width / height', 'number | string', `默认 100% / ${spark ? 48 : 320}，数字为 px`],
+    ['title / ariaLabel', 'string', '可见标题与无障碍名称'], ['emptyText / #empty', 'string / slot', '无数据时显示，默认暂无数据'],
+    ['showLabel', 'boolean', '显示不重叠的数据标签，默认关闭'], ['valueFormatter', '(value, context) => string', '格式化显示值']]
+  if (!spark) rows.push(['legend / legendPosition', 'boolean / top | bottom', '多系列、饼环默认显示，默认置底'])
+  if (round) rows.push(['data', '{id?,name,value,color?,tone?}[]', '非负有限数，零值不绘制'], ['clockwise', 'boolean', '默认顺时针'], ['startAngle / padAngle', 'number', '起点和间隔，单位度，默认均为 0'])
+  if (kind === 'donut') rows.push(['innerRadius / centerText', '0–0.95 / string | number', '默认 0.65 / 可见总数'])
+  if (!round && !spark) rows.push(['series', '{id?,name,data,color?,tone?}[]', 'data 为数值或 null 数组'], ['axis / grid', 'boolean', '轴和网格默认开启'])
+  if (radar) rows.push(['indicators', '{name,max?}[]', '至少三轴，正上限'], ['levels', '1–20', '网格层数，默认 5'])
+  if (!round && !radar) rows.push(['categories', '(string | number)[]', spark ? '可选类别' : '类别轴'], ['min / max', 'number', '裁剪数值范围，默认自动'])
+  if (spark) rows.push(['data', '(number | null)[]', '单条序列'], ['showLast', 'boolean', '默认标记末点'])
+  if (kind === 'bar') rows.push(['horizontal', 'boolean', '默认纵向'], ['radius', 'number', '柱端圆角，默认 4px'])
+  if (['bar', 'area'].includes(kind)) rows.push(['stacked', 'boolean', '正负分别累计，默认关闭'])
+  if (['line', 'area', 'spark'].includes(kind)) rows.push(['smooth / connectNulls', 'boolean', '平滑 / 跨缺失连接，默认关闭'], ['area / gradient', 'boolean', '仅面积图默认填充，渐变默认开启'])
+  if (!round && kind !== 'bar') {
+    rows.push(['fillOpacity', '0–1', '填充透明度，默认 0.25'])
+    if (!spark) rows.push(['showPoint', 'boolean', '标记数据点，默认开启'])
+  }
+  return rows
+}
+
 export const parameters = {
+  'line-chart': chartRows('line'), 'bar-chart': chartRows('bar'), 'area-chart': chartRows('area'),
+  'pie-chart': chartRows('pie'), 'donut-chart': chartRows('donut'), 'radar-chart': chartRows('radar'), sparkline: chartRows('spark'),
   heading: [
     ['level', '1 / 2 / 3 / 4 / 5 / 6', '对应原生 h1 至 h6，默认 2，非法值回退到 2'],
     ['tone', tone[1], '竖线颜色，默认 primary，文字保持正文标题色'],

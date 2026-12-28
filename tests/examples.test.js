@@ -7,7 +7,9 @@ import { groups, loadSections } from '../demo/catalog.js'
 import { parameters } from '../demo/parameters.js'
 import { createApp, createSSRApp, getCurrentInstance, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import Kasumi, * as api from '../src/index.js'
+import Kasumi, * as core from '../src/index.js'
+import Charts, * as charts from '@kasumi-san/kasumi-ui/charts'
+const api = { ...core, ...charts }
 
 const pages = groups.flatMap(group => group.items)
 const sections = (await Promise.all(pages.map(page => loadSections(page.id)))).flat()
@@ -22,7 +24,7 @@ test('全部示例可在无浏览器环境渲染，含父子组件与插槽绑�
     }
   } }
   for (const { id, view } of [...sections, standalone]) {
-    const app = createSSRApp(view).use(Kasumi)
+    const app = createSSRApp(view).use(Kasumi).use(Charts)
     app.mixin({
       /** 记录实际渲染的组件类型，无参数和返回值。 */
       beforeCreate() { seen.add(getCurrentInstance().type) }
@@ -40,7 +42,7 @@ test('全部示例可在无浏览器环境渲染，含父子组件与插槽绑�
 })
 
 test('演示目录可定位、参数完整、每个组件的模板标签均可通过插件解析', () => {
-  const app = createApp({}).use(Kasumi)
+  const app = createApp({}).use(Kasumi).use(Charts)
   assert.equal(new Set(pages.map(item => item.id)).size, pages.length)
   const names = new Set()
   for (const { id } of pages) {

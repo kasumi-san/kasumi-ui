@@ -2,6 +2,7 @@ import { createApp, ref, shallowRef, reactive, computed, watch, nextTick, onMoun
 import Kasumi, { KIcon, sakuraUrl, setDarkMode, setTheme } from '../src/index.js'
 import { groups, loadSections } from './catalog.js'
 import { reducedMotion } from '../src/motion.js'
+import Charts from '@kasumi-san/kasumi-ui/charts'
 
 const themes = { blue: '晴空蓝', pink: '樱花粉', orange: '蜜柑橙', green: '薄荷绿' }
 const titles = { guide: '快速开始', theme: '主题配置', search: '搜索组件' }
@@ -249,4 +250,4 @@ const app = createApp({
 app.config.globalProperties.copy = copy
 app.provide('demoTheme', theme)
 Object.defineProperty(app.config.globalProperties, 'colors', { get: () => colors.value })
-app.component('Icon', KIcon).use(Kasumi).mount('#app')
+app.component('Icon', KIcon).use(Kasumi).use(Charts).mount('#app')
