@@ -1,6 +1,7 @@
 .k-chart { position: relative; min-width: 0; max-width: 100%; color: var(--k-text); }
 .k-chart > svg { display: block; width: 100%; height: 100%; overflow: hidden; user-select: none; }
 .k-chart-empty { position: absolute; inset-inline: 0; transform: translateY(-50%); text-align: center; color: var(--k-muted); }
+.k-chart > svg:focus:not(:focus-visible), .k-chart [data-legend]:focus:not(:focus-visible) { outline: none; }
 .k-chart > svg:focus-visible, .k-chart [data-legend]:focus-visible { outline: 2px solid var(--k-primary); outline-offset: -2px; }
 .k-chart [data-legend], .k-chart [data-hit] { cursor: pointer; }
 .k-chart svg text { pointer-events: none; }
