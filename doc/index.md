@@ -7,6 +7,8 @@
 - [六种语义色与选项覆盖规则](components.md#语义色)
 - [标题层级与竖线](components.md#标题)
 - [Kasumi 特色图标与樱花图片](components.md#kasumi-特色图标)
+- [外部图标、动态注册与 SSR](components.md#外部图标)
+- [浏览与扩充原创图标](demo.md#图标浏览器)
 - [文字与图片水印](components.md#水印)
 - [视觉小说组件：剧情对话框与选项](components.md#视觉小说组件)
 - [角色立绘与位置调整](components.md#角色立绘)

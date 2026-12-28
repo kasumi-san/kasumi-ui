@@ -4,6 +4,7 @@ import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { KIcon, iconNames, kasumiIconNames } from '@kasumi-san/kasumi-ui/icons'
 import { createIconRegistry, sakuraUrl } from '@kasumi-san/kasumi-ui'
+import browser from '../demo/setup/icon.js'
 
 /** 按传入属性和可选插件返回独立请求的图标 HTML。 */
 function render(props, registry) {
@@ -20,6 +21,21 @@ test('内置图形唯一，保留特色系列及樱花配色优先级', async ()
   assert.equal(new Set(html).size, iconNames.length)
   assert.match(await render({ name: 'sakura', gradient: true }), /<image/)
   assert.equal((await render({ name: 'sakura', gradient: true, color: 'red' })).match(/<path/g).length, 5)
+})
+
+test('浏览器分类覆盖所有内置名称且每项都能以中文检索', () => {
+  const { groups, labels, query, icons } = browser.setup()
+  const { 全部, ...categories } = groups
+  assert.deepEqual(Object.values(categories).flat().sort(), [...iconNames].sort())
+  for (const name of 全部) {
+    assert.match(labels[name], /\p{Script=Han}/u)
+    query.value = labels[name]
+    assert.ok(icons.value.includes(name))
+  }
+  for (const term of ['设置', 'SETTINGS', 'gear']) {
+    query.value = term
+    assert.deepEqual(icons.value, ['settings'])
+  }
 })
 
 test('外部来源支持独立请求、快照、替换、直接覆盖及透传属性', async () => {

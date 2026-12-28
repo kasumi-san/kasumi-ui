@@ -56,6 +56,50 @@ setDarkMode(true)
 
 所有图标默认继承文字色。仅 `sakura` 支持 `gradient`，默认关闭，开启后使用主题渐变；显式传入 `color` 优先，显示指定单色。樱花采用实心花瓣，不受 `strokeWidth` 影响。其他特色图标采用 24 × 24 线性画布。图片用法为 `import { sakuraUrl } from '@kasumi-san/kasumi-ui'`，再绑定 `<img :src="sakuraUrl" alt="樱花" />`。该地址内嵌原始蓝色渐变，无需额外网络请求。
 
+## 外部图标
+
+根入口与 `/icons` 均导出 `createIconRegistry`。单个实例可直接绑定 `source`；多处复用时，在应用入口注册一次：
+
+```js
+import { createApp } from 'vue'
+import Kasumi, { createIconRegistry } from '@kasumi-san/kasumi-ui'
+import '@kasumi-san/kasumi-ui/style.css'
+import App from './App.vue'
+import Brand from './Brand.vue'
+
+const icons = createIconRegistry({
+  'app:badge': { paths: ['M12 2 22 12 12 22 2 12Z', 'M8 12h8'] },
+  'app:logo': { src: '/images/logo.svg' },
+  'app:brand': { component: Brand }
+})
+createApp(App).use(Kasumi).use(icons).mount('#app')
+```
+
+```vue
+<k-icon name="settings" :size="24" />
+<k-icon name="app:badge" color="var(--k-primary)" />
+<k-button icon="app:brand">品牌中心</k-button>
+<k-icon :source="{ paths: ['M0 8 8 0 16 8Z'], viewBox: '0 0 16 8', mode: 'fill' }" />
+<k-icon :source="{ src: '/images/logo.svg' }" />
+```
+
+非 `null`、非 `undefined` 的 `source` 优先于 `name`，只接受下列一种定义，不传额外字段。未指定来源时按名称查找。非法直接输入、未知名称或图片加载失败均显示同尺寸 `grid`，更换图片地址可重试。
+
+- `paths: string[]`：非空 SVG `d` 数组，按顺序绘制，不能传 SVG 标记。可选 `viewBox` 默认 `0 0 24 24`，四个有限数，后两项须为正，等比居中。`mode` 默认 `stroke`，`fill` 使用当前色填充并关闭描边。
+- `src: string`：相对路径、导入后的 URL、HTTP(S)、blob 或图片 data URL（SVG、PNG、WebP、GIF、JPEG、AVIF，包括 `sakuraUrl`）。使用 `img` 等比显示，保留原色，`color`、线宽和主题滤镜不改写图片。拒绝脚本协议与 HTML 数据地址。
+- `component`：可信的 Vue 组件对象或函数，推荐单根 SVG、使用 `currentColor`。外框控制尺寸、动效和对齐，向组件传尺寸样式和已声明的 `size`、`color`、`strokeWidth` 属性，具体效果由组件决定。按需使用第三方组件时由消费项目自行安装，例如安装 `@element-plus/icons-vue` 后在 `<script setup>` 中写 `import { Camera } from '@element-plus/icons-vue'`，模板用 `<k-icon :source="{ component: Camera }" />`。
+
+外部名格式为 `命名空间:图标名`，两段均以小写英文字母开头，只含小写字母、数字、短横线。裸名保留给内置图标。`createIconRegistry(initial?)` 接受名称到来源的字典，返回 Vue 插件：
+
+| 方法 | 行为与返回值 |
+|---|---|
+| `register(name, source)` | 新增或替换，返回插件自身。初始化和注册遇到非法名称或定义抛 `TypeError`，不覆盖原值 |
+| `unregister(name)` | 返回是否成功删除，使用方回退到网格 |
+| `has(name)` / `names()` | 返回是否存在 / 按插入顺序生成名称快照，只含当前表的外部图标 |
+| `provide()` | 在 `setup()` 内调用，仅为后代提供该表，遮蔽上层表，无返回值 |
+
+注册表通过 Vue 注入，浅响应式 Map 避免代理组件。增删或替换会在下一次 Vue 更新时同步到 `KIcon` 和 `KButton`、`KLink`、`KMenuItem` 等入口。按需导入 `KIcon` 时可只安装注册表。每个应用和每次 SSR 请求分别创建插件，在 `createSSRApp` 渲染前和客户端水合前安装相同定义。所有来源默认 `aria-hidden`，仅图标控件请在控件上设置可读名称。
+
 ## 视觉小说组件
 
 `KNovelDialog` 和 `KNovelChoices` 均接受数字 `opacity`，例如 `:opacity="0.65"`。默认 0.93，有限数值限于 0（背景与边框全透明）至 1（实色），非有限值回退默认值。底色、外框、内框和阴影在同一装饰层同步淡出，背景模糊随之减弱。文字、立绘和操作提示保持清晰。调整时不会重新播放台词。

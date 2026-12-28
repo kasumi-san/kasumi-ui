@@ -78,7 +78,9 @@
   background: linear-gradient(90deg,#fff2 20%,#fff5 20% 40%,#fff8 40% 60%,#fffa 60% 80%,#fffd 80%);
 }
 [data-k-mode=dark] .palette button:last-child { color: var(--k-bg); }
-.icon-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: 10px; }
+.icon-controls label { display: inline-flex; align-items: center; gap: 8px; }
+.icon-controls :is(input[type=color],select) { background: var(--k-bg); color: inherit; border: 1px solid var(--k-line); border-radius: var(--k-radius); height: 30px; cursor: pointer; }
+.icon-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr)); gap: 10px; max-height: 560px; overflow: auto; padding: 3px; }
 .icon-gallery button {
   display: grid;
   justify-items: center;
@@ -91,10 +93,10 @@
   color: var(--k-ink);
 }
 .icon-gallery button:is(:hover, :focus-visible, [aria-pressed=true]) { background: var(--k-soft); border-color: var(--k-primary); }
-.icon-gallery code { font-size: 12px; color: var(--k-muted); }
+.icon-gallery code { font-size: 12px; color: var(--k-muted); overflow-wrap: anywhere; }
 .icon-preview { display: grid; grid-template-columns: 48px auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .icon-preview .k-icon { justify-self: center; }
-.icon-preview code { overflow-wrap: anywhere; }
+.icon-preview code { overflow-wrap: anywhere; user-select: all; }
 @media (max-width: 680px) {
   .icon-preview { grid-template-columns: 48px 1fr auto; gap: 6px; }
   .icon-preview code { grid-column: 1 / -1; grid-row: 2; }
