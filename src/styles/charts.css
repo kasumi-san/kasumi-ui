@@ -7,3 +7,5 @@
 .k-chart svg text { pointer-events: none; }
 .k-chart-tip { position: fixed; inset: auto; margin: 0; padding: 8px 12px; max-width: calc(100vw - 12px); max-height: calc(100vh - 12px); box-sizing: border-box; overflow-wrap: anywhere; pointer-events: none; border: 1px solid var(--k-line); border-radius: var(--k-radius); color: var(--k-text); background: var(--k-surface); font-size: 13px; line-height: 1.7; box-shadow: 0 4px 16px #0002; z-index: 9999; }
 .k-chart-tip i { display: inline-block; margin-right: 6px; width: 9px; height: 9px; border-radius: 2px; }
+.k-chart-tip { background: color-mix(in srgb,var(--k-surface) 94%,transparent); backdrop-filter: blur(10px); box-shadow: var(--k-shadow); }
+.k-chart [data-overlay] circle { filter: drop-shadow(0 0 4px var(--k-primary)); }

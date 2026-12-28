@@ -380,6 +380,31 @@ async function charts() {
 }
 
 document.documentElement.dataset.kMotion = 'reduce'
+/** 检查日系风格、嵌套容器、原生开关和消息进度，无入参，返回验证任务。 */
+async function refined() {
+  const checked = ref(false)
+  await mount(() => h('section', { 'data-k-theme': 'green', 'data-k-style': 'minimal' }, [
+    h(K.KButton, { tone: 'primary' }),
+    h('div', { 'data-k-style': 'kasumi', 'data-k-mode': 'dark' }, [
+      h(K.KButton, { tone: 'primary', sparkle: true }),
+      h(K.KSwitch, { modelValue: checked.value, activeIcon: 'sun', 'onUpdate:modelValue': on => { checked.value = on } })
+    ])
+  ]))
+  const [plain, styled] = host.querySelectorAll('.k-button')
+  check(getComputedStyle(plain).backgroundImage === 'none', '简约容器使用纯色主按钮')
+  check(getComputedStyle(styled).backgroundImage.includes('gradient'), '内层恢复标准渐变')
+  check(getComputedStyle(plain).getPropertyValue('--k-primary') !== getComputedStyle(styled).getPropertyValue('--k-primary'), '深色模式独立调整主题前景')
+  find('[role=switch]').click()
+  await nextTick()
+  check(checked.value && find('.k-switch-icon'), '滑块随勾选状态显示图标')
+  const timed = K.KMessage.success({ message: '保存成功', countdown: true, duration: 9000 })
+  const pinned = K.KMessage({ message: '常驻', countdown: true, duration: 0 })
+  await nextTick()
+  check(document.querySelectorAll('.k-toast.has-countdown').length === 1, '只有定时消息显示倒计时')
+  timed.close()
+  pinned.close()
+}
+
 try {
   await icons()
   await inputs()
@@ -389,6 +414,7 @@ try {
   await states()
   await updates()
   await charts()
+  await refined()
   results.textContent = `通过 ${passed.length} 项\n${passed.join('\n')}`
 } catch (error) {
   results.textContent = `失败：${error.stack}`

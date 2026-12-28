@@ -118,7 +118,7 @@ const series = computed(() => [{
 |---|---|
 | KLineChart | categories + series。`smooth` 平滑、`connectNulls` 跨缺失连接、`area` 填充默认关，`showPoint`、`gradient` 渐变默认开，`fillOpacity` 默认 0.25。独立点总是标出。 |
 | KAreaChart | 同折线，area 默认开启。`stacked` 默认关，开启后正负分开堆叠，各段沿下边界闭合。 |
-| KBarChart | categories + series。`horizontal` 横向、`stacked` 正负分堆默认关，自动域含零。`radius` 仅外端圆角，默认 4px。缺失保留槽位。 |
+| KBarChart | categories + series。`horizontal` 横向、`stacked` 正负分堆默认关，自动域含零。`radius` 仅外端圆角，默认 4px。`gradient` 默认开启，沿柱体方向改变透明度，设为 false 使用纯色。缺失保留槽位。 |
 | KPieChart | `data` 为 `{id?,name,value,color?,tone?}[]`；忽略负数与非有限数，零仅保留图例，总和为零为空。`startAngle` 从顶部起算、`padAngle` 间隔均为度，默认 0；`clockwise` 默认 true。默认标签为百分比。 |
 | KDonutChart | 同饼图；`innerRadius` 内外半径比默认 0.65，限制 0–0.95；`centerText` 默认可见总和，可传数字或字符串。 |
 | KRadarChart | `indicators: {name,max?}[]` 至少三轴，配 series。每轴从零到指定正上限或全部有效组最大值（至少 1），越界绘制到边缘。缺失、负值或无效轴跳过整组并警告。`levels` 默认 5 层（1–20），showPoint 默认开、fillOpacity 默认 0.25。 |

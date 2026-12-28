@@ -88,7 +88,8 @@ function choice(kind) {
   return {
     props: {
       ...choiceProps, value: { type: scalar, default: undefined }, indeterminate: Boolean,
-      activeText: String, inactiveText: String, loading: Boolean
+      activeText: String, inactiveText: String, loading: Boolean,
+      ...(toggle && { activeIcon: String, inactiveIcon: String })
     },
     emits: [...emits, 'change'], inheritAttrs: false,
     /** 从值、组选项和插槽生成选择控件。 */
@@ -98,6 +99,7 @@ function choice(kind) {
         const array = !radio && !toggle && Array.isArray(modelValue)
         const checked = radio ? modelValue === value : array ? modelValue.includes(value) : Boolean(modelValue)
         const limited = array && (checked ? modelValue.length <= min : modelValue.length >= max)
+        const icon = toggle && (checked ? props.activeIcon : props.inactiveIcon)
         return h('label', {
           class: ['k-choice', styleOf(props), { 'is-button': props.button, 'is-bordered': props.border }]
         }, [
@@ -111,6 +113,7 @@ function choice(kind) {
               emit('change', result)
             }
           }),
+          icon && h(KIcon, { name: icon, class: 'k-switch-icon', size: 12, 'aria-hidden': true }),
           props.loading && h('i', { class: 'k-spinner' }),
           slots.default?.() ?? (checked ? props.activeText : props.inactiveText)
         ])

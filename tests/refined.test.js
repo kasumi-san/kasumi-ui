@@ -1,0 +1,40 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import { KButton, KHeading, KSwitch, setStyle, styleNames } from '../src/index.js'
+import { KBarChart } from '../src/charts.js'
+
+test('风格配置可作用于独立容器，保留配色和明暗状态', () => {
+  const root = { dataset: { kTheme: 'green', kMode: 'dark' } }
+  assert.deepEqual(styleNames, ['minimal','kasumi','anime'])
+  for (const style of styleNames) {
+    assert.equal(setStyle(style, root), style)
+    assert.equal(root.dataset.kStyle, style)
+  }
+  assert.equal(setStyle('unknown', root), 'kasumi')
+  assert.deepEqual(root.dataset, { kStyle: 'kasumi', kTheme: 'green', kMode: 'dark' })
+})
+
+test('标题保留布尔开关，图形标记和按钮星光可单独启用', async () => {
+  assert.doesNotMatch(await renderToString(h(KHeading, { marker: false })), /has-marker/)
+  assert.match(await renderToString(h(KHeading)), /has-marker/)
+  assert.match(await renderToString(h(KHeading, { marker: 'sakura' })), /k-heading-flower/)
+  assert.match(await renderToString(h(KButton, { sparkle: true })), /has-sparkle/)
+  assert.doesNotMatch(await renderToString(h(KButton)), /has-sparkle/)
+})
+
+test('图标开关沿用原生输入语义和可访问名称', async () => {
+  const html = await renderToString(h(KSwitch, { modelValue: true, activeIcon: 'moon', 'aria-label': '夜间模式' }))
+  assert.match(html, /<input[^>]+role="switch"[^>]+checked/)
+  assert.match(html, /aria-label="夜间模式"/)
+  assert.match(html, /k-switch-icon/)
+})
+
+test('横向柱图渐变引用独立，支持显式关闭', async () => {
+  const props = { horizontal: true, categories: ['六月'], series: [{ name: '访客', data: [23] }] }
+  const html = await renderToString(h(KBarChart, props))
+  const id = html.match(/<linearGradient id="([^"]+)"/)[1]
+  assert.ok(html.includes(`fill="url(#${id})"`))
+  assert.doesNotMatch(await renderToString(h(KBarChart, { ...props, gradient: false })), /linearGradient/)
+})

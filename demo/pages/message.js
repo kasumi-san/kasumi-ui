@@ -10,6 +10,7 @@ export default [
   </k-space>`, model),
   variant('常驻消息', `
   <k-space>
+    <k-button @click="KMessage.success({message:'保存成功',countdown:true})">带倒计时的成功提示</k-button>
     <k-button @click="KMessage.warning({message:'网络连接已断开',duration:0})">显示常驻提示</k-button>
     <k-button @click="KMessage.closeAll()">关闭消息</k-button>
   </k-space>`)

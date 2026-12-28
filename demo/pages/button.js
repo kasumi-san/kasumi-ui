@@ -8,6 +8,7 @@ export default [
       <span>基础按钮</span>
       <k-button>默认按钮</k-button>
       <k-button tone="primary">主要按钮</k-button>
+      <k-button tone="primary" sparkle>立即开始</k-button>
       <k-button tone="success">成功按钮</k-button>
       <k-button tone="warning">警告按钮</k-button>
       <k-button tone="danger">危险按钮</k-button>

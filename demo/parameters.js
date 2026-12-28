@@ -39,6 +39,7 @@ function chartRows(kind) {
   if (spark) rows.push(['data', '(number | null)[]', '单条序列'], ['showLast', 'boolean', '默认标记末点'])
   if (kind === 'bar') rows.push(['horizontal', 'boolean', '默认纵向'], ['radius', 'number', '柱端圆角，默认 4px'])
   if (['bar', 'area'].includes(kind)) rows.push(['stacked', 'boolean', '正负分别累计，默认关闭'])
+  if (kind === 'bar') rows.push(['gradient', 'boolean', '柱体渐变，默认开启'])
   if (['line', 'area', 'spark'].includes(kind)) rows.push(['smooth / connectNulls', 'boolean', '平滑 / 跨缺失连接，默认关闭'], ['area / gradient', 'boolean', '仅面积图默认填充，渐变默认开启'])
   if (!round && kind !== 'bar') {
     rows.push(['fillOpacity', '0–1', '填充透明度，默认 0.25'])
@@ -53,7 +54,7 @@ export const parameters = {
   heading: [
     ['level', '1 / 2 / 3 / 4 / 5 / 6', '对应原生 h1 至 h6，默认 2，非法值回退到 2'],
     ['tone', tone[1], '竖线颜色，默认 primary，文字保持正文标题色'],
-    ['marker', 'boolean', '显示左侧竖线，默认 true'],
+    ['marker', 'boolean / line / sparkle / sakura / diamond', '默认 true 显示竖线，false 隐藏标记'],
     ['truncate', 'boolean', '宽度不足时单行省略，默认换行'],
     ['#default', 'slot', '标题内容']
   ],
@@ -135,9 +136,9 @@ export const parameters = {
     ['showCheckbox / checkStrictly', 'boolean', '复选和独立勾选'],
     ['filter', 'string', '匹配标签并保留父节点'],
     ['v-model / expandedKeys', 'array', '勾选键与展开键']],
-  message: [['message', 'string', '正文'], tone, ['duration', 'number', '毫秒，0 表示常驻'], ['closeAll()', 'method', '关闭全部消息']],
+  message: [['message', 'string', '正文'], tone, ['duration', 'number', '毫秒，0 表示常驻'], ['countdown', 'boolean', '显示底部倒计时线'], ['closeAll()', 'method', '关闭全部消息']],
   notification: [['title / message', 'string', '标题与正文'], tone, ['position', 'top-left / top-right / bottom-left / bottom-right', '通知位置'],
-    ['duration', 'number', '毫秒，默认 4500']],
+    ['duration', 'number', '毫秒，默认 4500'], ['countdown', 'boolean', '显示底部倒计时线']],
   messagebox: [['alert / confirm / prompt', 'Promise', '接收正文、标题和配置；取消时拒绝']],
   drawer: [['direction', 'left / right / top / bottom', '滑出方向'], ['size', 'CSS 长度', '默认 360px'], ['v-model', 'boolean', '控制显示']],
   popover: [['trigger', 'click / hover', '打开方式'], ['width', 'CSS 长度', '浮层宽度'], ['#reference', 'slot', '触发器']],
@@ -153,6 +154,7 @@ export const parameters = {
     ['text', 'string', '图标下方的提示文字'],
     ['#default', 'slot', '加载期间保留并遮罩的内容']],
   button: [size, tone, disabled,
+    ['sparkle', 'boolean', '显示悬停星光，默认关闭，圆形按钮除外'],
     ['plain / text', 'boolean', '朴素或文字样式'], ['circle / round', 'boolean', '圆形或胶囊形按钮'],
     ['icon', 'string', '前置图标名'], ['loading', 'boolean', '显示加载指示并锁定点击'], ['block', 'boolean', '占满容器宽度']],
   color: [['--k-primary / --k-soft', 'CSS 颜色', '主色与浅色背景'], ['--k-ink / --k-text / --k-muted', 'CSS 颜色', '标题、正文和辅助文本']],
@@ -196,7 +198,7 @@ export const parameters = {
   checkbox: [['v-model', 'boolean / array', '单项绑定布尔值，数组按 value 判断选中'],
     ['indeterminate', 'boolean', '单项半选状态'],
     ['min / max', 'number', '数组选择数量上下限'], ...choice],
-  switch: [size, tone, disabled, ['activeText / inactiveText', 'string', '开启和关闭时的文字'], ['loading', 'boolean', '加载时禁用']],
+  switch: [size, tone, disabled, ['activeIcon / inactiveIcon', 'string', '开启和关闭时的滑块图标'], ['activeText / inactiveText', 'string', '开启和关闭时的文字'], ['loading', 'boolean', '加载时禁用']],
   slider: [tone, disabled, ['min / max', 'number', '默认范围 0–100'], ['step', 'number', '原生滑块步长']],
   table: [size, ['columns', '{ key, label, align?, width? }[]', '数组列定义或使用 KTableColumn'],
     ['rows', 'object[]', '行数据'],

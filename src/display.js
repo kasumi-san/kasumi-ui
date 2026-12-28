@@ -9,7 +9,7 @@ function status(empty) {
     /** 根据状态色与内容插槽返回状态区域。 */
     setup(props, { slots }) {
       return () => h('div', { class: ['k-status', `k-${props.tone || (empty ? 'info' : 'success')}`] }, [
-        slots.icon?.() ?? h(KIcon, { name: props.icon || (empty ? 'card' : 'check'), size: 38 }),
+        slots.icon?.() ?? h(KIcon, { name: props.icon || (empty ? 'sakura' : 'check'), size: 38, gradient: empty && !props.icon && !props.tone }),
         props.title && h('strong', props.title),
         h('span', props.description ?? (empty ? '暂无数据' : '操作成功')),
         slots.extra?.() ?? slots.default?.()

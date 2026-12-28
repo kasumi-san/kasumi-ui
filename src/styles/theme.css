@@ -1,20 +1,36 @@
 :root, [data-k-theme="blue"] {
-  --k-primary: #397afa;
+  --k-day: #3467d8;
+  --k-night: #94baff;
+  --k-solid: #315ed1;
+  --k-air: #69c7ff;
+  --k-accent: #a38bf7;
   --k-light-soft: #eaf2ff;
   --k-flower-filter: none;
 }
 [data-k-theme="pink"] {
-  --k-primary: #f3619e;
+  --k-day: #c33674;
+  --k-night: #ff9fc7;
+  --k-solid: #bb306b;
+  --k-air: #ff98ad;
+  --k-accent: #b391ee;
   --k-light-soft: #ffedf5;
   --k-flower-filter: hue-rotate(121deg);
 }
 [data-k-theme="orange"] {
-  --k-primary: #ef7126;
+  --k-day: #b54b12;
+  --k-night: #ffad7b;
+  --k-solid: #ad450e;
+  --k-air: #ffc45c;
+  --k-accent: #ff8b85;
   --k-light-soft: #fff0e3;
   --k-flower-filter: hue-rotate(162deg) brightness(1.13);
 }
 [data-k-theme="green"] {
-  --k-primary: #139c60;
+  --k-day: #087858;
+  --k-night: #72e2c8;
+  --k-solid: #087254;
+  --k-air: #58e6c6;
+  --k-accent: #67baff;
   --k-light-soft: #e3f8ed;
   --k-flower-filter: hue-rotate(-73deg);
 }
@@ -23,31 +39,45 @@
   --k-warning: #ff9f32;
   --k-danger: #f65d69;
   --k-info: #8491a7;
-  --k-radius: 6px;
-  --k-shadow: 0 3px 12px #273e6807;
+  --k-radius: 8px;
 }
 :root, [data-k-mode="light"] {
   --k-dark-weight: 0%;
-  --k-ink: #20293c;
-  --k-text: #445069;
-  --k-muted: #77859e;
-  --k-line: #e2e7f0;
+  --k-ink: #223150;
+  --k-text: #415372;
+  --k-muted: #5e6f8c;
+  --k-line: #dfe7f5;
   --k-surface: #fff;
-  --k-bg: #f5f7fb;
+  --k-bg: #f5f8ff;
 }
 [data-k-mode="light"] { color-scheme: light; }
 [data-k-mode="dark"] {
   color-scheme: dark;
   --k-dark-weight: 100%;
-  --k-surface: #202735;
-  --k-bg: #161c27;
-  --k-line: #343e53;
+  --k-surface: #1c2335;
+  --k-bg: #141927;
+  --k-line: #303c56;
   --k-ink: #f0f4ff;
-  --k-text: #d5ddef;
-  --k-muted: #9daac2;
+  --k-text: #d9e3fb;
+  --k-muted: #a4b4d2;
 }
+:root, [data-k-style="kasumi"] {
+  --k-ornament: .055;
+  --k-tint: 38%;
+  --k-depth: 7%;
+  --k-sheen: 9%;
+}
+[data-k-style="minimal"] { --k-ornament: 0; --k-tint: 0%; --k-depth: 2%; --k-sheen: 0%; }
+[data-k-style="anime"] { --k-ornament: .16; --k-tint: 95%; --k-depth: 15%; --k-sheen: 12%; }
 :root, [data-k-theme], [data-k-mode] {
+  --k-primary: color-mix(in srgb,var(--k-night) var(--k-dark-weight),var(--k-day));
   --k-soft: color-mix(in srgb, color-mix(in srgb, var(--k-primary) 18%, var(--k-surface)) var(--k-dark-weight), var(--k-light-soft));
+}
+:root, [data-k-theme], [data-k-mode], [data-k-style] {
+  --k-halo: color-mix(in srgb,var(--k-primary) 13%,transparent);
+  --k-shadow: 0 2px 4px #21396e05, 0 7px 22px color-mix(in srgb,var(--k-primary) var(--k-depth),transparent);
+  --k-glaze: linear-gradient(125deg,color-mix(in srgb,var(--k-soft) var(--k-tint),transparent),transparent 72%);
+  --k-ribbon: linear-gradient(125deg,var(--k-primary),var(--k-air) 76%,var(--k-accent));
 }
 .k-primary { --tone: var(--k-primary); }
 .k-success { --tone: var(--k-success); }
@@ -55,6 +85,7 @@
 .k-danger { --tone: var(--k-danger); }
 .k-info { --tone: var(--k-info); }
 .k-primary, .k-success, .k-warning, .k-danger, .k-info { --on-tone: white; }
+.k-primary { --on-tone: color-mix(in srgb,#14223a var(--k-dark-weight),white); }
 .k-dark { --tone: var(--k-ink); --on-tone: var(--k-surface); }
 .k-small { --font: 12px; --height: 30px; }
 .k-large { --font: 16px; --height: 44px; }

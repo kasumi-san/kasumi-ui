@@ -37,7 +37,7 @@ createApp(App).use(Kasumi).mount('#app')
 <k-heading :marker="false">无竖线标题</k-heading>
 ```
 
-默认插槽放标题内容。`marker` 默认开启，`tone` 仅控制竖线，默认跟随主题。竖线按字号缩放，与多行标题的首行对齐。`truncate` 默认关闭，开启后在宽度受限时单行省略。
+默认插槽放标题内容。`marker` 传 true（默认）或 `line` 显示渐变竖线，false 关闭；也可用 `sparkle`、`diamond`、`sakura`。`tone` 仅控制标记，默认跟随主题。标记按字号缩放，与多行标题的首行对齐。`truncate` 默认关闭，开启后在宽度受限时单行省略。
 
 ## Kasumi 特色图标
 
@@ -168,7 +168,7 @@ function choose(value) {
 
 ## 主题与基础
 
-`setTheme(name, target = document.documentElement)` 设置 `data-k-theme` 并返回生效的主题名。`themeNames` 导出四个可选值：`blue`（晴空蓝，默认及未知值回退）、`pink`（樱花粉）、`orange`（蜜柑橙）、`green`（薄荷绿）。也可在容器直接设置该属性。用 `--k-primary`、`--k-soft`、`--k-line`、`--k-radius`、`--k-shadow` 定制品牌色、浅色、边线、圆角和阴影。其余语义色跨主题保持一致，便于识别状态。
+`setTheme(name, target = document.documentElement)` 设置 `data-k-theme` 并返回生效的主题名。`themeNames` 导出四个可选值：`blue`（晴空蓝，默认及未知值回退）、`pink`（樱花粉）、`orange`（蜜柑橙）、`green`（薄荷绿）。也可在容器直接设置该属性。用 `--k-primary`、`--k-solid`、`--k-soft`、`--k-line`、`--k-radius`、`--k-shadow` 定制主题前景、主按钮底色、浅色、边线、圆角和阴影。其余语义色跨主题保持一致，便于识别状态。设计风格由独立的 [setStyle](refined.md) 控制。
 
 - basic：KButton、KLink、KText、KTag、KAvatar 接受 tone（primary/success/warning/danger/info/dark）和 size（small/large，省略为常规）。按钮接受 plain、disabled、loading，后两项阻止点击；默认 type=button。链接传 href。KCard 同时传入 `title` 和 `#header` 时，插槽完全替代标题；如需标题和操作按钮，请一起写入插槽。KDivider 可传分隔文字。内容均为默认插槽。
 - layout：KSpace 自动换行；KContainer 与 KSpace 可传 vertical。用 KHeader、KAside、KMain、KFooter 分区。KRow 的 gap 为像素数，默认 12；KCol 的 span 为 1–24，默认 24，支持[六档断点和 mobile 兼容配置](responsive.md)。按行使各列之和不超过 24。
@@ -221,7 +221,7 @@ function choose(value) {
 
 ### 消息与浮层
 
-- 从根入口导入 `KMessage`、`KNotification`，传入字符串或 `{title,message,tone,position,duration,showClose,onClose}`。六种语义色均有同名快捷方法，如 `KMessage.dark('已归档')`，`error` 是 `danger` 的别名。消息默认 top、3000ms；通知默认 top-right、4500ms，另有 top-left、bottom-left、bottom-right。0 表示常驻，悬停暂停，离开重新计时。返回 `{close}`，各服务有 closeAll()。仅在浏览器中调用。
+- 从根入口导入 `KMessage`、`KNotification`，传入字符串或 `{title,message,tone,position,duration,countdown,showClose,onClose}`。六种语义色均有同名快捷方法，如 `KMessage.dark('已归档')`，`error` 是 `danger` 的别名。消息默认 top、3000ms；通知默认 top-right、4500ms，另有 top-left、bottom-left、bottom-right。0 表示常驻，悬停暂停，离开重新计时。`countdown: true` 显示底部倒计时线，常驻或减少动画时不显示。返回 `{close}`，各服务有 closeAll()。仅在浏览器中调用。
 - `KMessageBox.alert/confirm/prompt(message,title?,options?)` 返回 Promise；确认返回 `'confirm'`，输入框返回 `{action,value}`，取消拒绝 `'cancel'`。输入可设 inputValue、inputPlaceholder。例：`KMessageBox.confirm('继续？').then(() => KMessage.success('已确认')).catch(() => {})`。
 - KDrawer 双向绑定开关，沿用 Dialog 标题和守卫，direction 为 left/right/top/bottom，size 为 CSS 长度。KPopover 接受 reference 触发器和默认内容插槽 `{close}`、title、width、trigger（click/hover）、placement（默认下方，不足时上翻）。KPopconfirm 用默认插槽作触发器，title、confirmText、cancelText 配置文案，触发 confirm 或 cancel。Esc 或点击外部关闭。
 

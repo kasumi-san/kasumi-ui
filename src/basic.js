@@ -31,14 +31,14 @@ function variant({ tone, size }) {
 export const KButton = {
   props: {
     tone: String, size: String, plain: Boolean, loading: Boolean, disabled: Boolean,
-    round: Boolean, circle: Boolean, text: Boolean, block: Boolean, icon: String
+    round: Boolean, circle: Boolean, text: Boolean, block: Boolean, icon: String, sparkle: Boolean
   },
   /** 读取按钮属性与默认插槽，返回原生按钮。 */
   setup(props, { slots }) {
     return () => h('button', {
       class: ['k-button', variant(props), {
         'is-plain': props.plain, 'is-round': props.round, 'is-circle': props.circle,
-        'is-text': props.text, 'is-block': props.block
+        'is-text': props.text, 'is-block': props.block, 'has-sparkle': props.sparkle
       }],
       type: 'button', disabled: props.disabled || props.loading, 'aria-busy': props.loading,
       onPointerdown: props.disabled || props.loading ? undefined : ripple
@@ -52,7 +52,7 @@ export const KHeading = {
   props: {
     level: { type: [Number, String], default: 2 },
     tone: { type: String, default: 'primary' },
-    marker: { type: Boolean, default: true },
+    marker: { type: [Boolean, String], default: true },
     truncate: Boolean
   },
   /** 根据标题层级、竖线配置和默认插槽，返回原生标题节点的渲染函数。 */
@@ -60,8 +60,9 @@ export const KHeading = {
     return () => {
       const level = /^[1-6]$/.test(String(props.level)) ? props.level : 2
       return h(`h${level}`, {
-        class: ['k-heading', `k-${props.tone}`, { 'has-marker': props.marker, 'is-truncated': props.truncate }]
-      }, slots.default?.())
+        class: ['k-heading', `k-${props.tone}`, { 'has-marker': props.marker, 'is-truncated': props.truncate }],
+        'data-marker': typeof props.marker === 'string' ? props.marker : undefined
+      }, props.marker === 'sakura' ? [h(KIcon, { name: 'sakura', class: 'k-heading-flower', 'aria-hidden': true }), slots.default?.()] : slots.default?.())
     }
   }
 }

@@ -28,7 +28,7 @@ export function chart(name, kind, fallback) {
       ...(round && { startAngle: Number, padAngle: Number, clockwise: enabled }),
       ...(kind === 'donut' && { innerRadius: Number, centerText: [String, Number] }),
       ...(radar && { indicators: Array, levels: Number }),
-      ...(kind === 'bar' && { horizontal: Boolean, radius: { default: 4 } }),
+      ...(kind === 'bar' && { horizontal: Boolean, radius: { default: 4 }, gradient: enabled }),
       ...(['bar', 'area'].includes(kind) && { stacked: Boolean }),
       ...(!round && kind !== 'bar' && { fillOpacity: { default: .25 }, ...(!spark && { showPoint: enabled }) }),
       ...(['line', 'area', 'spark'].includes(kind) && { smooth: Boolean, connectNulls: Boolean, area: kind === 'area' ? enabled : Boolean, gradient: enabled }),

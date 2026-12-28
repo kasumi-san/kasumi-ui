@@ -130,6 +130,10 @@ export function scene(model, p, size, hidden, uid) {
   nodes.push(h('clipPath', { id: clip }, [h('rect', bounds)]))
   rows.forEach((row, j) => {
     const group = [], color = row.color
+    const barId = `${uid}-bar-${row.index}`
+    if (bar && p.gradient) nodes.push(h('linearGradient', { id: barId, x1: '0%', y1: '0%', x2: horizontal ? '100%' : '0%', y2: horizontal ? '0%' : '100%' }, [
+      h('stop', { offset: 0, 'stop-color': color }), h('stop', { offset: 1, 'stop-color': color, 'stop-opacity': .72 })
+    ]))
     const thickness = slot * .76 / (p.stacked ? 1 : rows.length)
     const coords = stack[j].map((pt, i) => {
       const at = category(i) + (bar && !p.stacked ? (j - (rows.length - 1) / 2) * thickness : 0)
@@ -140,7 +144,7 @@ export function scene(model, p, size, hidden, uid) {
       if (!pt) return null
       if (bar) {
         const d = barPath(at, from, to, thickness * (p.stacked ? 1 : .91), pt.outer ? clamp(p.radius, 0, thickness, 4) : 0, horizontal)
-        group.push(h('path', { key: i, d, fill: color, 'data-hit': index }))
+        group.push(h('path', { key: i, d, fill: p.gradient ? `url(#${barId})` : color, 'data-hit': index }))
       }
       if (domain.ratio(pt.end) >= 0 && domain.ratio(pt.end) <= 1) label(index, x + (horizontal ? Math.sign(to - from) * font : 0), y - (horizontal ? 0 : to > from ? -font : font))
       return { x, y, from, index, categoryIndex: i }

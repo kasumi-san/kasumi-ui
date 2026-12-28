@@ -12,6 +12,7 @@ export default [
   </k-space>`),
   variant('竖线与语义色', `
   <k-space vertical :gap="18">
+    <k-space :gap="24"><k-heading marker="line">用户管理</k-heading><k-heading marker="sparkle">近期动态</k-heading><k-heading marker="sakura">花见日记</k-heading><k-heading marker="diamond">数据概览</k-heading></k-space>
     <k-switch v-model="value">显示竖线</k-switch>
     <k-space :gap="24">
       <k-heading v-for="tone in toneNames" :key="tone" :tone="tone" :marker="value">{{ tone }}</k-heading>

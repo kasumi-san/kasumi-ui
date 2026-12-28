@@ -28,7 +28,8 @@ function stackAt(position) {
       return h(TransitionGroup, {
         tag: 'div', name: 'k-toast', appear: true, class: ['k-stack', `at-${position}`], onAfterLeave: cleanup
       }, () => queue.value.map(item => h('div', {
-        key: item.id, role: 'status', class: ['k-toast', `k-${item.tone}`],
+        key: item.id, role: 'status', class: ['k-toast', `k-${item.tone}`, { 'has-countdown': item.countdown && item.duration > 0 }],
+        style: item.countdown && item.duration > 0 ? { '--k-countdown': `${item.duration}ms` } : undefined,
         onMouseenter: item.pause, onMouseleave: item.resume
       }, [h('div', [item.title && h('strong', item.title), item.message]),
         item.showClose !== false && closeControl('关闭', item.close)
@@ -65,7 +66,7 @@ function service(notification) {
       options.onClose?.()
     }
     handles.add(close)
-    queue.value.push({ ...options, id, tone: options.tone ?? options.type ?? 'primary', close, pause, resume })
+    queue.value.push({ ...options, duration, id, tone: options.tone ?? options.type ?? 'primary', close, pause, resume })
     resume()
     return { close }
   }
