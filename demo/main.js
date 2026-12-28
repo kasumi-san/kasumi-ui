@@ -1,5 +1,5 @@
 import { createApp, ref, shallowRef, reactive, computed, watch, nextTick, onMounted } from 'vue'
-import Kasumi, { KIcon, setDarkMode, setTheme } from '../src/index.js'
+import Kasumi, { KIcon, sakuraUrl, setDarkMode, setTheme } from '../src/index.js'
 import { groups, loadSections } from './catalog.js'
 import { reducedMotion } from '../src/motion.js'
 
@@ -30,6 +30,7 @@ import App from './App.vue'
 
 createApp(App).use(Kasumi).mount('#app')`
 const root = document.documentElement
+document.querySelector('link[rel="icon"]').href = sakuraUrl
 const theme = ref(setTheme(localStorage.getItem('kasumi-theme')))
 const dark = ref(localStorage.getItem('kasumi-mode') === 'dark')
 const radius = ref(Number(localStorage.getItem('kasumi-radius') ?? 6))

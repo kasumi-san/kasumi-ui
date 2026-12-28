@@ -8,6 +8,7 @@
   background: var(--k-watermark-tile, none) var(--k-watermark-position) / var(--k-watermark-size, auto) repeat;
 }
 .k-icon { flex-shrink: 0; vertical-align: middle; }
+.k-icon-sakura { filter: var(--k-flower-filter); }
 .k-action { cursor: pointer; font: inherit; color: var(--k-primary); background: none; border: 0; padding: 0; }
 .k-action:disabled { opacity: .5; cursor: not-allowed; }
 .k-button {

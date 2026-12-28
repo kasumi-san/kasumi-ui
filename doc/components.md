@@ -37,6 +37,24 @@ setDarkMode(true)
 
 默认插槽放标题内容。`marker` 默认开启，`tone` 仅控制竖线，默认跟随主题。竖线按字号缩放，与多行标题的首行对齐。`truncate` 默认关闭，开启后在宽度受限时单行省略。
 
+## Kasumi 特色图标
+
+从根入口或 `@kasumi-san/kasumi-ui/icons` 导入 `KIcon`、`iconNames`（全部名称）、`kasumiIconNames`（特色系列）及 `sakuraUrl`（原始渐变 SVG 数据地址）。两个名称数组只读。直接给 `KButton`、`KLink` 等组件的 `icon` 属性传入同一名称即可使用。
+
+```vue
+<k-icon name="sakura" :size="32" animation="spin" />
+<k-icon name="sakura" color="currentColor" />
+<k-button icon="save-game">存档</k-button>
+```
+
+| 场景 | 名称 |
+|---|---|
+| 装饰 | `sakura` 樱花、`flower` 圆瓣花、`sparkles` 星芒、`magic-wand` 魔法棒、`ribbon` 蝴蝶结、`crown` 皇冠、`cat-paw` 猫爪 |
+| 游戏 | `gamepad` 手柄、`sword` 剑、`shield` 盾牌、`potion` 药水、`crystal` 水晶、`treasure` 宝箱、`achievement` 成就 |
+| 视觉小说 | `save-game` 游戏存档、`dialogue` 剧情对话、`skip-forward` 跳过剧情、`auto-play` 自动播放、`backlog` 历史对话、`affection` 好感度 |
+
+樱花采用实心花瓣，默认沿用主题渐变，传入 `color` 改为单色，不受 `strokeWidth` 影响。其他特色图标采用 24 × 24 线性画布，继承文字色。原独立樱花 SVG 文件和包子路径已移除，图片用法改为 `import { sakuraUrl } from '@kasumi-san/kasumi-ui'`，再绑定 `<img :src="sakuraUrl" alt="樱花" />`。该地址内嵌原始蓝色渐变，无需额外网络请求。
+
 ## 视觉小说组件
 
 `KNovelDialog` 和 `KNovelChoices` 均接受数字 `opacity`，例如 `:opacity="0.65"`。默认 0.93，有限数值限于 0（背景与边框全透明）至 1（实色），非有限值回退默认值。底色、外框、内框和阴影在同一装饰层同步淡出，背景模糊随之减弱。文字、立绘和操作提示保持清晰。调整时不会重新播放台词。
@@ -57,7 +75,7 @@ const options = [{ label: '去车站', value: 'station' }, { label: '去海边',
 ```
 
 - `speaker` 省略时为旁白。`text` 为纯文本，默认空串，保留换行。`interval` 为每字毫秒数，默认 45。使用 `Intl.Segmenter` 按字素切分，避免拆开组合表情。上述参数变化会重新播放；连续相同台词可用不同的 `key` 重播。
-- 点击或聚焦后按回车、空格可补全。自然结束、补全、空串或间隔非正时触发无参 `finish`，右下角显示随主题旋转的 `flower.svg`，再次操作触发无参 `next`。减少动画时直接显示整句，花朵静止。卸载时清理定时器。
+- 点击或聚焦后按回车、空格可补全。自然结束、补全、空串或间隔非正时触发无参 `finish`，右下角显示随主题旋转的 `sakura` 图标，再次操作触发无参 `next`。减少动画时直接显示整句，花朵静止。卸载时清理定时器。
 - 对话框默认插槽位于台词下方，接收 `{ done }` 表示台词是否已显示完。可放图片、强调文本、链接、输入框或按钮；插槽操作独立于台词推进。只用插槽时可省略 `text`。`waitForChoice` 允许补全台词，但完成后不显示花朵、不触发 `next`，用于等待选择。
 - `options` 必传数组，每项为 `{ label: string, value: string | number, disabled?: boolean, tone?: string }`，值须唯一。组件和单项均支持[六种语义色](#语义色)，默认 `primary`。点击可用按钮触发 `select(value)`；禁用项不可选。空数组不渲染按钮。
 
@@ -142,7 +160,7 @@ function choose(value) {
 - data：KTable 的 columns 为 `{key,label}[]`，rows 为对象数组，以 id 或索引为键，列名插槽接收 `{row,index}`，空数据使用 empty 插槽。KProgress 接受 value（限制为 0–100）、tone。KBadge 的 count 大于 99 显示 99+，非正数隐藏。KCollapse 接受 title 和原生 open。
 - navigation：KTabs 的 items 格式同 options，绑定当前 value，默认插槽接收 `{value}`。KPagination 接受总页数 pages，绑定从 1 开始的页码，长列表保留首尾和最多五个内部页。KBreadcrumb 使用直接子元素作为路径段。
 - feedback：KAlert 接受 tone 和 closable，关闭后隐藏并触发 close。KTooltip 的 text 在悬停或聚焦时出现。KDialog 用布尔值双向绑定，title 作为标题，默认确定按钮触发 confirm 后请求关闭，Esc 或取消请求关闭；footer 插槽接收 `{close}`。采用原生 dialog 管理键盘焦点和遮罩。
-- icons：KIcon 以 name 选择内置线性图形，size 为像素数（默认 18），颜色继承文字。`iconNames` 列出可用名称；未知名称显示网格。图标为装饰用途，仅图标按钮请提供 aria-label。
+- icons：KIcon 以 name 选择内置图形，size 为像素数（默认 18），线性图标继承文字颜色。`iconNames` 列出可用名称；未知名称显示网格。图标为装饰用途，仅图标按钮请提供 aria-label。
 
 ## 动画偏好
 
@@ -172,7 +190,7 @@ function choose(value) {
 </k-loading>
 ```
 
-`loading` 默认 true，`size` 为图标边长（默认 32px），`text` 可省略。独立使用时在指定高度或有明确高度的父容器里居中。传入默认插槽时按内容大小覆盖遮罩，加载期间用 `inert` 阻止交互，关闭后保留内容和输入状态。源文件 `src/assets/flower.svg` 随 npm 包发布，支持通过 `@kasumi-san/kasumi-ui/assets/flower.svg` 在支持 SVG 的构建工具中单独引用。
+`loading` 默认 true，`size` 为图标边长（默认 32px），`text` 可省略。独立使用时在指定高度或有明确高度的父容器里居中。传入默认插槽时按内容大小覆盖遮罩，加载期间用 `inert` 阻止交互，关闭后保留内容和输入状态。`mode="flower"` 使用内置 `sakura` 图标。
 
 ## 变体和可选参数
 

@@ -11,7 +11,7 @@ export default [
       <k-slider v-model="angle" :min="-90" :max="90" aria-label="水印角度" style="width: 140px"/>
     </k-space>
     <k-watermark :content="mode === '多行' ? [text, '仅供内部预览'] : text"
-      :image="mode === '图片' ? '/src/assets/flower.svg' : ''"
+      :image="mode === '图片' ? sakuraUrl : ''"
       :width="mode === '图片' ? 28 : undefined" :height="mode === '图片' ? 28 : undefined"
       :rotate="angle" :gap="[68, 42]" :font="{ color: 'rgba(108, 133, 172, .38)', fontWeight: 600 }">
       <k-card title="设计稿预览">

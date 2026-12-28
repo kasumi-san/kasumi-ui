@@ -35,16 +35,62 @@ const shapes = {
   rocket: 'M8 10Q12 3 21 3q0 9-7 13l-6-6zM8 10H3l4-5 5 .5M14 16v5l5-4-.5-5M7 15q-4 1-4 6 5 0 6-4M16 8h.1'
 }
 
-export const iconNames = Object.freeze(Object.keys(shapes))
+// 保留原始樱花的五瓣轮廓和渐变，图片场景与图标共用同一份定义。
+const petal = 'M20 18C15 14 11 7 17 2l3 3 3-3c6 5 2 12-3 16Z'
+const rotations = [0, 72, 144, 216, 288]
+const sakuraSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">
+  <defs><linearGradient id="g" x2="0.9" y2="1"><stop stop-color="#77cbff"/><stop offset="1" stop-color="#336bff"/></linearGradient></defs>
+  <g fill="url(#g)">${rotations.map(angle => `<path transform="rotate(${angle} 20 20)" d="${petal}"/>`).join('')}</g>
+</svg>`
+export const sakuraUrl = `data:image/svg+xml,${encodeURIComponent(sakuraSvg)}`
+
+/** 按是否指定颜色返回单色花瓣或保留原始渐变的樱花节点。 */
+function sakuraShape(color) {
+  if (!color) return h('image', { href: sakuraUrl, width: 40, height: 40 })
+  return h('g', { fill: 'currentColor', stroke: 'none' }, rotations.map(angle => h('path', {
+    transform: `rotate(${angle} 20 20)`, d: petal
+  })))
+}
+
+// 其余特色图标沿用 24 × 24 线性画布。
+const kasumiShapes = {
+  flower: 'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5ZM8 6.5a4 4 0 0 1 8 0c5-1.4 7.5 5.8 2.2 7.7 3 4.6-3.3 9.1-6.2 4.5-2.9 4.6-9.2.1-6.2-4.5C.5 12.3 3 5.1 8 6.5Z',
+  sparkles: 'M10 4Q11 12 18 13Q11 14 10 22Q9 14 2 13Q9 12 10 4ZM18 2v6m-3-3h6M19 17v4m-2-2h4',
+  'magic-wand': 'M3 18 14 7l3 3L6 21zM11 10l3 3M6 2v6M3 5h6M19 14v6m-3-3h6M19 5l2-2',
+  ribbon: 'M10 9Q2 1 2 9t8 3M14 9q8-8 8 0t-8 3M10 8h4v5h-4zM9 13l-5 6 4-.5L10 21l2-8 2 8 2-2.5 4 .5-5-6',
+  crown: 'M4 16 2 6l6 4 4-7 4 7 6-4-2 10zM5 20h14M12 11v1',
+  'cat-paw': 'M7 16Q12 7 17 16c3 5-1 6-5 4-4 2-8 1-5-4ZM10.5 5.5a2 2.8 0 1 1-4 0 2 2.8 0 1 1 4 0ZM17.5 5.5a2 2.8 0 1 1-4 0 2 2.8 0 1 1 4 0ZM5.5 11a1.8 2.4 0 1 1-3.6 0 1.8 2.4 0 1 1 3.6 0ZM22.1 11a1.8 2.4 0 1 1-3.6 0 1.8 2.4 0 1 1 3.6 0Z',
+  gamepad: 'M7 6h10q3 0 4 5l1 5q.4 5-4 2l-3-3H9l-3 3q-4.4 3-4-2l1-5q1-5 4-5ZM6 11h4M8 9v4M15 12h.1M18 10h.1',
+  sword: 'M8 13 17 4l4-1-1 5-9 9M5 11l8 8M9 15l-5 5m-1-1 2 2',
+  shield: 'M12 2q4 3 9 3v5q0 7-9 12-9-5-9-12V5q5 0 9-3ZM12 7l3 4-3 4-3-4z',
+  potion: 'M8 3h8M9 3v5a7 7 0 1 0 6 0V3M9 6h6M5 14c5-4 9 4 14 0M10 17h.1',
+  crystal: 'M12 2 4 8l2 9 6 5 6-5 2-9zM4 8l5 2h6l5-2M9 10l3-8 3 8-3 12z',
+  treasure: 'M3 11V9a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v11H3zM3 11h7m4 0h7M10 10h4v5h-4zM7 5v6m10-6v6M7 15v5m10-5v5',
+  'save-game': 'M3 3h14l4 4v14H3zM8 3v6h8V3M13 5v1M8 15h4m-2-2v4M16 15h.1',
+  dialogue: 'M6 4h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-6l-5 3v-3H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4ZM7 11h.2m4.7 0h.2m4.7 0h.2',
+  'skip-forward': 'M3 6l8 6-8 6zM11 6l8 6-8 6zM21 5v14',
+  'auto-play': 'M20 8A9 9 0 0 0 4 7L2 10m0-5v5h5M4 16a9 9 0 0 0 16 1l2-3m0 5v-5h-5M10 8l6 4-6 4z',
+  backlog: 'M3 5h12M3 10h6M3 15h3M22 16a6 6 0 1 1-12 0 6 6 0 1 1 12 0ZM16 13v3l2 1',
+  affection: 'M21 11q0 1.5-2 3L12 21 4 13C-1 7 6 1 12 8l1-1M18 2v7m-3.5-3.5h7M7 11l2 2',
+  achievement: 'M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 6 5 6M18 5h4q0 6-5 6M12 14v6m-5 0h10M12 6v4m-2-2h4'
+}
+
+export const kasumiIconNames = Object.freeze(['sakura', ...Object.keys(kasumiShapes)])
+export const iconNames = Object.freeze([...Object.keys(shapes), ...kasumiIconNames])
 
 export const KIcon = {
   props: { name: String, size: { type: Number, default: 18 }, color: String, strokeWidth: { type: Number, default: 1.8 }, animation: String, duration: Number },
-  /** 按名称及尺寸返回统一线性图标。 */
+  /** 根据名称、尺寸与动效配置返回装饰性 SVG 图标。 */
   setup(props) {
-    return () => h('svg', {
-      class: ['k-icon', props.animation && `is-${props.animation}`], width: props.size, height: props.size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
-      style: { color: props.color, '--k-icon-duration': props.duration && `${props.duration}ms` },
-      'stroke-width': props.strokeWidth, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'aria-hidden': true
-    }, h('path', { d: shapes[props.name] ?? shapes.grid }))
+    return () => {
+      const sakura = props.name === 'sakura'
+      const path = shapes[props.name] ?? kasumiShapes[props.name]
+      return h('svg', {
+        class: ['k-icon', { 'k-icon-sakura': sakura && !props.color }, props.animation && `is-${props.animation}`],
+        width: props.size, height: props.size, viewBox: sakura ? '0 0 40 40' : '0 0 24 24', fill: 'none', stroke: 'currentColor',
+        style: { color: props.color, '--k-icon-duration': props.duration && `${props.duration}ms` },
+        'stroke-width': props.strokeWidth, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'aria-hidden': true
+      }, sakura ? sakuraShape(props.color) : h('path', { d: typeof path === 'string' ? path : shapes.grid }))
+    }
   }
 }

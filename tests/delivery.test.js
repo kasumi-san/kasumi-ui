@@ -5,8 +5,11 @@ import { once } from 'node:events'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-test('包导出保留无扩展名模块并正确映射样式、元数据和素材', () => {
-  for (const name of ['forms', 'styles/basic.css', 'package.json', 'style.css', 'assets/flower.svg']) {
+test('包导出保留无扩展名模块并正确映射样式、元数据和樱花图片', async () => {
+  const { sakuraUrl } = await import('@kasumi-san/kasumi-ui/icons')
+  assert.equal(new URL(sakuraUrl).protocol, 'data:')
+  assert.equal((await fetch(sakuraUrl)).headers.get('content-type'), 'image/svg+xml')
+  for (const name of ['forms', 'styles/basic.css', 'package.json', 'style.css', 'icons']) {
     assert.ok(existsSync(new URL(import.meta.resolve(`@kasumi-san/kasumi-ui/${name}`))), name)
   }
 })

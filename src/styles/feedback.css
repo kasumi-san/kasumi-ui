@@ -56,7 +56,5 @@
 .k-loading-mask > i { width: var(--k-loading-size); height: var(--k-loading-size); }
 .k-loading-mask > .k-spinner { border-width: max(2px, calc(var(--k-loading-size) / 10)); }
 .k-loading-flower {
-  background: url('../assets/flower.svg') center / contain no-repeat;
-  filter: var(--k-flower-filter);
   animation: k-spin var(--k-flower-duration) linear infinite;
 }

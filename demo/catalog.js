@@ -73,7 +73,7 @@ export const groups = [
     { id: 'tooltip', label: '文字提示', name: 'Tooltip', icon: 'dialog' },
   ] },
   { title: '视觉小说组件', items: [
-    { id: 'novel-dialog', label: '剧情对话框', name: 'NovelDialog', icon: 'dialog' },
+    { id: 'novel-dialog', label: '剧情对话框', name: 'NovelDialog', icon: 'dialogue' },
     { id: 'novel-choices', label: '剧情选项', name: 'NovelChoices', icon: 'book' },
   ] },
 ]

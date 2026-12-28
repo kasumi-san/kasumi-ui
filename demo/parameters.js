@@ -136,9 +136,9 @@ export const parameters = {
     ['icon', 'string', '前置图标'],
     ['underline', 'always / hover / never', '默认悬浮时显示下划线']],
   text: [size, tone, ['bold / italic', 'boolean', '加粗或斜体'], ['truncate', 'boolean', '超出宽度时显示省略号']],
-  icon: [['name', 'string', '内置图标名，见 iconNames'],
-    ['color', 'CSS 颜色', '默认继承当前文字颜色'],
-    ['size / strokeWidth', 'number', '默认尺寸 18，线宽 1.8'],
+  icon: [['name', 'string', '全部名称见 iconNames，特色系列见 kasumiIconNames'],
+    ['color', 'CSS 颜色', '默认继承文字颜色；sakura 默认主题渐变，指定颜色后为单色'],
+    ['size / strokeWidth', 'number', '默认尺寸 18，线宽 1.8；实心樱花不受线宽影响'],
     ['animation / duration', 'spin / pulse / float，毫秒', '图标动效及周期']],
   divider: [tone, size, ['position', 'left / center / right', '标题位置'], ['dashed / vertical', 'boolean', '虚线或竖向分隔符']],
   watermark: [

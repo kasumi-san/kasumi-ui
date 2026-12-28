@@ -112,10 +112,6 @@ html:has(.k-novel-stage[open]) { overflow: hidden; }
   position: absolute;
   right: 18px;
   bottom: 12px;
-  width: 24px;
-  height: 24px;
-  background: url('../assets/flower.svg') center / contain no-repeat;
-  filter: var(--k-flower-filter);
   animation: k-spin var(--k-flower-duration) linear infinite;
   animation-play-state: var(--k-motion-state, running);
 }

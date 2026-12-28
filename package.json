@@ -16,7 +16,6 @@
     "./style.css": "./src/style.css",
     "./styles/*.css": "./src/styles/*.css",
     "./package.json": "./package.json",
-    "./assets/flower.svg": "./src/assets/flower.svg",
     "./*": "./src/*.js"
   },
   "peerDependencies": { "vue": "^3.5.0" },

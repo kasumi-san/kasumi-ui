@@ -193,7 +193,7 @@ async function states() {
   find('summary').click()
   await nextTick()
   check(!open.value && !find('details').open, '折叠项回写状态')
-  await mount(() => h(K.KImage, { preview: true, src: '/src/assets/flower.svg' }))
+  await mount(() => h(K.KImage, { preview: true, src: K.sakuraUrl }))
   check(!find('dialog'), '关闭预览不预建弹窗')
   find('img').click()
   await nextTick()

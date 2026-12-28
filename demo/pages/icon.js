@@ -1,13 +1,31 @@
-import { iconNames } from '../../src/icons.js'
+import { iconNames, kasumiIconNames } from '../../src/icons.js'
+import model from '../setup/icon.js'
 import { section, variant } from '../sections.js'
 
 export default [
-  section('基础用法', `
+  section('Kasumi 特色图标', `
+  <k-space vertical :gap="16">
+    <k-space>
+      <k-input v-model="query" clearable placeholder="搜索名称或中文含义" aria-label="搜索特色图标" style="width:210px"/>
+      <k-slider v-model="size" :min="16" :max="48" aria-label="图标尺寸" style="width:140px"/>
+      <k-text>{{ size }} px</k-text>
+      <k-text tone="info">{{ icons.length }} 个图标 · 点击复制用法</k-text>
+    </k-space>
+    <div v-if="icons.length" class="icon-gallery">
+      <button v-for="name in icons" :key="name" type="button" :aria-pressed="name === selected" @click="choose(name)">
+        <k-icon :name="name" :size="size"/>
+        <span>{{ labels[name] }}</span><code>{{ name }}</code>
+      </button>
+    </div>
+    <k-empty v-else description="未找到匹配的图标"/>
+    <k-space><k-icon :name="selected" :size="size"/><code>{{ snippet }}</code></k-space>
+  </k-space>`, model),
+  variant('基础用法', `
   <k-space>
     <k-icon name="heart" animation="pulse" :size="26" color="var(--k-danger)" :stroke-width="2.5"/>
     <k-icon name="star" animation="spin" :duration="4500" color="var(--k-warning)"/>
     <k-icon name="rocket" animation="float" color="var(--k-primary)"/>
-    ${iconNames.map(name => `<k-icon name="${name}" title="${name}"/>`).join('\n    ')}
+    ${iconNames.filter(name => !kasumiIconNames.includes(name)).map(name => `<k-icon name="${name}" title="${name}"/>`).join('\n    ')}
   </k-space>`),
   variant('动效与周期', `
   <k-space vertical>

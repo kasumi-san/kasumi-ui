@@ -57,7 +57,7 @@ svg { flex-shrink: 0; }
 }
 .topbar .mobile { display: none; }
 .brand { width: var(--rail); padding-left: 26px; color: var(--k-ink); font-size: 23px; font-weight: 750; letter-spacing: -.7px; }
-.brand img { width: 39px; margin-right: 9px; filter: var(--k-flower-filter); }
+.brand .k-icon { margin-right: 9px; }
 .brand span { margin-left: 5px; color: var(--k-primary); }
 .nav { height: 100%; gap: 34px; margin-left: var(--pad); }
 .nav button { height: 100%; gap: 8px; font-size: 15px; font-weight: 500; position: relative; }
@@ -194,7 +194,7 @@ h1 { font: 800 clamp(42px, 3.7vw, 60px)/1.1 'Segoe UI', sans-serif; letter-spaci
   .scrim { position: fixed; inset: 0; background: #1a284752; z-index: 3; }
   .topbar .mobile { display: flex; margin-left: var(--pad); }
   .brand { width: auto; padding-left: 12px; font-size: 20px; }
-  .brand img { width: 32px; margin-right: 5px; }
+  .brand .k-icon { width: 32px; height: 32px; margin-right: 5px; }
   .content { padding-top: calc(var(--bar) + 16px); }
 }
 @media (max-width: 800px), (max-height: 500px) and (max-width: 960px) {
@@ -223,7 +223,7 @@ h1 { font: 800 clamp(42px, 3.7vw, 60px)/1.1 'Segoe UI', sans-serif; letter-spaci
 @media (max-width: 420px) {
   .tools { gap: 10px; }
   .brand { padding-left: 8px; }
-  .brand img { width: 26px; margin-right: 3px; }
+  .brand .k-icon { width: 26px; height: 26px; margin-right: 3px; }
   .themes { gap: 9px; }
   .mode { border: 0; padding: 0; }
 }

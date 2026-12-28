@@ -1,6 +1,7 @@
 import { h, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { reducedMotion } from './motion.js'
 import { closeControl } from './close.js'
+import { KIcon } from './icons.js'
 import { toneNames } from './theme.js'
 
 export const KNovelStage = {
@@ -116,7 +117,7 @@ export const KNovelDialog = {
         !waiting && h('button', {
           type: 'button', class: 'k-novel-advance', onClick: advance,
           'aria-label': [props.speaker, props.text, done ? '继续' : '显示全文'].filter(Boolean).join('，')
-        }, done ? h('span', { class: 'k-novel-flower', 'aria-hidden': true }) : null),
+        }, done ? h(KIcon, { name: 'sakura', size: 24, class: 'k-novel-flower' }) : null),
         h('div', { class: 'k-novel-line' }, [
           props.text && h('span', { class: 'k-novel-text', 'aria-hidden': !waiting }, [h(TypedLine)]),
           slots.default && h('div', { class: 'k-novel-extra' }, slots.default({ done }))
