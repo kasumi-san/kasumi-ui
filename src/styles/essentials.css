@@ -70,7 +70,8 @@
 .k-statistic { color: var(--k-muted); }
 .k-statistic strong { display: block; font-size: 26px; color: var(--k-ink); font-variant-numeric: tabular-nums; }
 .k-carousel { overflow: hidden; position: relative; border-radius: var(--k-radius); touch-action: pan-y; }
-.k-carousel .k-slide { position: absolute; inset: 0; transition: translate var(--k-duration-progress) var(--k-ease-out), opacity var(--k-duration-slow); }
+.k-carousel > .k-slide { position: absolute; inset: 0; transition: translate var(--k-duration-progress) var(--k-ease-out); }
+.k-carousel.is-fade > .k-slide { transition: opacity var(--k-duration-slow); }
 .k-carousel .k-slide > img { width: 100%; height: 100%; object-fit: cover; }
 .k-carousel button { background: #15213a70; color: white; border: 0; border-radius: var(--k-radius); cursor: pointer; }
 .k-carousel > button { position: absolute; top: 50%; translate: 0 -50%; font-size: 26px; width: 34px; height: 42px; }

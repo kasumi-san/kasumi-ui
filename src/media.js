@@ -7,7 +7,7 @@ export const KCarouselItem = declaration('KCarouselItem')
 export const KCarousel = {
   props: {
     modelValue: Number, height: { type: String, default: '220px' }, autoplay: Boolean, loop: { type: Boolean, default: true },
-    interval: { type: Number, default: 4000 }, effect: String, indicators: { type: Boolean, default: true }
+    interval: { type: Number, default: 4000 }, duration: Number, effect: String, indicators: { type: Boolean, default: true }
   },
   emits: ['update:modelValue', 'change'],
   /** 根据幻灯片声明生成可暂停、受控或本地管理的轮播。 */
@@ -37,18 +37,21 @@ export const KCarousel = {
       if (!props.autoplay) return
       timer = setInterval(() => {
         if (!hover.value && !focus.value && !document.hidden && !reducedMotion()) setActiveItem(active() + 1, true)
-      }, Math.max(500, props.interval))
+      }, Number.isFinite(props.interval) ? Math.max(500, props.interval) : 4000)
     }
     onMounted(start)
-    watch(() => [props.interval, props.autoplay], start)
+    watch([() => props.interval, () => props.autoplay], start)
     onBeforeUnmount(() => clearInterval(timer))
     expose({ setActiveItem, prev: () => setActiveItem(active() - 1), next: () => setActiveItem(active() + 1) })
     return () => {
       const slides = children(slots.default?.(), KCarouselItem)
       count = slides.length
       const index = active()
+      const fade = props.effect === 'fade'
+      const transitionDuration = Number.isFinite(props.duration)
+        ? `calc(${Math.max(0, props.duration)}ms * var(--k-motion-scale, 1))` : undefined
       return h('section', {
-        class: ['k-carousel', { 'is-fade': props.effect === 'fade' }], 'aria-label': '轮播', style: { height: props.height },
+        class: ['k-carousel', { 'is-fade': fade }], 'aria-label': '轮播', style: { height: props.height },
         onMouseenter: () => { hover.value = true }, onMouseleave: () => { hover.value = false },
         onFocusin: () => { focus.value = true }, onFocusout: () => { focus.value = false },
         onTouchstart: event => { startX = event.touches[0].clientX },
@@ -59,7 +62,7 @@ export const KCarousel = {
       }, [
         ...slides.map((item, i) => h('div', {
           key: item.key ?? i, class: 'k-slide', inert: i !== index, 'aria-hidden': i !== index,
-          style: props.effect === 'fade' ? { opacity: Number(i === index) } : { translate: `${(i - index) * 100}%` }
+          style: { transitionDuration, opacity: fade ? Number(i === index) : undefined, translate: fade ? undefined : `${(i - index) * 100}%` }
         }, item.slots.default?.())),
         count > 1 && [-1, 1].map(step => h('button', {
           type: 'button', class: step === -1 ? 'prev' : 'next', 'aria-label': step === -1 ? '上一张' : '下一张',

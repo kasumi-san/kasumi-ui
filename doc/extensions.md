@@ -32,10 +32,11 @@
 - KCollapse 不指定标题时成为受控组：默认绑定已展开 name 数组，accordion 时绑定单个 name，空串表示关闭。KCollapseItem 接受唯一 name、title、disabled。带标题的旧单项模式仍可直接使用。
 - KCarousel 以 KCarouselItem 声明页面，v-model 是从 0 起始的索引，可省略。height 为 CSS 长度，effect 为 slide 或 fade，loop 和 indicators 默认 true。开启 autoplay 后按 interval 毫秒切换（默认 4000，最小 500）；悬停、焦点在内、页面隐藏、减少动画时暂停自动播放。支持触摸滑动、change(next,previous) 和实例方法 prev、next、setActiveItem(index)。
 - KImage 设置 src、alt、fit、lazy。可传 `srcset`、`sizes` 供浏览器选择列表图片，放大预览仍使用 src 或图集原图。传 preview 或非空 previewSrcList 允许点击或回车预览，首次打开才创建弹窗；左右键切图，Esc 关闭，可放大或还原。load/error 传原生事件，加载失败显示 error 插槽。
-- KCarousel 手动切页重置自动播放周期。KMenuItem 和 KSubMenu 应放在 KMenu 内，缺失父级时降级为内容或普通链接。
+- `duration` 指每次切换动画的毫秒数，手动与自动切页共用。省略或非有限值沿用主题时长（slide 默认 400ms，fade 默认 260ms）；0 或负数立即切换。减少动画时强制即时切换。时长调整从下次切换生效，不重置播放周期。
+- `interval` 从一次自动切换开始计到下一次开始，包含动画时间。建议大于 `duration`，否则动画可能被打断。修改间隔或手动切页会重置周期。KMenuItem 和 KSubMenu 应放在 KMenu 内，缺失父级时降级为内容或普通链接。
 
 ```vue
-<k-carousel height="200px" effect="fade">
+<k-carousel height="200px" effect="fade" autoplay :interval="3000" :duration="600">
   <k-carousel-item v-for="src in images" :key="src"><img :src="src" alt="风景" /></k-carousel-item>
 </k-carousel>
 ```

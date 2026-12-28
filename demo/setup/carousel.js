@@ -7,6 +7,9 @@ export default {
     const auto = ref(false)
     const effect = ref('slide')
     const index = ref(0)
-    return { colors, auto, effect, index }
+    const interval = ref(4000)
+    const durations = ref({ slide: 400, fade: 260 })
+    const carousel = ref(null)
+    return { colors, auto, effect, index, interval, durations, carousel }
   }
 }
