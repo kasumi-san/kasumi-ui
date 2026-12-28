@@ -54,14 +54,14 @@ html:has(.k-novel-stage[open]) { overflow: hidden; }
   width: 100%;
   border: 1px solid color-mix(in srgb, var(--tone, var(--k-primary)) 45%, var(--k-surface));
   border-radius: var(--k-radius);
-  background: color-mix(in srgb, var(--k-surface) 93%, transparent);
+  background: color-mix(in srgb, var(--k-novel-fill, var(--k-surface)) calc(var(--k-novel-opacity) * 100%), transparent);
   box-shadow: inset 0 0 0 4px var(--k-surface), inset 0 0 0 5px var(--k-soft), 0 5px 18px #172b5314;
   color: var(--k-ink);
   font: inherit;
   font-size: 16px;
   letter-spacing: .045em;
   overflow-wrap: anywhere;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(calc(8px * var(--k-novel-opacity)));
 }
 .k-novel-advance {
   position: absolute;
@@ -115,7 +115,7 @@ html:has(.k-novel-stage[open]) { overflow: hidden; }
 }
 .k-novel-option:not(.k-primary) {
   --k-soft: color-mix(in srgb, var(--tone) 15%, var(--k-surface));
-  background: var(--k-soft);
+  --k-novel-fill: var(--k-soft);
   color: color-mix(in srgb, var(--tone) 62%, var(--k-ink));
   font-weight: 600;
 }
@@ -131,13 +131,13 @@ html:has(.k-novel-stage[open]) { overflow: hidden; }
 .k-novel-option::before { left: 18px; }
 .k-novel-option::after { right: 18px; }
 .k-novel-option:enabled:is(:hover, :focus-visible) {
-  background: var(--k-soft);
+  --k-novel-fill: var(--k-soft);
   border-color: var(--tone);
   color: color-mix(in srgb, var(--tone) 72%, var(--k-ink));
   outline-color: color-mix(in srgb, var(--tone) 48%, transparent);
 }
 .k-novel-option:disabled { color: var(--k-muted); cursor: not-allowed; filter: grayscale(1); }
 .k-novel-option:not(.k-primary):enabled:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--tone) 26%, var(--k-surface));
+  --k-novel-fill: color-mix(in srgb, var(--tone) 26%, var(--k-surface));
   color: color-mix(in srgb, var(--tone) 55%, var(--k-ink));
 }

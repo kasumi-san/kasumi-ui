@@ -23,6 +23,6 @@ export default {
       { label: '打开储物柜（还没有钥匙）', value: 'locker', disabled: true }
     ]
     const replies = { station: '那就跑过去吧！赶在最后一班列车进站之前。', post: '好主意！这个时间，他应该还在桥边的邮筒旁。' }
-    return { route, options, replies, open, confirming, result, actions, choose, palette, tone, colors }
+    return { opacity: ref(93), route, options, replies, open, confirming, result, actions, choose, palette, tone, colors }
   }
 }

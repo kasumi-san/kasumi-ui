@@ -37,10 +37,17 @@ export const KNovelStage = {
 }
 
 let segmenter
+const opacity = { type: Number, default: 0.93 }
+
+/** 将背景不透明度限制在 0–1，返回面板与选项共享的样式变量。 */
+function backgroundStyle(value) {
+  return { '--k-novel-opacity': Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : opacity.default }
+}
 
 export const KNovelDialog = {
   name: 'KNovelDialog',
   props: {
+    opacity,
     speaker: String,
     portrait: String,
     showPortrait: { type: Boolean, default: true },
@@ -93,12 +100,12 @@ export const KNovelDialog = {
     }
 
     onMounted(play)
-    watch(() => [props.text, props.speaker, props.interval], play)
+    watch([() => props.text, () => props.speaker, () => props.interval], play)
     onBeforeUnmount(() => clearInterval(timer))
     return () => {
       const done = complete.value
       const waiting = done && props.waitForChoice
-      const panel = h('div', { class: 'k-novel-panel' }, [
+      const panel = h('div', { class: 'k-novel-panel', style: backgroundStyle(props.opacity) }, [
         props.speaker && h('span', { class: 'k-novel-speaker' }, props.speaker),
         !waiting && h('button', {
           type: 'button', class: 'k-novel-advance', onClick: advance,
@@ -123,11 +130,11 @@ export const KNovelDialog = {
 
 export const KNovelChoices = {
   name: 'KNovelChoices',
-  props: { options: { type: Array, required: true }, tone: { type: String, default: 'primary' } },
+  props: { opacity, options: { type: Array, required: true }, tone: { type: String, default: 'primary' } },
   emits: ['select'],
   /** 根据分支列表与事件上下文返回一组可键盘操作的选项。 */
   setup(props, { emit }) {
-    return () => h('div', { class: 'k-novel-choices', role: 'group', 'aria-label': '剧情选项' },
+    return () => h('div', { class: 'k-novel-choices', style: backgroundStyle(props.opacity), role: 'group', 'aria-label': '剧情选项' },
       props.options.map(option => {
         const tone = option.tone ?? props.tone
         return h('button', {

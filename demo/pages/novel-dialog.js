@@ -5,13 +5,15 @@ export default [
   section('基础用法', `
   <k-space>
     <k-button tone="primary" @click="page = 0; open = true">全屏体验</k-button>
+    <k-text>背景不透明度：{{ opacity }}%</k-text>
+    <k-slider v-model="opacity" aria-label="对话框背景不透明度" style="width:160px"/>
     <k-switch v-model="showPortrait">显示立绘</k-switch>
     <k-switch v-model="flipPortrait" :disabled="!showPortrait">左右翻转</k-switch>
     <k-select v-model="character" :options="characters" :disabled="!showPortrait" aria-label="选择立绘" style="width:140px"/>
     <k-segmented v-model="position" :options="positions" :disabled="!showPortrait" aria-label="立绘位置"/>
   </k-space>
   <k-novel-stage v-model="open" label="风铃与明信片" @close="stamp = false">
-    <k-novel-dialog :speaker="lines[page].speaker" :text="lines[page].text" :interval="65"
+    <k-novel-dialog :opacity="opacity / 100" :speaker="lines[page].speaker" :text="lines[page].text" :interval="65"
       :portrait="portrait" :show-portrait="showPortrait" :portrait-position="position" :flip-portrait="flipPortrait"
       @next="page < lines.length - 1 ? page++ : open = false">
       <template #default="{ done }">
@@ -24,7 +26,7 @@ export default [
     </k-novel-dialog>
   </k-novel-stage>
   <div class="novel-scene portrait-scene">
-    <k-novel-dialog :speaker="lines[step].speaker" :text="lines[step].text" :interval="65"
+    <k-novel-dialog :opacity="opacity / 100" :speaker="lines[step].speaker" :text="lines[step].text" :interval="65"
       :portrait="portrait" :show-portrait="showPortrait" :portrait-position="position" :flip-portrait="flipPortrait"
       @next="step = (step + 1) % lines.length" />
   </div>`, model),

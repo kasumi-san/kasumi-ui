@@ -39,6 +39,8 @@ setDarkMode(true)
 
 ## 视觉小说组件
 
+`KNovelDialog` 和 `KNovelChoices` 均接受数字 `opacity`，例如 `:opacity="0.65"`。默认 0.93，有限数值限于 0（背景全透明）至 1（实色），非有限值回退默认值。仅调整底色及背景模糊，保留文字、立绘、边框和操作提示。调整时不会重新播放台词。
+
 使用全局插件或从 `@kasumi-san/kasumi-ui/novel` 导入 `KNovelDialog`、`KNovelChoices`、`KNovelStage`。组件只管理当前一句的播放和选项输入，剧情进度由调用方维护，方便复用同一选项进入不同分支。
 
 ```vue

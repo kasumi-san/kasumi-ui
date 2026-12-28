@@ -23,6 +23,6 @@ export default {
       { text: '一阵风吹过，窗台上的明信片翻了个面。背面只有一行字——' },
       { speaker: '小霞', text: '「今天傍晚，老车站见。」\n咦？这不是我小时候的笔迹吗？' }
     ]
-    return { step, lines, page, open, stamp, portrait, showPortrait, flipPortrait, position, character, positions, characters }
+    return { opacity: ref(93), step, lines, page, open, stamp, portrait, showPortrait, flipPortrait, position, character, positions, characters }
   }
 }
