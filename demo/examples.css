@@ -91,7 +91,6 @@
   color: var(--k-ink);
 }
 .icon-gallery button:is(:hover, :focus-visible, [aria-pressed=true]) { background: var(--k-soft); border-color: var(--k-primary); }
-.icon-gallery .k-icon { color: var(--k-primary); }
 .icon-gallery code { font-size: 12px; color: var(--k-muted); }
 .tiles { grid-template-columns: repeat(4,1fr); }
 .tiles div { display: grid; place-items: center; min-height: 85px; }

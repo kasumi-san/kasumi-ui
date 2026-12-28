@@ -14,11 +14,20 @@ export default {
     const query = ref('')
     const size = ref(32)
     const selected = ref('sakura')
+    const gradient = ref(false)
     const icons = computed(() => {
       const term = query.value.trim().toLowerCase()
       return kasumiIconNames.filter(name => name.includes(term) || labels[name].includes(term))
     })
-    const snippet = computed(() => `<k-icon name="${selected.value}" :size="${size.value}" />`)
+    /** 根据图标名称返回列表、预览和复制代码共用的配色参数。 */
+    function appearance(name) {
+      return name === 'sakura' && gradient.value ? { gradient: true } : { color: 'var(--k-primary)' }
+    }
+    const snippet = computed(() => {
+      const style = appearance(selected.value)
+      const attr = style.gradient ? 'gradient' : `color="${style.color}"`
+      return `<k-icon name="${selected.value}" :size="${size.value}" ${attr} />`
+    })
     /** 选择指定名称的图标并复制当前尺寸的示例，返回复制任务。 */
     async function choose(name) {
       selected.value = name
@@ -29,6 +38,6 @@ export default {
         KMessage.info('请手动选择下方代码复制')
       }
     }
-    return { query, size, selected, labels, icons, snippet, choose }
+    return { query, size, selected, labels, icons, gradient, appearance, snippet, choose }
   }
 }

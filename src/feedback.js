@@ -24,7 +24,7 @@ export const KLoading = {
         class: ['k-loading-mask', { 'is-fullscreen': props.fullscreen }], role: 'status', 'aria-label': props.text || '加载中',
         style: { '--k-loading-size': `${props.size}px` }
       }, [
-        props.mode === 'flower' ? h(KIcon, { name: 'sakura', class: 'k-loading-flower', size: props.size }) :
+        props.mode === 'flower' ? h(KIcon, { name: 'sakura', gradient: true, class: 'k-loading-flower', size: props.size }) :
           h('i', { class: 'k-spinner', 'aria-hidden': true }),
         props.text && h('span', props.text)
       ]))])

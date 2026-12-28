@@ -44,9 +44,9 @@ const sakuraSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" w
 </svg>`
 export const sakuraUrl = `data:image/svg+xml,${encodeURIComponent(sakuraSvg)}`
 
-/** 按是否指定颜色返回单色花瓣或保留原始渐变的樱花节点。 */
-function sakuraShape(color) {
-  if (!color) return h('image', { href: sakuraUrl, width: 40, height: 40 })
+/** 根据渐变开关返回原始渐变或继承文字色的樱花节点。 */
+function sakuraShape(gradient) {
+  if (gradient) return h('image', { href: sakuraUrl, width: 40, height: 40 })
   return h('g', { fill: 'currentColor', stroke: 'none' }, rotations.map(angle => h('path', {
     transform: `rotate(${angle} 20 20)`, d: petal
   })))
@@ -79,18 +79,19 @@ export const kasumiIconNames = Object.freeze(['sakura', ...Object.keys(kasumiSha
 export const iconNames = Object.freeze([...Object.keys(shapes), ...kasumiIconNames])
 
 export const KIcon = {
-  props: { name: String, size: { type: Number, default: 18 }, color: String, strokeWidth: { type: Number, default: 1.8 }, animation: String, duration: Number },
+  props: { name: String, size: { type: Number, default: 18 }, color: String, gradient: Boolean, strokeWidth: { type: Number, default: 1.8 }, animation: String, duration: Number },
   /** 根据名称、尺寸与动效配置返回装饰性 SVG 图标。 */
   setup(props) {
     return () => {
       const sakura = props.name === 'sakura'
+      const gradient = sakura && props.gradient && !props.color
       const path = shapes[props.name] ?? kasumiShapes[props.name]
       return h('svg', {
-        class: ['k-icon', { 'k-icon-sakura': sakura && !props.color }, props.animation && `is-${props.animation}`],
+        class: ['k-icon', { 'k-icon-sakura': gradient }, props.animation && `is-${props.animation}`],
         width: props.size, height: props.size, viewBox: sakura ? '0 0 40 40' : '0 0 24 24', fill: 'none', stroke: 'currentColor',
         style: { color: props.color, '--k-icon-duration': props.duration && `${props.duration}ms` },
         'stroke-width': props.strokeWidth, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'aria-hidden': true
-      }, sakura ? sakuraShape(props.color) : h('path', { d: typeof path === 'string' ? path : shapes.grid }))
+      }, sakura ? sakuraShape(gradient) : h('path', { d: typeof path === 'string' ? path : shapes.grid }))
     }
   }
 }

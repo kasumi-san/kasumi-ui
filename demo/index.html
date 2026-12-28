@@ -15,7 +15,7 @@
   <div id="app" v-cloak>
     <header class="topbar">
       <button class="mobile" aria-label="组件目录" @click="drawer = !drawer"><icon name="menu"></icon></button>
-      <a class="brand" href="/" aria-label="Kasumi UI" @click="jump(null, $event)"><icon name="sakura" :size="39"></icon>Kasumi<span>UI</span></a>
+      <a class="brand" href="/" aria-label="Kasumi UI" @click="jump(null, $event)"><icon name="sakura" gradient :size="39"></icon>Kasumi<span>UI</span></a>
       <nav class="nav">
         <button :class="{ selected: !page }" @click="jump()"><icon name="grid"></icon>组件总览</button>
         <button @click="panel = 'guide'"><icon name="book"></icon>开发指南</button>

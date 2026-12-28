@@ -42,8 +42,9 @@ setDarkMode(true)
 从根入口或 `@kasumi-san/kasumi-ui/icons` 导入 `KIcon`、`iconNames`（全部名称）、`kasumiIconNames`（特色系列）及 `sakuraUrl`（原始渐变 SVG 数据地址）。两个名称数组只读。直接给 `KButton`、`KLink` 等组件的 `icon` 属性传入同一名称即可使用。
 
 ```vue
-<k-icon name="sakura" :size="32" animation="spin" />
-<k-icon name="sakura" color="currentColor" />
+<k-icon name="sakura" />
+<k-icon name="sakura" color="var(--k-primary)" />
+<k-icon name="sakura" gradient :size="32" animation="spin" />
 <k-button icon="save-game">存档</k-button>
 ```
 
@@ -53,7 +54,7 @@ setDarkMode(true)
 | 游戏 | `gamepad` 手柄、`sword` 剑、`shield` 盾牌、`potion` 药水、`crystal` 水晶、`treasure` 宝箱、`achievement` 成就 |
 | 视觉小说 | `save-game` 游戏存档、`dialogue` 剧情对话、`skip-forward` 跳过剧情、`auto-play` 自动播放、`backlog` 历史对话、`affection` 好感度 |
 
-樱花采用实心花瓣，默认沿用主题渐变，传入 `color` 改为单色，不受 `strokeWidth` 影响。其他特色图标采用 24 × 24 线性画布，继承文字色。原独立樱花 SVG 文件和包子路径已移除，图片用法改为 `import { sakuraUrl } from '@kasumi-san/kasumi-ui'`，再绑定 `<img :src="sakuraUrl" alt="樱花" />`。该地址内嵌原始蓝色渐变，无需额外网络请求。
+所有图标默认继承文字色。仅 `sakura` 支持 `gradient`，默认关闭，开启后使用主题渐变；显式传入 `color` 优先，显示指定单色。樱花采用实心花瓣，不受 `strokeWidth` 影响。其他特色图标采用 24 × 24 线性画布。图片用法为 `import { sakuraUrl } from '@kasumi-san/kasumi-ui'`，再绑定 `<img :src="sakuraUrl" alt="樱花" />`。该地址内嵌原始蓝色渐变，无需额外网络请求。
 
 ## 视觉小说组件
 
