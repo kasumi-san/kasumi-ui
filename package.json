@@ -2,7 +2,7 @@
   "name": "@kasumi-san/kasumi-ui",
   "description": "Vue 3 多主题组件库，提供表单、数据展示、反馈与视觉小说组件",
   "keywords": ["vue", "vue3", "ui", "components", "visual-novel"],
-  "version": "0.1.2",
+  "version": "0.1.3",
   "license": "MIT",
   "author": "761sama",
   "repository": { "type": "git", "url": "https://github.com/kasumi-san/kasumi-ui.git" },
