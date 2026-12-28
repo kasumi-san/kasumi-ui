@@ -98,7 +98,7 @@ function choose(value) {
 
 `setTheme(name, target = document.documentElement)` 设置 `data-k-theme` 并返回生效的主题名。`themeNames` 导出四个可选值：`blue`（晴空蓝，默认及未知值回退）、`pink`（樱花粉）、`orange`（蜜柑橙）、`green`（薄荷绿）。也可在容器直接设置该属性。用 `--k-primary`、`--k-soft`、`--k-line`、`--k-radius`、`--k-shadow` 定制品牌色、浅色、边线、圆角和阴影。其余语义色跨主题保持一致，便于识别状态。
 
-- basic：KButton、KLink、KText、KTag、KAvatar 接受 tone（primary/success/warning/danger/info/dark）和 size（small/large，省略为常规）。按钮接受 plain、disabled、loading，后两项阻止点击；默认 type=button。链接传 href。KCard 接受 title 或 header 插槽，KDivider 可传分隔文字。内容均为默认插槽。
+- basic：KButton、KLink、KText、KTag、KAvatar 接受 tone（primary/success/warning/danger/info/dark）和 size（small/large，省略为常规）。按钮接受 plain、disabled、loading，后两项阻止点击；默认 type=button。链接传 href。KCard 同时传入 `title` 和 `#header` 时，插槽完全替代标题；如需标题和操作按钮，请一起写入插槽。KDivider 可传分隔文字。内容均为默认插槽。
 - layout：KSpace 自动换行；KContainer 与 KSpace 可传 vertical。用 KHeader、KAside、KMain、KFooter 分区。KRow 的 gap 为像素数，默认 12；KCol 的 span 为 1–24，默认 24，支持[六档断点和 mobile 兼容配置](responsive.md)。按行使各列之和不超过 24。
 
 ### 水印
@@ -175,7 +175,7 @@ function choose(value) {
 
 - KTable 的 rows（或 data）可配合 columns 或 `<k-table-column prop="name" label="姓名" sortable/>`，列支持 header、default({row,index})。点击标题依次升降序、还原，sort-change 返回 `{key,order}`（1/-1/0）。selection 列绑定 `v-model:selection` 行数组，rowKey 默认 id，缺失时按对象身份判断。全选只影响当前数据，selection-change、row-click 分别通知选择和行点击。
 - KTabs 可用 `<k-tab-pane name="a" label="首页">内容</k-tab-pane>` 代替 items。addable 和 closable 开启 tab-add、tab-remove(value)，由父级维护列表，关闭当前项自动选择邻近可用项。Delete 可关闭聚焦页。
-- KDialog 的 fullscreen、draggable、closeOnClickModal 默认关闭。beforeClose(action) 接收 confirm 或 cancel，可返回 Promise；返回 false 拒绝关闭，异常触发 error。KProgress 的 type="circle"、width（px）、showText 控制圆环和百分比。确定进度的线形模式可用 striped 开启流动条纹，减少动画时暂停流动。
+- KDialog 的 fullscreen、draggable、closeOnClickModal 默认关闭。beforeClose(action) 接收 confirm 或 cancel，可返回 Promise；返回 false 拒绝关闭，异常触发 error。KProgress 的 type="circle"、width（px）、showText 控制圆环和百分比。线形进度条在窄容器内优先缩短轨道，百分比保持单行。确定进度的线形模式可用 striped 开启流动条纹，减少动画时暂停流动。
 
 以下布尔属性除特别说明外默认关闭，长度字符串需要包含 CSS 单位。各示例右上角可查看参数表和完整模板。
 

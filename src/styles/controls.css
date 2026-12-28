@@ -45,8 +45,12 @@
 .k-transfer-list { height: 162px; overflow: auto; align-content: start; }
 .k-file, .k-drop { padding: 14px; margin: 6px 0; background: var(--k-bg); border-radius: var(--k-radius); }
 .k-file span { flex: 1; overflow-wrap: anywhere; }
-.k-drop { flex-wrap: wrap; justify-content: center; min-height: 116px; border: 1px dashed var(--k-info); }
-.k-drop.is-over { border-color: var(--k-primary); background: var(--k-soft); }
+.k-drop {
+  width: 100%; flex-wrap: wrap; justify-content: center; min-height: 116px; border: 1px dashed var(--k-info);
+  font: inherit; color: var(--k-text); cursor: pointer; overflow-wrap: anywhere;
+}
+.k-drop:enabled:is(.is-over, :hover, :focus-visible) { border-color: var(--k-primary); background: var(--k-soft); }
+.k-drop:disabled { cursor: not-allowed; opacity: .5; }
 @media (max-width: 560px) {
   .k-transfer { grid-template-columns: minmax(0,1fr); }
   .k-transfer > div:nth-child(2) { display: flex; justify-content: center; }

@@ -127,13 +127,14 @@ export const KUpload = {
         ref: input, type: 'file', hidden: true, accept: props.accept, multiple: props.multiple, disabled: props.disabled,
         onChange: event => { add(event.target.files); event.target.value = '' }
       }),
-      h('div', {
-        class: { 'k-drop': props.drag, 'is-over': over.value },
-        onDragover: event => { event.preventDefault(); over.value = props.drag && !props.disabled },
+      props.drag ? h('button', {
+        type: 'button', disabled: props.disabled, class: ['k-drop', { 'is-over': over.value }],
+        onClick: () => input.value.click(),
+        onDragover: event => { event.preventDefault(); over.value = !props.disabled },
         onDragleave: () => { over.value = false },
-        onDrop: event => { event.preventDefault(); over.value = false; if (props.drag) add(event.dataTransfer.files) }
-      }, [h(KButton, { disabled: props.disabled, tone: 'primary', onClick: () => input.value.click() }, () => slots.default?.() ?? '选择文件'),
-        props.drag && h('span', '或将文件拖至此处')]),
+        onDrop: event => { event.preventDefault(); over.value = false; add(event.dataTransfer.files) }
+      }, slots.default?.() ?? '拖拽文件到这里，或点击选择') :
+        h(KButton, { disabled: props.disabled, tone: 'primary', onClick: () => input.value.click() }, () => slots.default?.() ?? '选择文件'),
       slots.tip?.(),
       h(TransitionGroup, { tag: 'div', name: 'k-slide' }, () => list.value.map(item => h('div', { key: item.id, class: 'k-file' }, [
         h('span', item.file.name), h('small', item.status === '上传中' ? `${item.percent}%` : item.status),

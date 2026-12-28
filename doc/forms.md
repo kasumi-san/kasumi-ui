@@ -48,6 +48,8 @@ KInput、KTextarea 在输入法组合结束后才更新模型，布尔 `readonly
 
 ### 文件上传
 
+开启 `drag` 后，整个拖拽区是一个按钮，点击或用 Enter、空格选择文件，松开拖入的文件进入相同的上传队列。默认插槽替换整条提示，请直接放文案或图标；额外说明放在 `#tip`。关闭 `drag` 时使用普通按钮。
+
 `<k-upload action="/api/files" name="file" multiple drag :limit="3" accept="image/*"/>` 默认自动以 multipart/form-data POST 到 action，2xx 视为成功，响应为文本。没有 action 和 httpRequest 时只选择文件。maxSize 按单文件字节限制；change 传 File[]，超限触发 exceed，校验或网络错误触发 error(error,file)。客户端 accept 仅用于筛选，服务端负责实际校验。
 
 beforeUpload(file) 可异步返回 false 拒绝发送，此时保留为待上传，不触发 error；抛错或拒绝 Promise 则按失败处理。httpRequest({file,name,action,signal,onProgress}) 可替代默认请求，返回 Promise，调用 onProgress(0–100) 上报进度；success 传响应和文件。autoUpload=false 时用 ref.submit() 启动；abort() 中止队列，clearFiles() 中止并清空非空队列，逐项触发 remove 后仅触发一次 change，卸载自动中止。

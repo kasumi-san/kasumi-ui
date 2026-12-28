@@ -213,6 +213,25 @@ async function states() {
   changes.length = 0
   api.value.clearFiles()
   check(!errors.length && changes.join() === '0', '上传拦截不报错，清空仅通知一次')
+  const sent = []
+  await mount(() => h(K.KUpload, { drag: true, httpRequest: ({ file }) => sent.push(file.name) }, () => '拖拽图片到这里，或点击选择'))
+  const drop = find('.k-drop')
+  let selections = 0
+  find('input').onclick = event => { event.preventDefault(); selections++ }
+  drop.click()
+  check(selections === 1 && drop.textContent === '拖拽图片到这里，或点击选择', '整区点击选取文件且只有插槽提示')
+  const transfer = new DataTransfer()
+  transfer.items.add(new File(['x'], 'a'))
+  drop.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer }))
+  await nextTick()
+  check(sent.join() === 'a', '拖放文件触发单文件自动上传')
+  for (const striped of [false, true]) {
+    await mount(() => h('div', { style: 'width:80px;line-height:20px;overflow-wrap:anywhere' }, [
+      h(K.KProgress, { value: 64, showText: true, striped })
+    ]))
+    const row = find('.k-progress-text')
+    check(row.offsetHeight === 20 && row.scrollWidth <= 80 && find('.k-progress').offsetWidth > 0, '窄容器保留轨道与单行百分比')
+  }
   await mount(() => h(K.KSubMenu, { index: 'm', title: '分类' }, () => h(K.KMenuItem, { index: 'x' }, () => '项目')))
   check(host.textContent.includes('项目'), '孤立菜单降级为内容')
 }
