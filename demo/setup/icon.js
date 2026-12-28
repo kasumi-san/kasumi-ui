@@ -20,8 +20,9 @@ const labels = {
   potion: '药水', crystal: '水晶', treasure: '宝箱', 'save-game': '游戏存档', dialogue: '剧情对话',
   'skip-forward': '跳过剧情', 'auto-play': '自动播放', backlog: '历史对话', affection: '好感度', achievement: '成就'
 }
+const exclusive = new Set(kasumiIconNames)
 const groups = {
-  全部: iconNames, 'Kasumi 特色': kasumiIconNames,
+  全部: iconNames.filter(name => !exclusive.has(name)),
   导航与布局: 'home settings chevron-left chevron-right arrow-left arrow-up arrow-down more-horizontal grid menu arrow up down container layout divider space tabs pagination'.split(' '),
   常用操作: 'minus refresh save upload filter share undo redo search copy plus edit trash download check close'.split(' '),
   用户与安全: 'user users user-plus lock unlock key login logout'.split(' '),
@@ -44,10 +45,18 @@ export default {
     const animation = ref('')
     const size = ref(32)
     const selected = ref('sakura')
-    const icons = computed(() => {
+    const galleries = computed(() => {
       const term = query.value.trim().toLowerCase()
-      return groups[category.value].filter(name => `${name} ${labels[name]} ${aliases[name] ?? ''}`.includes(term))
+      /** 根据中英文名称和别名判断指定图标是否命中搜索词，返回布尔值。 */
+      function matches(name) {
+        return `${name} ${labels[name]} ${aliases[name] ?? ''}`.toLowerCase().includes(term)
+      }
+      return [
+        { title: 'Kasumi 专属图标', names: kasumiIconNames.filter(matches) },
+        { title: '普通图标', names: groups[category.value].filter(matches), categories: groups }
+      ]
     })
+    const count = computed(() => galleries.value.reduce((total, group) => total + group.names.length, 0))
     const previews = computed(() => {
       let tag = `<k-icon name="${selected.value}" :size="${size.value}"`
       const props = { animation: animation.value, color: color.value }
@@ -71,6 +80,6 @@ export default {
         KMessage.info('请手动选择预览区代码复制')
       }
     }
-    return { query, category, groups, color, strokeWidth, animation, size, selected, labels, icons, previews, choose }
+    return { query, category, galleries, count, color, strokeWidth, animation, size, selected, labels, previews, choose }
   }
 }

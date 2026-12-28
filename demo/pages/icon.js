@@ -7,10 +7,7 @@ export default [
   <k-space vertical :gap="16">
     <k-space>
       <k-input v-model="query" clearable placeholder="搜索名称、含义或别名" aria-label="搜索图标" style="width:220px;max-width:100%"/>
-      <k-text tone="info" aria-live="polite">{{ icons.length }} 个图标 · 点击复制用法</k-text>
-    </k-space>
-    <k-space :gap="6">
-      <k-button v-for="(_, key) in groups" :key="key" size="small" :tone="category === key ? 'primary' : undefined" :aria-pressed="category === key" @click="category = key">{{ key }}</k-button>
+      <k-text tone="info" aria-live="polite">{{ count }} 个图标 · 点击复制用法</k-text>
     </k-space>
     <k-space class="icon-controls">
       <k-space>尺寸 {{ size }} px<k-slider v-model="size" :min="16" :max="48" aria-label="图标尺寸" style="width:104px"/></k-space>
@@ -25,13 +22,25 @@ export default [
       <code>{{ variant.code }}</code>
       <k-button size="small" icon="copy" :aria-label="'复制' + variant.label + '用法'" @click="choose(selected, variant)">复制</k-button>
     </div>
-    <div v-if="icons.length" class="icon-gallery">
-      <button v-for="name in icons" :key="name" type="button" :aria-pressed="name === selected" @click="choose(name)">
-        <k-icon :name="name" :size="size" :color="color" :stroke-width="strokeWidth"/>
-        <span>{{ labels[name] }}</span><code>{{ name }}</code>
-      </button>
-    </div>
-    <k-empty v-else description="未找到匹配的图标"/>
+    <template v-for="group in galleries" :key="group.title">
+      <section v-if="group.names.length || (group.categories && category !== '全部')" class="icon-group" :aria-label="group.title">
+        <k-space :gap="8">
+          <k-heading :level="3">{{ group.title }}</k-heading>
+          <k-tag size="small">{{ group.names.length }}</k-tag>
+        </k-space>
+        <k-space v-if="group.categories" :gap="6">
+          <k-button v-for="(_, key) in group.categories" :key="key" size="small" :tone="category === key ? 'primary' : undefined" :aria-pressed="category === key" @click="category = key">{{ key }}</k-button>
+        </k-space>
+        <div v-if="group.names.length" class="icon-gallery k-scroll-style">
+          <button v-for="name in group.names" :key="name" type="button" :aria-pressed="name === selected" @click="choose(name)">
+            <k-icon :name="name" :size="size" :color="color" :stroke-width="strokeWidth"/>
+            <span>{{ labels[name] }}</span><code>{{ name }}</code>
+          </button>
+        </div>
+        <k-text v-else tone="info">当前分类无匹配图标，可切换到「全部」查看。</k-text>
+      </section>
+    </template>
+    <k-empty v-if="!count && category === '全部'" description="未找到匹配的图标"/>
   </k-space>`, model),
   variant('基础用法', `
   <k-space>

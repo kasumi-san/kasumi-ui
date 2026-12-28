@@ -24,18 +24,29 @@ test('内置图形唯一，保留特色系列及樱花配色优先级', async ()
 })
 
 test('浏览器分类覆盖所有内置名称且每项都能以中文检索', () => {
-  const { groups, labels, query, icons } = browser.setup()
-  const { 全部, ...categories } = groups
-  assert.deepEqual(Object.values(categories).flat().sort(), [...iconNames].sort())
-  for (const name of 全部) {
+  const { galleries, category, labels, query, count } = browser.setup()
+  const [exclusive, common] = galleries.value
+  assert.deepEqual(exclusive.names, kasumiIconNames)
+  assert.deepEqual([...exclusive.names, ...common.names].sort(), [...iconNames].sort())
+  const { 全部, ...categories } = common.categories
+  assert.deepEqual(全部, common.names)
+  assert.deepEqual(Object.values(categories).flat().sort(), [...common.names].sort())
+  assert.equal(count.value, iconNames.length)
+  for (const name of iconNames) {
     assert.match(labels[name], /\p{Script=Han}/u)
     query.value = labels[name]
-    assert.ok(icons.value.includes(name))
+    assert.ok(galleries.value.some(group => group.names.includes(name)))
   }
   for (const term of ['设置', 'SETTINGS', 'gear']) {
     query.value = term
-    assert.deepEqual(icons.value, ['settings'])
+    assert.deepEqual(galleries.value.map(group => group.names), [[], ['settings']])
   }
+  category.value = '常用操作'
+  query.value = '猫爪'
+  assert.deepEqual(galleries.value.map(group => group.names), [['cat-paw'], []])
+  query.value = ''
+  assert.deepEqual(galleries.value[0].names, kasumiIconNames)
+  assert.deepEqual(galleries.value[1].names, categories.常用操作)
 })
 
 test('外部来源支持独立请求、快照、替换、直接覆盖及透传属性', async () => {

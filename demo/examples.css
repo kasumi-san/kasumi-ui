@@ -80,6 +80,7 @@
 [data-k-mode=dark] .palette button:last-child { color: var(--k-bg); }
 .icon-controls label { display: inline-flex; align-items: center; gap: 8px; }
 .icon-controls :is(input[type=color],select) { background: var(--k-bg); color: inherit; border: 1px solid var(--k-line); border-radius: var(--k-radius); height: 30px; cursor: pointer; }
+.icon-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; border-top: 1px solid var(--k-line); padding-top: 16px; }
 .icon-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr)); gap: 10px; max-height: 560px; overflow: auto; padding: 3px; }
 .icon-gallery button {
   display: grid;
