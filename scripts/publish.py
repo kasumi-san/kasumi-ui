@@ -187,7 +187,7 @@ def main() -> int:
         if lock_changed:
             staged_files.append("package-lock.json")
         run_git("add", *staged_files)
-        run_git("commit", "-m", f"[chore] 升级版本至 {new_version}", "-m", f"修改了 package.json 与 package-lock.json 的版本号为 {new_version}")
+        run_git("commit", "-m", f"[chore] 发布版本至 {new_tag}", "-m", f"修改了 package.json 与 package-lock.json 的版本号为 {new_tag}")
         run_git("tag", "-a", new_tag, "-m", new_tag)
         print(f"已提交版本更新并创建标签 {new_tag}，开始推送...")
     except (RuntimeError, ValueError, KeyError, json.JSONDecodeError) as exc:
