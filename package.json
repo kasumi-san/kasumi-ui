@@ -22,6 +22,7 @@
   "peerDependencies": { "vue": "^3.5.0" },
   "devDependencies": { "vue": "^3.5.0" },
   "scripts": {
+    "build": "node demo/build.js",
     "demo": "node demo/server.js",
     "test": "node --test"
   }

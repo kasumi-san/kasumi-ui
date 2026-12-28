@@ -2,6 +2,12 @@
 
 在项目根目录安装依赖后执行 `npm run demo`，打开 `http://127.0.0.1:5173/`。端口被占用时设置环境变量 `PORT`。本地服务从脚本目录定位资源，提供 demo、src 下的静态资源、Vue 浏览器模块和指定的浏览器测试页。基于文件大小和修改时间维护缓存，ETag 匹配时返回 304，支持 gzip 的客户端可接收压缩文本。页面使用 import map 和 Vue 自带的模板编译器，因此请经 HTTP 访问。
 
+## 静态部署
+
+在仓库根目录运行 `npm ci`、`npm run build`。构建会清空并重建 `dist/`，将其内容部署在域名根路径 `/`。启用目录首页 `index.html` 及目录尾斜杠重定向，用 HTTP(S) 提供 JS、CSS、SVG 和 WebP 的正确 MIME 类型。若本地有 Python 3，可执行 `python -m http.server 8080 --directory dist` 预览。不要用 `file://` 打开。
+
+构建读取 `demo/catalog.js`，为每项写入 `component/<id>/index.html`，直接访问和刷新无需 SPA 重写。`vendor/` 包含 Vue 浏览器生产版及许可证；`src/`、`demo/` 保留原生模块、样式、插画及可复制示例的源码路径，部署端无需 Node 或 CDN。资源名不带版本哈希，建议开启重新验证缓存并整目录同步发布。
+
 ## 使用
 
 「剧情对话框」与「剧情选项」的基础示例均提供背景不透明度滑块，范围 0–100%，页内预览与全屏共用设置。
@@ -22,7 +28,7 @@
 
 ## 扩展
 
-`demo/index.html` 是由浏览器先解析的根模板，自定义元素必须显式闭合。`demo/main.js` 使用 History API 管理路由、目录和弹窗。`demo/server.js` 将 `/component/[a-z0-9-]+`（允许末尾斜杠）映射至 `/demo/index.html`，自托管时也需配置这个重写规则以支持刷新。未收录的组件 ID 回到总览。
+`demo/index.html` 是由浏览器先解析的根模板，自定义元素必须显式闭合。`demo/main.js` 使用 History API 管理路由、目录和弹窗。开发服务 `demo/server.js` 将 `/component/[a-z0-9-]+`（允许末尾斜杠）映射至 `/demo/index.html`，未收录的组件 ID 回到总览。静态站只生成目录内的路由。新增顶层资源时同步维护 `demo/build.js` 的资源清单。
 
 在 `demo/catalog.js` 分类中新增唯一的 id、名称和图标。在 `demo/pages/<id>.js` 默认导出示例数组，首项用 `section(标题, 模板, 可选选项模块)`。总览与搜索只使用目录；进入组件页再并行加载该页示例与参数模块。路由快速切换时丢弃已过期页面的加载结果。
 

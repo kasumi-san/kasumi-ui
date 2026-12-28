@@ -13,7 +13,7 @@
 | 项目类型 | Vue 3 组件库 |
 | 项目定位 | 多主题通用前端 UI 框架 |
 | 主要语言 / 版本 | JavaScript ES2022、原生 CSS |
-| 构建 / 包管理工具 | 原生 ES 模块、npm，无构建步骤 |
+| 构建 / 包管理工具 | 原生 ES 模块、npm；组件库免构建，演示站可静态打包 |
 | 测试框架 | Node 内置测试、浏览器验证 |
 | 测试目录约定 | tests/ |
 | 代码注释语言 | 中文 |
@@ -51,7 +51,7 @@ npm run demo
 npm test
 ```
 
-在源码仓库运行 `npm run demo` 启动 [组件展示页](http://127.0.0.1:5173/)，可在另一终端运行测试。在 Vue 3 应用中安装并注册：
+运行 `npm run demo` 启动 [组件展示页](http://127.0.0.1:5173/)。运行 `npm run build` 重新生成 `dist/`，将目录内容部署至静态站点根路径，开启目录首页 `index.html` 即可。详见 [静态部署](doc/demo.md#静态部署)。在 Vue 3 应用中安装并注册：
 
 ```bash
 npm install @kasumi-san/kasumi-ui

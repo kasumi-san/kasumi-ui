@@ -13,7 +13,8 @@ const entries = new Set(['/node_modules/vue/dist/vue.esm-browser.prod.js', '/tes
 /** 根据请求路径返回白名单内的演示资源，未找到时写入 404。 */
 async function serve(request, response) {
   const path = new URL(request.url, 'http://localhost').pathname
-  const file = path === '/' || /^\/component\/[a-z0-9-]+\/?$/.test(path) ? '/demo/index.html' : path
+  const file = path === '/vendor/vue.js' ? '/node_modules/vue/dist/vue.esm-browser.prod.js' :
+    path === '/' || /^\/component\/[a-z0-9-]+\/?$/.test(path) ? '/demo/index.html' : path
   const allowed = /^\/(demo|src)(\/[\w-]+)+\.(js|css|html|png|svg|webp)$/.test(file)
   try {
     if (!allowed && !entries.has(file)) throw new Error('未知资源')
