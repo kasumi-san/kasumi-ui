@@ -39,9 +39,14 @@ export const KNovelStage = {
 let segmenter
 const opacity = { type: Number, default: 0.93 }
 
-/** 将背景不透明度限制在 0–1，返回面板与选项共享的样式变量。 */
+/** 将底色及边框的不透明度限制在 0–1，返回面板与选项共享的样式变量。 */
 function backgroundStyle(value) {
   return { '--k-novel-opacity': Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : opacity.default }
+}
+
+/** 创建独立的底色与边框装饰层，无入参，返回不参与交互的节点。 */
+function frame() {
+  return h('span', { class: 'k-novel-frame', 'aria-hidden': true })
 }
 
 export const KNovelDialog = {
@@ -106,6 +111,7 @@ export const KNovelDialog = {
       const done = complete.value
       const waiting = done && props.waitForChoice
       const panel = h('div', { class: 'k-novel-panel', style: backgroundStyle(props.opacity) }, [
+        frame(),
         props.speaker && h('span', { class: 'k-novel-speaker' }, props.speaker),
         !waiting && h('button', {
           type: 'button', class: 'k-novel-advance', onClick: advance,
@@ -140,7 +146,7 @@ export const KNovelChoices = {
         return h('button', {
           type: 'button', class: ['k-novel-option', toneNames.includes(tone) ? `k-${tone}` : 'k-primary'],
           key: option.value, disabled: option.disabled, onClick: () => emit('select', option.value)
-        }, option.label)
+        }, [frame(), option.label])
       }))
   }
 }

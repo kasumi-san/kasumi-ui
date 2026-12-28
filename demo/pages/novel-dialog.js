@@ -5,8 +5,8 @@ export default [
   section('基础用法', `
   <k-space>
     <k-button tone="primary" @click="page = 0; open = true">全屏体验</k-button>
-    <k-text>背景不透明度：{{ opacity }}%</k-text>
-    <k-slider v-model="opacity" aria-label="对话框背景不透明度" style="width:160px"/>
+    <k-text>背景与边框不透明度：{{ opacity }}%</k-text>
+    <k-slider v-model="opacity" aria-label="对话框背景与边框不透明度" style="width:160px"/>
     <k-switch v-model="showPortrait">显示立绘</k-switch>
     <k-switch v-model="flipPortrait" :disabled="!showPortrait">左右翻转</k-switch>
     <k-select v-model="character" :options="characters" :disabled="!showPortrait" aria-label="选择立绘" style="width:140px"/>

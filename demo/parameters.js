@@ -30,7 +30,7 @@ export const parameters = {
     ['#default', 'slot', '标题内容']
   ],
   'novel-dialog': [
-    ['opacity', 'number', '背景不透明度 0–1，默认 0.93，不影响立绘和文字'],
+    ['opacity', 'number', '背景与边框不透明度 0–1，默认 0.93，不影响立绘和文字'],
     ['speaker', 'string', '角色名，省略时显示旁白'], ['text', 'string', '台词，保留换行'],
     ['portrait', 'string', '立绘图片地址，未传时不显示'], ['showPortrait', 'boolean', '显示已配置的立绘，默认 true'],
     ['portraitPosition', 'left / center / right', '立绘位于对话框上方，默认靠左'],
@@ -42,7 +42,7 @@ export const parameters = {
     ['@finish', 'event', '整句显示完成，包括点击补全'], ['@next', 'event', '整句显示后再次点击'], ...stage
   ],
   'novel-choices': [
-    ['opacity', 'number', '选项背景不透明度 0–1，默认 0.93，不影响文字'],
+    ['opacity', 'number', '选项背景与边框不透明度 0–1，默认 0.93，不影响文字'],
     ['options', 'array', '每项含 label、唯一 value 和可选 disabled、tone'],
     tone, itemTone,
     ['@select', 'event', '返回点击选项的 value'], ...stage

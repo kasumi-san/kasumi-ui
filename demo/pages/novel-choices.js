@@ -5,8 +5,8 @@ export default [
   section('基础用法', `
   <k-space>
     <k-button tone="primary" @click="open = true">全屏体验</k-button>
-    <k-text>背景不透明度：{{ opacity }}%</k-text>
-    <k-slider v-model="opacity" aria-label="选项背景不透明度" style="width:160px"/>
+    <k-text>背景与边框不透明度：{{ opacity }}%</k-text>
+    <k-slider v-model="opacity" aria-label="选项背景与边框不透明度" style="width:160px"/>
     <k-button :tone="tone" plain @click="palette = true">语义色：{{ tone }}</k-button>
     <k-button tone="danger" plain @click="confirming = true">删除存档</k-button>
     <span role="status">{{ result }}</span>

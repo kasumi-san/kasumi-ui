@@ -51,17 +51,30 @@ html:has(.k-novel-stage[open]) { overflow: hidden; }
 .k-novel-portrait[data-position="right"] { margin-left: auto; object-position: right bottom; }
 .k-novel-panel, .k-novel-option {
   position: relative;
+  isolation: isolate;
   width: 100%;
-  border: 1px solid color-mix(in srgb, var(--tone, var(--k-primary)) 45%, var(--k-surface));
+  border: 1px solid transparent;
   border-radius: var(--k-radius);
-  background: color-mix(in srgb, var(--k-novel-fill, var(--k-surface)) calc(var(--k-novel-opacity) * 100%), transparent);
-  box-shadow: inset 0 0 0 4px var(--k-surface), inset 0 0 0 5px var(--k-soft), 0 5px 18px #172b5314;
+  background: transparent;
   color: var(--k-ink);
   font: inherit;
   font-size: 16px;
   letter-spacing: .045em;
   overflow-wrap: anywhere;
   backdrop-filter: blur(calc(8px * var(--k-novel-opacity)));
+}
+/* 先合成描边、内框和底色，再统一淡出，避免多层半透明颜色叠加。 */
+.k-novel-frame {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--tone, var(--k-primary)) 45%, var(--k-surface));
+  border-radius: inherit;
+  background: var(--k-novel-fill, var(--k-surface));
+  box-shadow: inset 0 0 0 4px var(--k-surface), inset 0 0 0 5px var(--k-soft), 0 5px 18px #172b5314;
+  opacity: var(--k-novel-opacity);
+  transition: background-color var(--k-duration-fast);
 }
 .k-novel-advance {
   position: absolute;
@@ -111,7 +124,7 @@ html:has(.k-novel-stage[open]) { overflow: hidden; }
   cursor: pointer;
   padding: 14px 36px;
   line-height: 1.5;
-  transition: background-color var(--k-duration-fast), color var(--k-duration-fast);
+  transition: color var(--k-duration-fast);
 }
 .k-novel-option:not(.k-primary) {
   --k-soft: color-mix(in srgb, var(--tone) 15%, var(--k-surface));
@@ -132,10 +145,10 @@ html:has(.k-novel-stage[open]) { overflow: hidden; }
 .k-novel-option::after { right: 18px; }
 .k-novel-option:enabled:is(:hover, :focus-visible) {
   --k-novel-fill: var(--k-soft);
-  border-color: var(--tone);
   color: color-mix(in srgb, var(--tone) 72%, var(--k-ink));
   outline-color: color-mix(in srgb, var(--tone) 48%, transparent);
 }
+.k-novel-option:enabled:is(:hover, :focus-visible) > .k-novel-frame { border-color: var(--tone); }
 .k-novel-option:disabled { color: var(--k-muted); cursor: not-allowed; filter: grayscale(1); }
 .k-novel-option:not(.k-primary):enabled:is(:hover, :focus-visible) {
   --k-novel-fill: color-mix(in srgb, var(--tone) 26%, var(--k-surface));
