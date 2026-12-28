@@ -17,34 +17,23 @@
   --art-small: url('./sakura-cel-pink-small.webp');
   --hero-text: #46283f;
   --hero-bg: #fff3f6;
-  --k-bg: #fcf7fa;
-  --k-line: #ede3eb;
 }
 :root[data-k-theme=orange] {
   --art: url('./sakura-cel-orange.webp');
   --art-small: url('./sakura-cel-orange-small.webp');
   --hero-text: #512d1c;
   --hero-bg: #fff8ee;
-  --k-bg: #fcf8f4;
-  --k-line: #efe5dc;
 }
 :root[data-k-theme=green] {
   --art: url('./sakura-cel-green.webp');
   --art-small: url('./sakura-cel-green-small.webp');
   --hero-text: #183d33;
   --hero-bg: #effcf6;
-  --k-bg: #f4f9f6;
-  --k-line: #dfece6;
 }
-:root.dark {
-  color-scheme: dark;
-  --k-surface: #202735;
-  --k-bg: #161c27;
-  --k-line: #343e53;
-  --k-ink: #f0f4ff;
-  --k-text: #d5ddef;
-  --k-muted: #9daac2;
-  --k-soft: color-mix(in srgb, var(--k-primary) 18%, #202735);
+:root[data-k-mode=light] {
+  &[data-k-theme=pink] { --k-bg: #fcf7fa; --k-line: #ede3eb; }
+  &[data-k-theme=orange] { --k-bg: #fcf8f4; --k-line: #efe5dc; }
+  &[data-k-theme=green] { --k-bg: #f4f9f6; --k-line: #dfece6; }
 }
 * { box-sizing: border-box; }
 body, h1, h2, p { margin: 0; }

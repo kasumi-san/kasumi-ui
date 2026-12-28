@@ -15,7 +15,7 @@
 - 页面和示例代码区使用 `k-scroll-style` 原生滚动条皮肤，搜索结果使用 KScrollbar，`/component/scrollbar` 演示纵向定位、横向画廊和动态内容。
 - 「主题配置 → 减少动画效果」默认跟随系统。关闭开关可预览完整动画，开启时加载减速、骨架屏停止闪动，控件减少位移过渡。手动选择保存在 `kasumi-motion`，点击「恢复跟随系统」清除覆盖。预览和复制配置同步更新。
 - 侧栏复用 KMenu、KMenuItemGroup 和链接式 KMenuItem，按组折叠，窄屏用顶部菜单打开。按 Ctrl/⌘ + K 输入中英文组件名，也可按 `KTableColumn` 或 `k-tab-pane` 等子组件名查找父示例；回车跳至首项并展开所属分类。
-- 点击蓝、粉、橙、绿任一色块同步切换主题和插画。主题配置可调圆角并复制接入代码。明暗模式是演示页附加的变量覆盖。选择保存在当前站点 localStorage 的 `kasumi-theme`、`kasumi-radius` 和 `kasumi-mode` 中。
+- 点击蓝、粉、橙、绿任一色块同步切换主题和插画。顶部日月按钮调用组件库 `setDarkMode`。主题配置可调圆角并复制包含明暗模式的接入代码。选择保存在当前站点 localStorage 的 `kasumi-theme`、`kasumi-radius` 和 `kasumi-mode` 中。
 - 页面底部「参数 API」展示类型、取值和说明。各页面的参数表由 `demo/parameters.js` 按页面 ID 提供。展开「查看代码」复制 Vue 单文件组件片段，需先注册插件并引入样式。示例外层排版、布局示意色块等装饰样式见 `demo/examples.css`。色板复制实际 CSS 变量，点击单个色块复制色值。剪贴板不可用时可手动选择代码。
 
 ## 扩展

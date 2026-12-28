@@ -3,13 +3,18 @@
 通过 `npm install @kasumi-san/kasumi-ui` 在已有 Vue 3.5 项目中安装，入口文件中引入：
 
 ```js
-import Kasumi, { setTheme } from '@kasumi-san/kasumi-ui'
+import Kasumi, { setTheme, setDarkMode } from '@kasumi-san/kasumi-ui'
 import '@kasumi-san/kasumi-ui/style.css'
 app.use(Kasumi)
 setTheme('pink')
+setDarkMode(true)
 ```
 
 也可以从 `@kasumi-san/kasumi-ui/basic` 等模块导入命名组件，使用 Vue 渲染函数以兼容无编译器的运行时。基础、表单、数据、导航与反馈共享图标、动效、浮层和声明式插槽工具。表格和树复用复选框，图片预览和抽屉复用对话框。演示页不在发布清单中。建议统一引入 `@kasumi-san/kasumi-ui/style.css`，以包含跨组复用的样式、动效与资源。
+
+## 明暗模式
+
+`setDarkMode(enabled, target = document.documentElement)` 返回布尔状态，开启写入 `data-k-mode="dark"`，关闭写入 `light`。默认浅色。可绑定 `<k-switch v-model="dark" @update:model-value="setDarkMode">深色模式</k-switch>`，偏好持久化由应用负责。服务端可直接输出属性。局部容器可独立指定模式，移除属性恢复继承；挂到 body 的消息跟随根级配置。主题色由 `setTheme` 独立设置。应用页面可将背景和文字分别绑定到 `var(--k-bg)` 和 `var(--k-text)`。
 
 ## 语义色
 

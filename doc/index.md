@@ -3,6 +3,7 @@
 项目配置与启动方式见 [README](../README.md)。
 
 - [接入、主题、模块与组件契约](components.md)
+- [明暗模式开关](components.md#明暗模式)
 - [六种语义色与选项覆盖规则](components.md#语义色)
 - [标题层级与竖线](components.md#标题)
 - [文字与图片水印](components.md#水印)

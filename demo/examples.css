@@ -77,7 +77,7 @@
   height: 17px;
   background: linear-gradient(90deg,#fff2 20%,#fff5 20% 40%,#fff8 40% 60%,#fffa 60% 80%,#fffd 80%);
 }
-.dark .palette button:last-child { color: var(--k-bg); }
+[data-k-mode=dark] .palette button:last-child { color: var(--k-bg); }
 .tiles { grid-template-columns: repeat(4,1fr); }
 .tiles div { display: grid; place-items: center; min-height: 85px; }
 .regions { text-align: center; }

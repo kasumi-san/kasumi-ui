@@ -1,5 +1,5 @@
 import { createApp, ref, shallowRef, reactive, computed, watch, nextTick, onMounted } from 'vue'
-import Kasumi, { KIcon, setTheme } from '../src/index.js'
+import Kasumi, { KIcon, setDarkMode, setTheme } from '../src/index.js'
 import { groups, loadSections } from './catalog.js'
 import { reducedMotion } from '../src/motion.js'
 
@@ -62,7 +62,7 @@ function readColors() {
 /** 同步当前配色与明暗，刷新色板，无入参及返回值。 */
 function applyTheme() {
   setTheme(theme.value)
-  root.classList.toggle('dark', dark.value)
+  setDarkMode(dark.value)
   colors.value = readColors()
   localStorage.setItem('kasumi-theme', theme.value)
   localStorage.setItem('kasumi-mode', dark.value ? 'dark' : 'light')
@@ -164,8 +164,9 @@ const app = createApp({
     }
     const collapsed = reactive({})
     const themeCode = computed(() => [
-      `import { setTheme } from '@kasumi-san/kasumi-ui'`,
+      `import { setTheme, setDarkMode } from '@kasumi-san/kasumi-ui'`,
       `setTheme('${theme.value}')`,
+      `setDarkMode(${dark.value})`,
       `document.documentElement.style.setProperty('--k-radius', '${radius.value}px')`,
       motion.value === 'system' ? 'delete document.documentElement.dataset.kMotion' : `document.documentElement.dataset.kMotion = '${motion.value}'`
     ].join('\n'))
