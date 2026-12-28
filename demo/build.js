@@ -1,10 +1,12 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { groups } from './catalog.js'
+import { demoVersion } from './version.js'
 
 const root = new URL('../', import.meta.url)
 const output = new URL('dist/', root)
 const pages = groups.flatMap(group => group.items)
-const html = await readFile(new URL('demo/index.html', root), 'utf8')
+const template = await readFile(new URL('demo/index.html', root), 'utf8')
+const html = template.replace('__DEMO_VERSION__', await demoVersion())
 
 /** 将项目内指定资源复制到静态目录，可另设目标相对路径，返回复制任务。 */
 function copy(source, destination = source) {

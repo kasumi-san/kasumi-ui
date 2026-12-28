@@ -3,6 +3,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { promisify } from 'node:util'
 import { gzip } from 'node:zlib'
+import { demoVersion } from './version.js'
 
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' }
 const port = Number(process.env.PORT || 5173)
@@ -20,7 +21,8 @@ async function serve(request, response) {
     if (!allowed && !entries.has(file)) throw new Error('未知资源')
     const url = new URL(`..${file}`, import.meta.url)
     const { size, mtimeMs } = await stat(url)
-    const etag = `W/"${size}-${mtimeMs}"`
+    const version = file === '/demo/index.html' ? await demoVersion() : ''
+    const etag = `W/"${size}-${mtimeMs}-${version}"`
     const type = types[extname(file)]
     const text = type.startsWith('text/') || type === 'image/svg+xml'
     const headers = { ETag: etag, 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding' }
@@ -32,7 +34,8 @@ async function serve(request, response) {
     })
     let resource = cache.get(file)
     if (resource?.etag !== etag) {
-      resource = { etag, data: await readFile(url) }
+      const data = await readFile(url)
+      resource = { etag, data: version ? Buffer.from(data.toString().replace('__DEMO_VERSION__', version)) : data }
       cache.set(file, resource)
     }
     let data = resource.data

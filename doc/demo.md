@@ -2,6 +2,10 @@
 
 在项目根目录安装依赖后执行 `npm run demo`，打开 `http://127.0.0.1:5173/`。端口被占用时设置环境变量 `PORT`。本地服务从脚本目录定位资源，提供 demo、src 下的静态资源、Vue 浏览器模块和指定的浏览器测试页。基于文件大小和修改时间维护缓存，ETag 匹配时返回 304，支持 gzip 的客户端可接收压缩文本。页面使用 import map 和 Vue 自带的模板编译器，因此请经 HTTP 访问。
 
+## 版本标识
+
+首页标题旁显示 `package.json` 的 `version` 和 Git `HEAD` 短提交号（至少 7 位），例如 `0.1.1-740dd20`。开发服务每次请求 HTML 时重新读取，并将标识纳入 ETag，提交后刷新即可更新。静态构建将同一标识写入所有页面，上线后无需 Git。未提交的修改不改变提交号；无法读取 Git 时显示 `版本号-unknown`。
+
 ## 静态部署
 
 在仓库根目录运行 `npm ci`、`npm run build`。构建会清空并重建 `dist/`，将其内容部署在域名根路径 `/`。启用目录首页 `index.html` 及目录尾斜杠重定向，用 HTTP(S) 提供 JS、CSS、SVG 和 WebP 的正确 MIME 类型。若本地有 Python 3，可执行 `python -m http.server 8080 --directory dist` 预览。不要用 `file://` 打开。
