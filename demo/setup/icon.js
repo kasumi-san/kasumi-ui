@@ -14,30 +14,27 @@ export default {
     const query = ref('')
     const size = ref(32)
     const selected = ref('sakura')
-    const gradient = ref(false)
     const icons = computed(() => {
       const term = query.value.trim().toLowerCase()
       return kasumiIconNames.filter(name => name.includes(term) || labels[name].includes(term))
     })
-    /** 根据图标名称返回列表、预览和复制代码共用的配色参数。 */
-    function appearance(name) {
-      return name === 'sakura' && gradient.value ? { gradient: true } : { color: 'var(--k-primary)' }
-    }
-    const snippet = computed(() => {
-      const style = appearance(selected.value)
-      const attr = style.gradient ? 'gradient' : `color="${style.color}"`
-      return `<k-icon name="${selected.value}" :size="${size.value}" ${attr} />`
+    const previews = computed(() => {
+      const tag = `<k-icon name="${selected.value}" :size="${size.value}"`
+      const color = 'var(--k-primary)'
+      const items = [{ label: '主题色', props: { color }, code: `${tag} color="${color}" />` }]
+      if (selected.value === 'sakura') items.push({ label: '渐变色', props: { gradient: true }, code: `${tag} gradient />` })
+      return items
     })
-    /** 选择指定名称的图标并复制当前尺寸的示例，返回复制任务。 */
-    async function choose(name) {
+    /** 选中图标并复制指定预览的代码，省略时复制主题色版本，返回复制任务。 */
+    async function choose(name, variant) {
       selected.value = name
       try {
-        await navigator.clipboard.writeText(snippet.value)
+        await navigator.clipboard.writeText((variant ?? previews.value[0]).code)
         KMessage.success(`已复制 ${name}`)
       } catch {
         KMessage.info('请手动选择下方代码复制')
       }
     }
-    return { query, size, selected, labels, icons, gradient, appearance, snippet, choose }
+    return { query, size, selected, labels, icons, previews, choose }
   }
 }

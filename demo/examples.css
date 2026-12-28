@@ -92,6 +92,13 @@
 }
 .icon-gallery button:is(:hover, :focus-visible, [aria-pressed=true]) { background: var(--k-soft); border-color: var(--k-primary); }
 .icon-gallery code { font-size: 12px; color: var(--k-muted); }
+.icon-preview { display: grid; grid-template-columns: 48px auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.icon-preview .k-icon { justify-self: center; }
+.icon-preview code { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .icon-preview { grid-template-columns: 48px 1fr auto; gap: 6px; }
+  .icon-preview code { grid-column: 1 / -1; grid-row: 2; }
+}
 .tiles { grid-template-columns: repeat(4,1fr); }
 .tiles div { display: grid; place-items: center; min-height: 85px; }
 .regions { text-align: center; }
