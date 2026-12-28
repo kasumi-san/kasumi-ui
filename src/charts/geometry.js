@@ -27,11 +27,11 @@ export function polar(cx, cy, radius, angle) {
 
 /** 根据可见行、总数与角度选项返回非零扇区的起点与跨度。 */
 export function slices(rows, total, { clockwise = true, startAngle = 0, padAngle = 0 }) {
-  let angle = startAngle % 360
+  let angle = Number.isFinite(startAngle) ? startAngle % 360 : 0
   const direction = clockwise ? 1 : -1
   return rows.filter(r => r.values[0] > 0).map(row => {
     const sweep = row.values[0] / total * 360
-    const gap = Math.min(sweep * .9, Math.max(0, padAngle))
+    const gap = sweep < 360 && Number.isFinite(padAngle) ? Math.min(sweep * .9, Math.max(0, padAngle)) : 0
     const start = angle + direction * gap / 2
     angle += direction * sweep
     return { row, start, span: direction * (sweep - gap) }
@@ -41,7 +41,7 @@ export function slices(rows, total, { clockwise = true, startAngle = 0, padAngle
 /** 用两个半弧描述任意跨度（含整圆），返回闭合圆扇或环扇路径。 */
 export function sector(cx, cy, outer, inner, start, span) {
   const point = (radius, fraction) => polar(cx, cy, radius, start + span * fraction)
-  const arc = (radius, to) => `A${radius},${radius} 0 0 ${Number((span > 0) === (to > 0))} ${point(radius, to)}`
+  const arc = (radius, to) => `A${radius},${radius} 0 0 ${Number(span > 0)} ${point(radius, to)}`
   let d = `M${point(outer, 0)}${arc(outer, .5)}${arc(outer, 1)}`
   if (!inner) return `${d}L${cx},${cy}Z`
   const reverse = `A${inner},${inner} 0 0 ${Number(span < 0)} `

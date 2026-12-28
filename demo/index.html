@@ -82,6 +82,7 @@
             <k-text v-else size="small" tone="info">减少动画效果已开启，{{ item.id === 'collapse' ? '面板会立即展开或收起。' : '台词会整句显示，花朵静止。' }}</k-text>
             <button class="k-action" @click="panel = 'theme'">主题配置</button>
           </k-space>
+          <k-text v-if="reduced && category.title === '数据可视化' && item.label === '交互、动效与导出'" tone="info">减少动画效果已开启，图表立即显示最终值。</k-text>
           <component :is="item.view"></component>
           <div class="source" v-if="expanded[item.id]">
             <button @click="copy(source(item))"><icon name="copy" :size="15"></icon>复制</button>

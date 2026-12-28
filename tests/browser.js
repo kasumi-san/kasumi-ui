@@ -1,5 +1,6 @@
 import { createApp, h, nextTick, reactive, ref, render } from 'vue'
 import * as K from '../src/index.js'
+import Charts, { KDonutChart, KLineChart } from '../src/charts.js'
 
 const host = document.querySelector('#host')
 const results = document.querySelector('#results')
@@ -304,6 +305,80 @@ async function updates() {
   check(tile && style.getPropertyValue('--k-watermark-tile') === tile && style.getPropertyValue('--k-watermark-position') === '-18px -50px', '水印偏移与纹理独立更新')
 }
 
+/** 验证图例、原始事件、实时更新和独立快照，无参数，返回测试任务。 */
+async function charts() {
+  render(null, host)
+  const chart = ref(null), hidden = ref([]), clicks = [], changes = []
+  const data = [50,30,20,0].map((value,id) => ({ id, name: `分类${id}`, value }))
+  const app = createApp({ render: () => h(KDonutChart, { ref: chart, data, hiddenIds: hidden.value,
+    'onUpdate:hiddenIds': ids => { hidden.value = ids }, onLegendChange: e => changes.push(e), onItemClick: e => clicks.push(e) }) }).use(Charts)
+  app.mount(host)
+  const legends = () => [...host.querySelectorAll('[data-legend]')]
+  const key = (el, key) => el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+  const click = el => el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  const svg = find('svg')
+  click(legends()[0])
+  await nextTick()
+  check(changes.length === 1 && hidden.value[0] === 0 && svg.textContent.includes('60%') && svg.textContent.includes('40%') && [...svg.querySelectorAll('text')].some(t => t.textContent === '50'), '图例按 ID 0 重算占比与总数')
+  key(svg, 'ArrowRight')
+  key(svg, 'Enter')
+  await paint()
+  check(clicks.length === 1 && clicks[0].dataIndex === 1 && clicks[0].percent === 60 && find('.k-chart-tip')?.matches(':popover-open'), '键盘选中保留原始下标与顶层提示')
+  key(svg, 'Escape')
+  await nextTick()
+  check(!find('.k-chart-tip'), 'Esc 关闭图表提示')
+  for (const el of legends().slice(1)) { key(el, ' '); await nextTick() }
+  await nextTick()
+  check(legends().length === 4 && svg.textContent.includes('恢复'), '全部隐藏后仍可恢复')
+  check(await chart.value.exportSVG().then(() => false, e => e.message === 'CHART_EMPTY'), '空图拒绝导出')
+  key(legends()[0], 'Enter')
+  await nextTick()
+  check(find('[data-hit]') && changes.length === 5, '图例键盘恢复只触发一次')
+  app.unmount()
+
+  const values = ref([0,2,3])
+  const root = document.documentElement
+  root.dataset.kMotion = 'full'
+  await mount(() => h('div', { style: 'width:640px', 'data-k-mode': 'dark' }, [h(KLineChart, { ref: chart, width: 640, height: 320, title: '导出图表', area: true,
+    duration: 3000, updateDuration: 3000, categories: ['甲','乙','丙'], series: [{ id: 0, name: '有效', data: values.value }, { id: 1, name: '隐藏', data: [2,5,8] }], hiddenIds: [1] })]))
+  await paint()
+  check(find('svg').getAnimations({ subtree: true }).length, '入场动效启动')
+  for (const n of [7,11,18]) {
+    values.value[1] = n
+    await paint()
+  }
+  check(find('svg').getAnimations({ subtree: true }).length, '连续更新进入过渡')
+  key(find('svg'), 'ArrowRight')
+  await nextTick()
+  const file = await chart.value.exportSVG()
+  const xml = await file.text()
+  const doc = new DOMParser().parseFromString(xml, 'image/svg+xml')
+  check(file.type === 'image/svg+xml' && !doc.querySelector('parsererror,[data-overlay]') && !xml.includes('var(') && xml.includes('导出图表') && xml.includes('乙: 18') && doc.querySelector('linearGradient') && doc.querySelectorAll('linearGradient').length === 1, '动效中导出最终 SVG，保留渐变并排除高亮和隐藏数据')
+  check(doc.documentElement.getAttribute('fill') === getComputedStyle(find('svg')).fill && doc.querySelector('stop').getAttribute('stop-color') === getComputedStyle(find('stop')).stopColor && !doc.querySelector('desc').textContent.includes('隐藏'), '离线快照固化局部深色主题，隐藏系列不进入数据摘要')
+  const png = await chart.value.exportPNG({ background: '#fff' })
+  const bitmap = await createImageBitmap(png)
+  check(png.type === 'image/png' && bitmap.width === 1280 && bitmap.height === 640, 'PNG 解码为 1280 × 640')
+  bitmap.close()
+  root.dataset.kMotion = 'reduce'
+  await paint()
+  check(!find('svg').getAnimations({ subtree: true }).length && find('desc').textContent.includes('乙: 18'), '减少动画立即显示最后数据')
+  root.dataset.kMotion = 'full'
+  await mount(() => h(KLineChart, { ref: chart, categories: ['甲','乙','丙'], duration: 0, updateDuration: 0,
+    series: [{ name: '第一组', data: values.value }, { name: '第二组', data: [2,null,4] }] }))
+  values.value[1] = 0
+  await paint()
+  key(find('svg'), 'ArrowRight')
+  key(find('svg'), 'ArrowRight')
+  await paint()
+  check(!find('svg').getAnimations({ subtree: true }).length && find('.k-chart-tip').textContent.includes('第一组：0') && find('.k-chart-tip').textContent.includes('第二组：—'), '零时长立即更新，分类提示区分真实零与缺失值')
+  find('.k-chart').style.display = 'none'
+  check(await chart.value.exportPNG().then(() => false, e => e.message === 'CHART_SIZE'), '隐藏容器拒绝导出')
+  root.dataset.kMotion = 'reduce'
+  const instance = chart.value
+  render(null, host)
+  check(!document.querySelector('.k-chart-tip') && await instance.exportSVG().then(() => false, e => e.message === 'CHART_UNMOUNTED'), '卸载清除提示并拒绝导出')
+}
+
 document.documentElement.dataset.kMotion = 'reduce'
 try {
   await icons()
@@ -313,6 +388,7 @@ try {
   await boxes()
   await states()
   await updates()
+  await charts()
   results.textContent = `通过 ${passed.length} 项\n${passed.join('\n')}`
 } catch (error) {
   results.textContent = `失败：${error.stack}`

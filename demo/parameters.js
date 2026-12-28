@@ -27,7 +27,10 @@ function chartRows(kind) {
   const rows = [tone, ['palette', 'string[]', '按原始顺序循环的 CSS 色板'], ['width / height', 'number | string', `默认 100% / ${spark ? 48 : 320}，数字为 px`],
     ['title / ariaLabel', 'string', '可见标题与无障碍名称'], ['emptyText / #empty', 'string / slot', '无数据时显示，默认暂无数据'],
     ['showLabel', 'boolean', '显示不重叠的数据标签，默认关闭'], ['valueFormatter', '(value, context) => string', '格式化显示值']]
-  if (!spark) rows.push(['legend / legendPosition', 'boolean / top | bottom', '多系列、饼环默认显示，默认置底'])
+  rows.push(['tooltip / #tooltip', 'boolean / slot', '迷你图默认关，其他开启；插槽接收当前项及 items'],
+    ['animation', 'boolean', '默认开启，遵循减少动画偏好'], ['duration / updateDuration', 'number', '入场 600ms，更新 300ms'],
+    ['@item-click / @item-hover', 'event', '原始数据上下文，移出 hover 为 null'], ['exportSVG / exportPNG', 'Promise<Blob>', '实例方法，可传 background，PNG 支持 pixelRatio'])
+  if (!spark) rows.push(['legend / legendPosition', 'boolean / top | bottom', '多系列、饼环默认显示，默认置底'], ['v-model:hidden-ids / @legend-change', 'Array / event', '隐藏 ID 列表 / { id, visible, hiddenIds }'])
   if (round) rows.push(['data', '{id?,name,value,color?,tone?}[]', '非负有限数，零值不绘制'], ['clockwise', 'boolean', '默认顺时针'], ['startAngle / padAngle', 'number', '起点和间隔，单位度，默认均为 0'])
   if (kind === 'donut') rows.push(['innerRadius / centerText', '0–0.95 / string | number', '默认 0.65 / 可见总数'])
   if (!round && !spark) rows.push(['series', '{id?,name,data,color?,tone?}[]', 'data 为数值或 null 数组'], ['axis / grid', 'boolean', '轴和网格默认开启'])

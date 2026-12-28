@@ -22,11 +22,12 @@ export function normalize(kind, props) {
   const spark = kind === 'spark'
   const axes = props.indicators || []
   const data = props.data || []
-  const categories = radar ? axes.map(a => a.name) : spark ? Array.from(data, (_, i) => props.categories?.[i] ?? i + 1) : props.categories || []
+  const categories = radar ? axes.map(a => a?.name) : spark ? Array.from(data, (_, i) => props.categories?.[i] ?? i + 1) : Array.from(props.categories || [])
   const source = spark ? [{ name: props.title || '趋势', data }] : round ? data : props.series || []
   const reserved = new Set(source.map(item => item?.id))
   const used = new Set()
   const rows = []
+  const invalidAxes = radar && (axes.length < 3 || axes.some(a => !a || (a.max !== undefined && !(finite(a.max) && a.max > 0))))
   source.forEach((item, index) => {
     if (!item || (round && (!finite(item.value) || item.value < 0))) return
     let id = item.id ?? index
@@ -37,13 +38,13 @@ export function normalize(kind, props) {
     }
     used.add(id)
     const values = round ? [item.value] : Array.from(categories, (_, i) => finite(item.data?.[i]) ? item.data[i] : null)
-    if (radar && (axes.length < 3 || axes.some(a => a.max !== undefined && !(finite(a.max) && a.max > 0)) || values.some(v => v === null || v < 0))) {
+    if (radar && (invalidAxes || values.some(v => v === null || v < 0))) {
       console.warn(`雷达图第 ${index + 1} 组指标、上限或数据无效，已跳过`)
       return
     }
     rows.push({ id, index, name: item.name ?? '', color: colorOf(item, index, props), values })
   })
-  const limits = radar ? axes.map((a, i) => a.max ?? Math.max(1, ...rows.map(r => r.values[i]))) : []
+  const limits = radar && !invalidAxes ? axes.map((a, i) => a.max ?? Math.max(1, ...rows.map(r => r.values[i]))) : []
   return { rows, categories, limits, round, radar, spark, kind }
 }
 
@@ -69,7 +70,7 @@ export function scale(values, zero, { min, max }, count = 5) {
   let low = Math.min(...values), high = Math.max(...values)
   if (zero) { low = Math.min(0, low); high = Math.max(0, high) }
   if (low === high) {
-    const pad = Math.abs(low) * .1 || 1
+    const pad = Math.abs(low) * .1 || Math.abs(low) || 1
     low -= pad
     high += pad
     if (min == null && max == null) { min = low; max = high }
@@ -84,7 +85,9 @@ export function scale(values, zero, { min, max }, count = 5) {
   for (let i = 0; i <= count + 2; i++) {
     const v = (Math.ceil(start / step - 1e-10) + i) * step
     if (v > stop + step * 1e-9) break
-    ticks.push(Number(v.toPrecision(12)))
+    const precision = Math.min(16, Math.max(12, Math.ceil(Math.log10(Math.abs(v) / step)) + 2))
+    const tick = Number(v.toPrecision(precision))
+    if (finite(tick) && tick !== ticks.at(-1)) ticks.push(tick)
   }
   return { start, stop, ticks, ratio: v => clamp((v - start) / (stop - start), -1e5, 1e5) }
 }

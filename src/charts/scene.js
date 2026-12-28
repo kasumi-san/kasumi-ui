@@ -75,12 +75,13 @@ export function scene(model, p, size, hidden, uid) {
       })
       for (const row of rows) {
         const coords = row.values.map((v, i) => vertex(i, radius * Math.min(1, v / model.limits[i])))
-        marks.push(h('polygon', { key: row.id, points: coords.join(' '), fill: row.color, 'fill-opacity': clamp(p.fillOpacity, 0, 1), stroke: row.color, 'stroke-width': 2, 'stroke-dasharray': row.index % 2 ? '6 3' : null }))
+        const group = [h('path', { d: curve(coords, false) + 'Z', fill: row.color, 'fill-opacity': clamp(p.fillOpacity, 0, 1), stroke: row.color, 'stroke-width': 2, 'stroke-dasharray': row.index % 2 ? '6 3' : null })]
         coords.forEach(([x, y], i) => {
           const index = add(row, i, x, y)
-          if (p.showPoint) marks.push(h('circle', { cx: x, cy: y, r: 3, fill: row.color, 'data-hit': index }))
+          if (p.showPoint) group.push(h('circle', { cx: x, cy: y, r: 3, fill: row.color, 'data-hit': index }))
           label(index, x, y - font)
         })
+        marks.push(h('g', { key: row.id }, group))
       }
     }
     return result
@@ -123,7 +124,10 @@ export function scene(model, p, size, hidden, uid) {
   }
   const clip = `${uid}-plot`
   result.clip = `url(#${clip})`
-  nodes.push(h('clipPath', { id: clip }, [h('rect', { x: left - 4, y: top - (p.max == null ? 4 : 0), width: right - left + 8, height: floor - top + (p.max == null ? 4 : 0) + (p.min == null ? 4 : 0) })]))
+  const before = p.min == null ? 4 : 0, after = p.max == null ? 4 : 0
+  const bounds = horizontal ? { x: left - before, y: top, width: right - left + before + after, height: floor - top } :
+    { x: left - 4, y: top - after, width: right - left + 8, height: floor - top + before + after }
+  nodes.push(h('clipPath', { id: clip }, [h('rect', bounds)]))
   rows.forEach((row, j) => {
     const group = [], color = row.color
     const thickness = slot * .76 / (p.stacked ? 1 : rows.length)
@@ -135,11 +139,11 @@ export function scene(model, p, size, hidden, uid) {
       const index = add(row, i, x, y, { from })
       if (!pt) return null
       if (bar) {
-        const d = barPath(at, from, to, thickness * (p.stacked ? 1 : .91), pt.outer ? p.radius : 0, horizontal)
-        group.push(h('path', { d, fill: color, 'data-hit': index }))
+        const d = barPath(at, from, to, thickness * (p.stacked ? 1 : .91), pt.outer ? clamp(p.radius, 0, thickness, 4) : 0, horizontal)
+        group.push(h('path', { key: i, d, fill: color, 'data-hit': index }))
       }
       if (domain.ratio(pt.end) >= 0 && domain.ratio(pt.end) <= 1) label(index, x + (horizontal ? Math.sign(to - from) * font : 0), y - (horizontal ? 0 : to > from ? -font : font))
-      return { x, y, from, index }
+      return { x, y, from, index, categoryIndex: i }
     })
     if (!bar) {
       const id = `${uid}-fill-${row.index}`
@@ -147,14 +151,15 @@ export function scene(model, p, size, hidden, uid) {
         [h('stop', { offset: 0, 'stop-color': color }), h('stop', { offset: 1, 'stop-color': color, 'stop-opacity': .1 })]))
       const last = coords.findLast(Boolean)
       for (const part of segments(coords, p.connectNulls)) {
+        const range = `${part[0].categoryIndex}-${part.at(-1).categoryIndex}`
         const d = curve(part.map(pt => [pt.x, pt.y]), p.smooth)
         if (p.area) {
           const lower = curve(part.map(pt => [pt.x, pt.from]).reverse(), p.smooth)
-          group.push(h('path', { d: `${d}L${lower.slice(1)}Z`, fill: p.gradient ? `url(#${id})` : color, 'fill-opacity': clamp(p.fillOpacity, 0, 1) }))
+          group.push(h('path', { key: `area-${range}`, d: `${d}L${lower.slice(1)}Z`, fill: p.gradient ? `url(#${id})` : color, 'fill-opacity': clamp(p.fillOpacity, 0, 1) }))
         }
-        group.push(h('path', { d, stroke: color, fill: 'none', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-dasharray': row.index % 2 ? '6 3' : null }))
+        group.push(h('path', { key: `line-${range}`, d, stroke: color, fill: 'none', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-dasharray': row.index % 2 ? '6 3' : null }))
         for (const pt of part) if (part.length === 1 || (p.showPoint && spacing > 8) || (p.showLast && pt === last)) {
-          group.push(h('circle', { cx: pt.x, cy: pt.y, r: 3, stroke: color, 'stroke-width': 2, fill: 'var(--k-surface)', 'data-hit': pt.index }))
+          group.push(h('circle', { key: pt.categoryIndex, cx: pt.x, cy: pt.y, r: 3, stroke: color, 'stroke-width': 2, fill: 'var(--k-surface)', 'data-hit': pt.index }))
         }
       }
     }

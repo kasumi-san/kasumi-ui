@@ -90,6 +90,8 @@ export const groups = [
 /** 按已登记的页面 ID 加载示例，返回带稳定区块 ID 的列表。 */
 export async function loadSections(id) {
   if (!groups.some(group => group.items.some(item => item.id === id))) throw new Error('未知组件页面')
-  const { default: sections } = await import(`./pages/${id}.js`)
+  const { default: examples } = await import(`./pages/${id}.js`)
+  const sections = [...examples]
+  if (id.endsWith('-chart') || id === 'sparkline') sections.push((await import('./setup/charts.js')).playground(id))
   return sections.map((section, index) => ({ ...section, id: index ? `${id}-demo-${index}` : id }))
 }
