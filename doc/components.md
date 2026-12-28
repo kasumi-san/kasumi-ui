@@ -1,13 +1,15 @@
 # 组件契约
 
-通过 `npm install @kasumi-san/kasumi-ui` 在已有 Vue 3.5 项目中安装，入口文件中引入：
+第一次使用请先看 [安装和最小页面](../README.md#快速开始)。下方是主库的全局接入方式。**图表需要单独接入**，见 [图表使用指南](charts.md)。
 
 ```js
+import { createApp } from 'vue'
+import App from './App.vue'
 import Kasumi, { setTheme, setDarkMode } from '@kasumi-san/kasumi-ui'
 import '@kasumi-san/kasumi-ui/style.css'
-app.use(Kasumi)
 setTheme('pink')
 setDarkMode(true)
+createApp(App).use(Kasumi).mount('#app')
 ```
 
 也可以从 `@kasumi-san/kasumi-ui/basic` 等模块导入命名组件，使用 Vue 渲染函数以兼容无编译器的运行时。基础、表单、数据、导航与反馈共享图标、动效、浮层和声明式插槽工具。表格和树复用复选框，图片预览和抽屉复用对话框。演示页不在发布清单中。建议统一引入 `@kasumi-san/kasumi-ui/style.css`，以包含跨组复用的样式、动效与资源。

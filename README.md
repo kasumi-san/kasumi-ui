@@ -4,7 +4,68 @@
 
 ## 简介
 
-原生 CSS 组件库和独立的二次元风格演示页。
+Kasumi UI 是 Vue 3.5 组件库，包含按钮、表单、表格等基础组件，以及可选的原生 SVG 图表。使用原生 CSS，不需要额外安装绘图库。
+
+## 快速开始
+
+### 1. 安装到已有 Vue 项目
+
+在你的 Vue 3.5 项目根目录执行：
+
+```bash
+npm install @kasumi-san/kasumi-ui
+```
+
+**需要图表？** npm 发布的 `0.1.2` 不含图表。使用包含 `charts` 入口的版本；如果还没发布，请在本仓库执行 `npm pack`，把生成的 `.tgz` 复制到你的 Vue 项目，用 `npm install ./实际文件名.tgz` 代替上面的安装命令。安装后可执行 `node -p "require.resolve('@kasumi-san/kasumi-ui/charts')"` 检查，输出应指向 `src/charts.js`。
+
+### 2. 注册组件（`src/main.js`）
+
+```js
+import { createApp } from 'vue'
+import App from './App.vue'
+import Kasumi from '@kasumi-san/kasumi-ui'
+import '@kasumi-san/kasumi-ui/style.css'
+
+createApp(App).use(Kasumi).mount('#app')
+```
+
+如果项目已有 `app`，保留原来的路由和插件，只添加对应的 `import` 和 `app.use(Kasumi)`，放在原有 `app.mount(...)` 之前。
+
+### 3. 在页面使用（`src/App.vue`）
+
+```vue
+<script setup>
+import { ref } from 'vue'
+const count = ref(0)
+</script>
+
+<template>
+  <KCard title="我的第一个组件">
+    <KButton tone="primary" @click="count++">已点击 {{ count }} 次</KButton>
+  </KCard>
+</template>
+```
+
+用你的项目启动命令运行（Vite 项目通常是 `npm run dev`）。看到卡片并能点击计数，就说明接入成功。
+
+### 可选：加一张折线图
+
+主插件不注册图表。下面是一个可独立保存为 `Visits.vue` 的完整组件，用它替换上面的 `App.vue` 也可以。图表从 **`/charts`** 导入，主样式和图表样式各引入一次即可。
+
+```vue
+<script setup>
+import { KLineChart } from '@kasumi-san/kasumi-ui/charts'
+import '@kasumi-san/kasumi-ui/style.css'
+import '@kasumi-san/kasumi-ui/styles/charts.css'
+</script>
+
+<template>
+  <KLineChart title="每日访问量" :categories="['周一', '周二', '周三']"
+    :series="[{ name: '访问量', data: [120, 180, 150] }]" />
+</template>
+```
+
+`categories` 是横轴标签，`series` 是一组或多组数据。例子中周二对应第二个数 `180`。查看[七种图表的入门示例、数据格式和下载用法](doc/charts.md)，或从[文档索引](doc/index.md)查找其他组件。
 
 ## 项目信息
 
@@ -46,7 +107,7 @@
 - 另有 7 个可选原生 SVG [图表](doc/charts.md)，合计 92 个组件。支持动画、交互式图例、触摸与键盘提示、SVG/PNG 导出。主入口不加载绘图模块。
 - [组件总览](http://127.0.0.1:5173/)按分类导航至 72 个独立文档页，共 159 个示例，支持参数对比、子组件搜索、源码复制和主题预览。可直接打开[图表交互示例](http://127.0.0.1:5173/component/line-chart#line-chart-demo-2)体验数据更新和下载。
 
-## 快速开始
+## 在源码仓库运行演示站
 
 环境要求：Node.js 22+、npm、现代浏览器。演示页背景和立绘均使用无损 WebP，图片不随 npm 组件包发布。
 
@@ -56,25 +117,7 @@ npm run demo
 npm test
 ```
 
-运行 `npm run demo` 启动 [组件展示页](http://127.0.0.1:5173/)。运行 `npm run build` 重新生成 `dist/`，将目录内容部署至静态站点根路径，开启目录首页 `index.html` 即可。详见 [静态部署](doc/demo.md#静态部署)。在 Vue 3 应用中安装并注册：
-
-```bash
-npm install @kasumi-san/kasumi-ui
-```
-
-```js
-import Kasumi from '@kasumi-san/kasumi-ui'
-import '@kasumi-san/kasumi-ui/style.css'
-app.use(Kasumi)
-```
-
-使用图表时额外引入：
-
-```js
-import Charts from '@kasumi-san/kasumi-ui/charts'
-import '@kasumi-san/kasumi-ui/styles/charts.css'
-app.use(Charts)
-```
+运行 `npm run demo` 启动 [组件展示页](http://127.0.0.1:5173/)，测试可在另一终端执行。运行 `npm run build` 重新生成 `dist/`，将目录内容部署至静态站点根路径，开启目录首页 `index.html` 即可。详见 [静态部署](doc/demo.md#静态部署)。
 
 `npm test` 验证示例编译、绑定与服务端渲染。打开[浏览器回归页](http://127.0.0.1:5173/tests/browser.html)运行不依赖演示页全局样式的 DOM 交互验证。发布新版本运行 `python3 scripts/publish.py`，详见 [版本发布脚本](doc/publish.md)。
 
@@ -85,7 +128,7 @@ src/ 组件库，demo/ 展示页，tests/ 测试，doc/ 设计与用法，.summa
 ## 文档
 
 - 开发规范：用户配置目录下的 AGENTS.md
-- 源码仓库中的文档索引：`doc/index.md`；组件契约：`doc/components.md`。npm 安装包仅包含库文件、包信息、许可证与本说明。
+- [文档索引](doc/index.md) · [基础组件](doc/components.md) · [图表使用指南](doc/charts.md) · [图表接入速查（含 AI 提示词）](doc/charts.md#图表接入速查)。npm 安装包只包含库文件、包信息、许可证和本说明，完整文档见[源码仓库](https://github.com/kasumi-san/kasumi-ui/tree/master/doc)。
 
 ## 许可证
 

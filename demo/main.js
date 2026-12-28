@@ -24,12 +24,6 @@ const aliases = {
   layout: 'Row Col', container: 'Header Aside Main Footer', steps: 'Step', dropdown: 'DropdownItem DropdownMenu',
   timeline: 'TimelineItem', collapse: 'CollapseItem', descriptions: 'DescriptionsItem', breadcrumb: 'BreadcrumbItem', carousel: 'CarouselItem'
 }
-const guide = `import { createApp } from 'vue'
-import Kasumi from '@kasumi-san/kasumi-ui'
-import '@kasumi-san/kasumi-ui/style.css'
-import App from './App.vue'
-
-createApp(App).use(Kasumi).mount('#app')`
 const root = document.documentElement
 document.querySelector('link[rel="icon"]').href = sakuraUrl
 const theme = ref(setTheme(localStorage.getItem('kasumi-theme')))
@@ -125,6 +119,22 @@ const app = createApp({
     const page = computed(() => items[index.value])
     const current = computed(() => page.value?.id ?? '')
     const category = computed(() => groups.find(group => group.items.includes(page.value)))
+    const includeCharts = ref(false)
+    watch(panel, value => {
+      if (value === 'guide') includeCharts.value = category.value?.title === '数据可视化'
+    })
+    const guide = computed(() => [
+      `import { createApp } from 'vue'`,
+      `import App from './App.vue'`,
+      `import Kasumi from '@kasumi-san/kasumi-ui'`,
+      `import '@kasumi-san/kasumi-ui/style.css'`,
+      ...(includeCharts.value ? [
+        `import Charts from '@kasumi-san/kasumi-ui/charts'`,
+        `import '@kasumi-san/kasumi-ui/styles/charts.css'`
+      ] : []),
+      '',
+      `createApp(App).use(Kasumi)${includeCharts.value ? '.use(Charts)' : ''}.mount('#app')`
+    ].join('\n'))
     const sections = shallowRef([])
     const api = shallowRef(null)
     const failed = ref(false)
@@ -242,7 +252,7 @@ const app = createApp({
     })
     return {
       groups, items, collapsed, expanded, current, drawer, sidebar, jump, pageUrl, page, index, category, sections, locate,
-      themes, theme, dark, radius, motion, reduced, changeTheme, toggleDark, themeCode, guide, titles,
+      themes, theme, dark, radius, motion, reduced, changeTheme, toggleDark, themeCode, guide, includeCharts, titles,
       panel, query, results, openSearch, copy, notice, source, api, failed, toggleCode
     }
   }

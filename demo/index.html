@@ -110,9 +110,11 @@
       <template v-if="panel === 'guide'">
         <p>在 Vue 3.5 项目中安装组件库：</p>
         <pre>npm install @kasumi-san/kasumi-ui</pre>
-        <p>在应用入口注册组件并引入样式：</p>
+        <k-switch v-model="includeCharts">包含图表插件与样式</k-switch>
+        <p>在 src/main.js 注册组件。已有应用时，将新增的 use 调用放在 mount 之前。</p>
         <pre>{{ guide }}</pre>
         <k-button tone="primary" @click="copy(guide)"><icon name="copy"></icon>复制接入代码</k-button>
+        <p>然后在组件页点击「查看代码」，把示例复制到 App.vue。</p>
       </template>
       <template v-if="panel === 'theme'">
         <k-space>

@@ -1,9 +1,11 @@
 # Kasumi UI 文档
 
-项目配置与启动方式见 [README](../README.md)。
+第一次使用？先按 [快速开始](../README.md#快速开始) 跑通一个按钮。已有 Vue 3.5 项目、只想画图？从 [第一张图](charts.md#第一张图) 开始，无需先学其他组件。
 
 - [接入、主题、模块与组件契约](components.md)
-- [可选 SVG 图表插件与数据契约](charts.md)
+- [图表：选型、七种示例与数据契约](charts.md)
+- [图表接入速查与可复制的 AI 提示词](charts.md#图表接入速查)
+- [图例、点击事件与提示框](charts.md#交互与动效) · [下载 PNG 或 SVG](charts.md#导出) · [图表排错](charts.md#常见问题)
 - [明暗模式开关](components.md#明暗模式)
 - [六种语义色与选项覆盖规则](components.md#语义色)
 - [标题层级与竖线](components.md#标题)
