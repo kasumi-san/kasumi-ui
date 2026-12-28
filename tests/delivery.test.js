@@ -21,6 +21,9 @@ test('演示服务独立于工作目录，支持路由、条件请求、压缩�
   t.after(() => child.kill())
   const [line] = await once(child.stdout, 'data')
   const base = line.toString().trim()
+  for (const path of ['preview.html', 'preview.css', 'preview.js', 'designs.js', 'views/dashboard.js', 'views/blog.js', 'views/landscape.js', 'views/posts.js']) {
+    assert.equal((await fetch(`${base}/demo/${path}`)).status, 200, path)
+  }
   const page = await fetch(`${base}/component/layout`, { headers: { 'Accept-Encoding': 'gzip' } })
   assert.equal(page.headers.get('content-encoding'), 'gzip')
   assert.match(await page.text(), /demo\/main\.js/)

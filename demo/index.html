@@ -46,10 +46,15 @@
       <template v-if="!page">
         <div class="hero">
           <div class="hero-title"><h1>Kasumi <span>UI</span></h1><b>v__DEMO_VERSION__</b></div>
-          <p>轻盈、灵动的 Vue 3 <span>二次元组件库</span></p>
+          <p>轻盈、清透的 Vue 3 <span>日系组件库</span></p>
           <k-button tone="primary" @click="panel = 'guide'"><icon name="rocket"></icon>快速开始<icon name="arrow" :size="16"></icon></k-button>
           <i class="spark one"></i><i class="spark two"></i><i class="spark three"></i>
         </div>
+        <section class="preview-bar" aria-label="风格与应用示例">
+          <k-segmented v-model="design" :options="designs" aria-label="设计风格"></k-segmented>
+          <div><a href="/demo/preview.html"><icon name="grid"></icon>企业后台 <icon name="arrow" :size="15"></icon></a>
+          <a href="/demo/preview.html?view=blog"><icon name="book"></icon>个人博客 <icon name="arrow" :size="15"></icon></a></div>
+        </section>
         <section class="catalog" v-for="group in groups" :key="group.title">
           <h2>{{ group.title }} <small>{{ group.items.length }}</small></h2>
           <div class="catalog-grid">
@@ -117,6 +122,9 @@
         <p>然后在组件页点击「查看代码」，把示例复制到 App.vue。</p>
       </template>
       <template v-if="panel === 'theme'">
+        <p>设计风格</p>
+        <k-segmented v-model="design" :options="designs" aria-label="设计风格" block></k-segmented>
+        <p>主题色</p>
         <k-space>
           <k-button v-for="(label,key) in themes" :key="key" :tone="theme === key ? 'primary' : ''" @click="changeTheme(key)">{{ label }}</k-button>
         </k-space>

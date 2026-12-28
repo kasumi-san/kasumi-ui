@@ -16,7 +16,8 @@ function copy(source, destination = source) {
 await rm(output, { recursive: true, force: true })
 await mkdir(output)
 const images = (await readdir(new URL('demo/', root))).filter(name => name.endsWith('.webp'))
-const assets = ['catalog.js', 'main.js', 'main.css', 'examples.css', 'parameters.js', 'sections.js', 'pages', 'setup', ...images]
+const assets = ['catalog.js', 'main.js', 'main.css', 'examples.css', 'parameters.js', 'sections.js', 'pages', 'setup',
+  'designs.js', 'preview.html', 'preview.css', 'preview.js', 'views', ...images]
 await Promise.all([
   copy('src'), copy('LICENSE'),
   copy('node_modules/vue/dist/vue.esm-browser.prod.js', 'vendor/vue.js'),

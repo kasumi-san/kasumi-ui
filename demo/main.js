@@ -1,5 +1,6 @@
 import { createApp, ref, shallowRef, reactive, computed, watch, nextTick, onMounted } from 'vue'
-import Kasumi, { KIcon, sakuraUrl, setDarkMode, setTheme } from '../src/index.js'
+import Kasumi, { KIcon, sakuraUrl, setDarkMode, setTheme, setStyle } from '../src/index.js'
+import { designs } from './designs.js'
 import { groups, loadSections } from './catalog.js'
 import { reducedMotion } from '../src/motion.js'
 import Charts from '@kasumi-san/kasumi-ui/charts'
@@ -28,7 +29,9 @@ const root = document.documentElement
 document.querySelector('link[rel="icon"]').href = sakuraUrl
 const theme = ref(setTheme(localStorage.getItem('kasumi-theme')))
 const dark = ref(localStorage.getItem('kasumi-mode') === 'dark')
-const radius = ref(Number(localStorage.getItem('kasumi-radius') ?? 6))
+const radius = ref(Number(localStorage.getItem('kasumi-radius') ?? 8))
+const design = ref(setStyle(localStorage.getItem('kasumi-design')))
+watch(design, value => localStorage.setItem('kasumi-design', setStyle(value)))
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
 const systemReduced = ref(motionQuery.matches)
 motionQuery.addEventListener('change', event => { systemReduced.value = event.matches })
@@ -52,7 +55,10 @@ const colors = ref([])
 /** 读取生效的 CSS 变量，返回当前色板数组。 */
 function readColors() {
   const style = getComputedStyle(root)
-  return Object.entries(palette).map(([key, name]) => ({ key, name, hex: style.getPropertyValue(`--k-${key}`).trim().toUpperCase() }))
+  return Object.entries(palette).map(([key, name]) => {
+    const token = key === 'primary' ? (dark.value ? 'night' : 'day') : key
+    return { key, name, hex: style.getPropertyValue(`--k-${token}`).trim().toUpperCase() }
+  })
 }
 
 /** 同步当前配色与明暗，刷新色板，无入参及返回值。 */
@@ -176,7 +182,8 @@ const app = createApp({
     }
     const collapsed = reactive({})
     const themeCode = computed(() => [
-      `import { setTheme, setDarkMode } from '@kasumi-san/kasumi-ui'`,
+      `import { setTheme, setDarkMode, setStyle } from '@kasumi-san/kasumi-ui'`,
+      `setStyle('${design.value}')`,
       `setTheme('${theme.value}')`,
       `setDarkMode(${dark.value})`,
       `document.documentElement.style.setProperty('--k-radius', '${radius.value}px')`,
@@ -252,7 +259,7 @@ const app = createApp({
     })
     return {
       groups, items, collapsed, expanded, current, drawer, sidebar, jump, pageUrl, page, index, category, sections, locate,
-      themes, theme, dark, radius, motion, reduced, changeTheme, toggleDark, themeCode, guide, includeCharts, titles,
+      designs, design, themes, theme, dark, radius, motion, reduced, changeTheme, toggleDark, themeCode, guide, includeCharts, titles,
       panel, query, results, openSearch, copy, notice, source, api, failed, toggleCode
     }
   }

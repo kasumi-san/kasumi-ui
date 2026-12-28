@@ -1,10 +1,14 @@
 # Kasumi UI
 
-> 为 Vue 3 应用提供四种主题的方块风格组件库。
+> 面向后台、博客和日常应用的 Vue 3 日系组件库。
 
 ## 简介
 
-Kasumi UI 是 Vue 3.5 组件库，包含按钮、表单、表格等基础组件，以及可选的原生 SVG 图表。使用原生 CSS，不需要额外安装绘图库。
+Kasumi UI 是 Vue 3.5 组件库，包含按钮、表单、表格等基础组件，以及可选的原生 SVG 图表。使用原生 CSS，不需要额外安装绘图库。默认采用「霞 · 标准」风格，可切换简约与幻想，独立搭配四种配色和明暗模式。
+
+在源码仓库运行 `npm run demo` 后，可以直接体验[企业后台](http://127.0.0.1:5173/demo/preview.html)、[个人博客](http://127.0.0.1:5173/demo/preview.html?view=blog)或[组件总览](http://127.0.0.1:5173/)。后台编辑、博客阅读共用浏览器本地文章；统计图使用示例数据。
+
+`kasumi-refined` 的新增功能尚未发布。要在其他项目试用本分支，请用 `npm install D:/projects/kasumi-ui`（替换为本地仓库路径）代替下面的安装命令。
 
 ## 快速开始
 
@@ -45,6 +49,17 @@ const count = ref(0)
 ```
 
 用你的项目启动命令运行（Vite 项目通常是 `npm run dev`）。看到卡片并能点击计数，就说明接入成功。
+
+### 可选：选择设计风格
+
+```js
+import { setStyle, setTheme, setDarkMode } from '@kasumi-san/kasumi-ui'
+setStyle('kasumi') // minimal 简约、kasumi 标准、anime 幻想
+setTheme('blue')
+setDarkMode(false)
+```
+
+原有模板自动采用标准风格。局部容器、标题标记和动效用法见[日系风格指南](doc/refined.md)。
 
 ### 可选：加一张折线图
 
@@ -107,7 +122,7 @@ import '@kasumi-san/kasumi-ui/styles/charts.css'
 
 ## 在源码仓库运行演示站
 
-环境要求：Node.js 22+、npm、现代浏览器。演示页背景和立绘均使用无损 WebP，图片不随 npm 组件包发布。
+环境要求：Node.js 22+、npm、现代浏览器。演示站使用 WebP 插画和内联 SVG 海岸插景，演示素材不随 npm 组件包发布。
 
 ```bash
 npm install

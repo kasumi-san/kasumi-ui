@@ -91,7 +91,12 @@ kbd { font: 12px 'Segoe UI', sans-serif; background: var(--k-surface); border: 1
   padding: calc(var(--bar) + 24px) max(var(--pad), env(safe-area-inset-right, 0px)) 48px max(var(--pad), env(safe-area-inset-left, 0px));
 }
 .content > * { max-width: 1360px; margin-inline: auto; }
+.preview-bar,.preview-bar > div,.preview-bar a { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.preview-bar { justify-content: space-between; margin-top: 18px; padding: 12px 18px; border: 1px solid var(--k-line); border-radius: calc(var(--k-radius) + 4px); background: var(--k-glaze),var(--k-surface); box-shadow: var(--k-shadow); }
+.preview-bar a { gap: 7px; font-weight: 600; padding: 7px; color: var(--k-ink); }
+.preview-bar a:hover,.preview-bar a svg { color: var(--k-primary); }
 .catalog { margin-top: 30px; }
+.catalog h2::before { content: ''; display: inline-block; width: 4px; height: 1em; margin-right: 10px; vertical-align: -.1em; border-radius: 5px; background: var(--k-ribbon); }
 .catalog h2 { margin-bottom: 14px; font-size: 19px; color: var(--k-ink); }
 .catalog small { color: var(--k-muted); font-size: 13px; font-weight: 400; }
 .catalog-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 196px), 1fr)); }
@@ -105,7 +110,15 @@ kbd { font: 12px 'Segoe UI', sans-serif; background: var(--k-surface); border: 1
   border-radius: calc(var(--k-radius) + 4px);
   transition: border-color var(--k-duration-fast);
 }
-.catalog-grid a:hover { border-color: var(--k-primary); }
+.catalog-grid a { box-shadow: var(--k-shadow); transition: border-color var(--k-duration-normal),translate var(--k-duration-normal); }
+.catalog-grid a:hover { border-color: var(--k-primary); translate: 0 calc(-2px * var(--k-motion-scale)); }
+.catalog-grid svg { width: 35px; height: 35px; padding: 7px; border-radius: var(--k-radius); background: var(--k-soft); }
+.topbar { background: color-mix(in srgb,var(--k-surface) 94%,transparent); backdrop-filter: blur(14px); }
+@media(max-width:630px) {
+  .preview-bar { justify-content: center; padding: 10px; }
+  .preview-bar a { font-size: 13px; padding: 5px; }
+  .catalog-grid svg { width: 25px; height: 25px; padding: 3px; }
+}
 .catalog-grid svg, .doc-heading a, .page-links a { color: var(--k-primary); }
 .catalog-grid small { display: block; margin-top: 3px; overflow-wrap: anywhere; }
 .doc-heading { color: var(--k-muted); font-size: 14px; }
@@ -137,6 +150,8 @@ kbd { font: 12px 'Segoe UI', sans-serif; background: var(--k-surface); border: 1
   box-shadow: inset 0 0 0 1px #386ca610;
 }
 .hero-title { gap: 15px; }
+.hero .hero-title :is(b,h1 span) { color: var(--k-solid); }
+.hero .hero-title b { background: #ffffff94; }
 @media (max-width: 1280px) and (max-resolution: 1.25dppx), (max-width: 600px) {
   .hero, .novel-scene { background-image: var(--art-small); }
 }

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN" class="k-scroll-style">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>花见 · Kasumi UI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/styles/charts.css">
+  <link rel="stylesheet" href="/demo/preview.css">
+  <script type="importmap">{"imports":{"vue":"/vendor/vue.js"}}</script>
+  <script type="module" src="/demo/preview.js"></script>
+</head>
+<body>
+<div id="app" v-cloak>
+  <header class="site-bar">
+    <div class="wrap">
+      <a href="/" class="logo" aria-label="返回 Kasumi UI 组件总览"><k-icon name="sakura" gradient :size="32"></k-icon>Kasumi <span>UI</span></a>
+      <nav>
+        <a href="/demo/preview.html" :aria-current="!blog ? 'page' : null">企业后台</a>
+        <a href="?view=blog" :aria-current="blog ? 'page' : null">个人博客</a>
+      </nav>
+      <div class="tools">
+        <k-segmented v-model="design" size="small" :options="designs" aria-label="设计风格"></k-segmented>
+        <div class="swatches"><button v-for="(label,key) in colors" :key="key" :data-k-theme="key" :aria-label="label" :title="label" :aria-pressed="theme===key" @click="theme=key"></button></div>
+        <k-switch v-model="dark" aria-label="深色模式" active-icon="moon" inactive-icon="sun"></k-switch>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <component :is="view" :posts="posts" @save="save"></component>
+  </main>
+  <footer class="wrap credit"><a href="/">Kasumi UI · 组件总览</a><span>演示数据仅保存在当前浏览器</span></footer>
+</div>
+</body>
+</html>

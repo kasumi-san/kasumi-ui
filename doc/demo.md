@@ -6,6 +6,10 @@
 
 首页标题旁显示 `v` 前缀、`package.json` 的 `version` 和 Git `HEAD` 短提交号（至少 7 位），例如 `v0.1.1-740dd20`。开发服务每次请求 HTML 时重新读取，并将标识纳入 ETag，提交后刷新即可更新。静态构建将同一标识写入所有页面，上线后无需 Git。未提交的修改不改变提交号；无法读取 Git 时显示 `v{版本号}-unknown`。
 
+## 应用示例
+
+首页插画下方提供简约、霞 · 标准、幻想切换和两个应用入口。设计风格保存在 `kasumi-design`，与组件页和预览页共享。预览 HTML 位于 `/demo/preview.html`，默认加载后台，带 `?view=blog` 加载博客。`demo/views` 保存页面模块、插景和示例文章，静态部署保留这些文件。数据、操作和重置说明见[日系风格指南](refined.md)。
+
 ## 静态部署
 
 在仓库根目录运行 `npm ci`、`npm run build`。构建会清空并重建 `dist/`，将其内容部署在域名根路径 `/`。启用目录首页 `index.html` 及目录尾斜杠重定向，用 HTTP(S) 提供 JS、CSS、SVG 和 WebP 的正确 MIME 类型。若本地有 Python 3，可执行 `python -m http.server 8080 --directory dist` 预览。不要用 `file://` 打开。
