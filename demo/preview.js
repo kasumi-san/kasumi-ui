@@ -19,11 +19,10 @@ function readPosts() {
   return initialPosts
 }
 
-const app = createApp({
-  components: { Preview: view },
-  /** 共享预览偏好与本地文章状态，返回页面模板绑定。 */
+const PreviewTools = {
+  template: '#preview-tools',
+  /** 从本地存储恢复外观偏好，返回共用工具栏的配置与状态。 */
   setup() {
-    const posts = ref(readPosts())
     const theme = ref(setTheme(localStorage.getItem('kasumi-theme')))
     const design = ref(setStyle(localStorage.getItem('kasumi-design')))
     const dark = ref(setDarkMode(localStorage.getItem('kasumi-mode') === 'dark'))
@@ -34,7 +33,16 @@ const app = createApp({
     watch(design, value => localStorage.setItem('kasumi-design', setStyle(value)))
     watch(theme, value => localStorage.setItem('kasumi-theme', setTheme(value)))
     watch(dark, value => localStorage.setItem('kasumi-mode', setDarkMode(value) ? 'dark' : 'light'))
+    return { designs, design, theme, dark,
+      colors: { blue: '晴空蓝', pink: '樱花粉', orange: '蜜柑橙', green: '薄荷绿' } }
+  }
+}
 
+const app = createApp({
+  components: { Preview: view, PreviewTools },
+  /** 加载文章，返回当前页面类型、文章及保存操作。 */
+  setup() {
+    const posts = ref(readPosts())
     /** 将新增或编辑的文章写入预览存储，成功后调用关闭回调，无返回值。 */
     function save(post, close) {
       const next = [post, ...posts.value.filter(item => item.id !== post.id)]
@@ -43,8 +51,7 @@ const app = createApp({
       close()
       KMessage.success(post.published ? '已更新博客预览' : '草稿已保存')
     }
-    return { view: 'Preview', blog, designs, design, theme, dark, posts, save,
-      colors: { blue: '晴空蓝', pink: '樱花粉', orange: '蜜柑橙', green: '薄荷绿' } }
+    return { blog, posts, save }
   }
 })
 app.use(Kasumi).mount('#app')

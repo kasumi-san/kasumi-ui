@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { KAreaChart, KDonutChart, KSparkline } from '../../src/charts.js'
 
 const periods = [{ label: '近 7 天', value: 7 }, { label: '近 14 天', value: 14 }]
@@ -20,6 +20,25 @@ export default {
   props: { posts: Array }, emits: ['save'],
   /** 聚合所选时间段的样本，并返回文章检索和编辑表单绑定。 */
   setup(props, { emit }) {
+    const viewport = window.matchMedia('(max-width: 700px)')
+    const narrow = ref(viewport.matches)
+    const drawer = ref(false)
+    const collapsed = ref(false)
+    const compact = computed(() => !narrow.value && collapsed.value)
+    const main = ref(null)
+    /** 根据断点变化切换导航容器，清理抽屉的模态状态，无返回值。 */
+    function resize(event) {
+      drawer.value = false
+      narrow.value = event.matches
+    }
+    viewport.addEventListener('change', resize)
+    onBeforeUnmount(() => viewport.removeEventListener('change', resize))
+
+    /** 切换当前设备的菜单展开状态，无入参和返回值。 */
+    function toggleMenu() {
+      if (narrow.value) drawer.value = !drawer.value
+      else collapsed.value = !collapsed.value
+    }
     const days = ref(7)
     const section = ref('overview')
     const headings = { overview: '内容工作台', data: '访问分析', posts: '文章管理', drafts: '草稿箱' }
@@ -30,6 +49,7 @@ export default {
     const draft = ref({})
     const error = ref('')
     watch(section, value => {
+      main.value.$el.scrollTop = 0
       filter.value = value === 'drafts' ? '草稿' : '全部'
       query.value = ''
     })
@@ -64,21 +84,36 @@ export default {
         }
       })
     }
-    return { section, headings, days, periods, totals, categories, series, sources, query, filter, rows, edit, draft, open, submit, error }
+    return { main, narrow, drawer, compact, toggleMenu, section, headings, days, periods, totals, categories, series, sources, query, filter, rows, edit, draft, open, submit, error }
   },
   template: `
-    <div class="desk">
-      <aside class="rail">
-        <div class="identity"><k-avatar tone="primary">霞</k-avatar><div><b>花见手帖</b><small>霞 · 管理员</small></div></div>
-        <k-menu v-model="section" aria-label="工作台导航">
-          <k-menu-item index="overview" icon="grid">工作台</k-menu-item>
-          <k-menu-item index="data" icon="eye">访问分析</k-menu-item>
-          <k-menu-item index="posts" icon="file-text">文章管理</k-menu-item>
-          <k-menu-item index="drafts" icon="folder">草稿箱</k-menu-item>
+    <k-container class="desk" :class="{'is-compact':compact}">
+      <component :is="narrow ? 'KDrawer' : 'KAside'" id="desk-menu" class="rail k-scroll-style"
+        v-bind="narrow ? {direction:'left',size:'min(290px,88vw)',title:'工作台导航',modelValue:drawer} : {}" @update:model-value="drawer=$event">
+        <a href="/" class="logo" aria-label="返回 Kasumi UI 组件总览"><k-icon name="sakura" gradient :size="34"/><template v-if="!compact">Kasumi <span>UI</span></template></a>
+        <k-menu v-model="section" aria-label="工作台导航" @select="drawer=false">
+          <small class="rail-caption">工作空间</small>
+          <k-menu-item index="overview" icon="grid" title="工作台">工作台</k-menu-item>
+          <k-menu-item index="data" icon="eye" title="访问分析">访问分析</k-menu-item>
+          <small class="rail-caption">内容管理</small>
+          <k-menu-item index="posts" icon="file-text" title="文章管理">文章管理</k-menu-item>
+          <k-menu-item index="drafts" icon="folder" title="草稿箱">草稿箱<template #description>{{posts.filter(p=>!p.published).length}}</template></k-menu-item>
         </k-menu>
-        <a href="?view=blog"><k-icon name="book"/>浏览博客 <k-icon name="arrow" :size="14"/></a>
-      </aside>
-    <div class="dashboard">
+        <div class="rail-bottom">
+          <div v-if="narrow" class="rail-settings"><small>外观设置</small><slot/></div>
+          <a href="?view=blog" class="rail-link" aria-label="个人博客" title="个人博客"><k-icon name="book"/><template v-if="!compact">个人博客 <k-icon name="arrow" :size="15"/></template></a>
+          <a href="/" class="rail-link" aria-label="组件总览" title="组件总览"><k-icon name="layout"/><template v-if="!compact">组件总览 <k-icon name="arrow" :size="15"/></template></a>
+        </div>
+      </component>
+      <k-container vertical class="desk-right">
+        <k-header class="desk-header">
+          <button class="menu-toggle" aria-controls="desk-menu" :aria-expanded="narrow ? drawer : !compact" :aria-label="narrow ? '打开菜单' : compact ? '展开菜单' : '收起菜单'" @click="toggleMenu"><k-icon name="menu" :size="21"/></button>
+          <div class="location"><span>企业后台</span><k-icon name="chevron-right" :size="15"/><b>{{headings[section]}}</b></div>
+          <slot v-if="!narrow"/>
+          <div class="identity"><k-avatar tone="primary">霞</k-avatar><div><b>花见手帖</b><small>管理员</small></div></div>
+        </k-header>
+        <k-main ref="main" class="desk-main k-scroll-style" aria-label="工作台内容" tabindex="0">
+          <div class="dashboard">
       <div class="row lead">
         <div><h1>{{headings[section]}}</h1><p>{{section==='overview'||section==='data'?'2026 年 6 月 21 日 · 示例数据':'花见手帖 · 本地内容'}}</p></div>
         <k-button tone="primary" icon="plus" @click="edit()">新建文章</k-button>
@@ -123,6 +158,9 @@ export default {
         </form>
         <template #footer><k-button @click="open=false">取消</k-button><k-button type="submit" form="article-editor" tone="primary">保存{{draft.published?'并发布':'草稿'}}</k-button></template>
       </k-dialog>
-    </div>
-    </div>`
+            <footer class="desk-credit">演示数据仅保存在当前浏览器</footer>
+          </div>
+        </k-main>
+      </k-container>
+    </k-container>`
 }

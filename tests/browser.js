@@ -405,6 +405,41 @@ async function refined() {
   pinned.close()
 }
 
+/** 在独立视口检查后台三块区域及抽屉切换，无入参，返回验证任务。 */
+async function dashboardLayout() {
+  const frame = document.createElement('iframe')
+  frame.style.cssText = 'position:fixed;inset:0;width:1280px;height:420px;border:0;opacity:0;pointer-events:none'
+  frame.src = '/demo/preview.html'
+  const ready = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }))
+  document.body.append(frame)
+  try {
+    await ready
+    const doc = frame.contentDocument
+    for (let i = 0; i < 60 && !doc.querySelector('.desk-main'); i++) await paint()
+    const rail = doc.querySelector('aside.rail')
+    const header = doc.querySelector('.desk-header')
+    const main = doc.querySelector('.desk-main')
+    check(rail?.offsetHeight === 420 && rail.offsetTop === 0, '后台侧栏占满视口高度')
+    check(header.offsetLeft === rail.offsetWidth && main.offsetLeft === header.offsetLeft && main.offsetTop === header.offsetHeight, '页头和主区域在侧栏右侧上下排列')
+    main.scrollTop = 200
+    check(main.scrollTop > 0 && doc.documentElement.scrollHeight === 420 && header.getBoundingClientRect().top === 0, '短视口仅主区域滚动，页头保持可见')
+    doc.querySelector('.menu-toggle').click()
+    await paint()
+    check(doc.querySelector('.desk.is-compact'), '桌面侧栏可收起')
+    frame.style.width = '375px'
+    await paint()
+    doc.querySelector('.menu-toggle').click()
+    await paint()
+    const drawer = doc.querySelector('dialog.rail[open]')
+    check(drawer?.offsetHeight === 420, '手机使用全高导航抽屉')
+    drawer.querySelector('[title="草稿箱"]').click()
+    await paint()
+    check(!drawer.open && main.scrollTop === 0 && main.querySelector('h1').textContent === '草稿箱', '选择栏目关闭抽屉并回到主区域顶部')
+  } finally {
+    frame.remove()
+  }
+}
+
 try {
   await icons()
   await inputs()
@@ -415,6 +450,7 @@ try {
   await updates()
   await charts()
   await refined()
+  await dashboardLayout()
   results.textContent = `通过 ${passed.length} 项\n${passed.join('\n')}`
 } catch (error) {
   results.textContent = `失败：${error.stack}`
