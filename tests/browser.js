@@ -1,4 +1,4 @@
-import { h, nextTick, reactive, ref, render } from 'vue'
+import { createApp, h, nextTick, reactive, ref, render } from 'vue'
 import * as K from '../src/index.js'
 
 const host = document.querySelector('#host')
@@ -26,6 +26,39 @@ async function mount(view) {
 /** 等待两次绘制，无参数，返回下一次布局完成的 Promise。 */
 function paint() {
   return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+}
+
+/** 校验多应用图标更新和图片请求竞态，无入参，返回测试任务。 */
+async function icons() {
+  const name = 'app:badge'
+  const registry = K.createIconRegistry()
+  const nodes = [document.createElement('div'), document.createElement('div')]
+  host.append(...nodes)
+  const apps = [registry, K.createIconRegistry({ [name]: { paths: ['M2 2h5'] } })].map((plugin, i) => {
+    const app = createApp({ render: () => [h(K.KIcon, { name }), h(K.KButton, { icon: name }), h(K.KLink, { icon: name })] }).use(plugin)
+    app.mount(nodes[i])
+    return app
+  })
+  const grid = find('path').getAttribute('d')
+  for (const d of ['M1 1v2', 'M2 2v3', grid]) {
+    if (d === grid) registry.unregister(name)
+    else registry.register(name, { paths: [d] })
+    await nextTick()
+    check(nodes[0].querySelectorAll(`path[d="${d}"]`).length === 3 && nodes[1].querySelectorAll('path[d="M2 2h5"]').length === 3, '注册表隔离与按钮、链接同步更新 ' + d)
+  }
+  apps.forEach(app => app.unmount())
+  nodes.forEach(node => node.remove())
+  const src = ref('data:image/png,invalid')
+  await mount(() => h(K.KIcon, { source: { src: src.value }, size: 32 }))
+  const old = find('img')
+  await old.decode().catch(() => {})
+  await paint()
+  check(find('path')?.getAttribute('d') === grid && find('svg').getBoundingClientRect().width === 32, '损坏图片稳定回退')
+  src.value = K.sakuraUrl
+  await nextTick()
+  old.dispatchEvent(new Event('error'))
+  await find('img').decode()
+  check(find('img').naturalWidth === 40, '图片换址恢复且忽略旧请求失败')
 }
 
 /** 校验输入法、只读、数字、缺失选项和高亮保持，无入参，返回测试任务。 */
@@ -273,6 +306,7 @@ async function updates() {
 
 document.documentElement.dataset.kMotion = 'reduce'
 try {
+  await icons()
   await inputs()
   await forms()
   await layers()

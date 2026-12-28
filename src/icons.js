@@ -1,5 +1,7 @@
-import { h } from 'vue'
+import { computed, h, inject, shallowRef } from 'vue'
 import { commonShapes } from './common-icons.js'
+import { normalizeIcon, registryKey } from './icon-registry.js'
+export { createIconRegistry } from './icon-registry.js'
 
 const shapes = {
   ...commonShapes,
@@ -80,20 +82,47 @@ const kasumiShapes = {
 export const kasumiIconNames = Object.freeze(['sakura', ...Object.keys(kasumiShapes)])
 export const iconNames = Object.freeze([...Object.keys(shapes), ...kasumiIconNames])
 
+/** 将组件来源和图标属性转换为仅含外观参数的子节点。 */
+function componentIcon(component, props) {
+  const options = component.props ?? {}
+  const attrs = { style: { width: '100%', height: '100%' } }
+  for (const key of ['size', 'color', 'strokeWidth']) {
+    if (props[key] != null && (Array.isArray(options) ? options.includes(key) : Object.hasOwn(options, key))) attrs[key] = props[key]
+  }
+  return h(component, attrs)
+}
+
 export const KIcon = {
-  props: { name: String, size: { type: Number, default: 18 }, color: String, gradient: Boolean, strokeWidth: { type: Number, default: 1.8 }, animation: String, duration: Number },
+  props: { source: null, name: String, size: { type: Number, default: 18 }, color: String, gradient: Boolean, strokeWidth: { type: Number, default: 1.8 }, animation: String, duration: Number },
   /** 根据名称、尺寸与动效配置返回装饰性 SVG 图标。 */
   setup(props) {
+    const registry = inject(registryKey, null)
+    const source = computed(() => props.source == null ? registry?.get(props.name) : normalizeIcon(props.source))
+    const failed = shallowRef(null)
     return () => {
-      const sakura = props.name === 'sakura'
+      const icon = source.value
+      const name = props.source == null && typeof props.name === 'string' ? props.name : ''
+      const sakura = name === 'sakura'
       const gradient = sakura && props.gradient && !props.color
-      const path = shapes[props.name] ?? kasumiShapes[props.name]
-      return h('svg', {
+      const attrs = {
         class: ['k-icon', { 'k-icon-sakura': gradient }, props.animation && `is-${props.animation}`],
-        width: props.size, height: props.size, viewBox: sakura ? '0 0 40 40' : '0 0 24 24', fill: 'none', stroke: 'currentColor',
         style: { color: props.color, '--k-icon-duration': props.duration && `${props.duration}ms` },
-        'stroke-width': props.strokeWidth, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'aria-hidden': true
-      }, sakura ? sakuraShape(gradient) : h('path', { d: typeof path === 'string' ? path : shapes.grid }))
+        'aria-hidden': true
+      }
+      if (icon?.component || (icon?.src && failed.value !== icon)) {
+        attrs.style.width = attrs.style.height = `${props.size}px`
+        const child = icon.component ? componentIcon(icon.component, props) : h('img', {
+          key: icon.src, src: icon.src, alt: '', onError: () => { if (source.value === icon) failed.value = icon }
+        })
+        return h('span', { ...attrs, class: [attrs.class, 'k-icon-external'] }, child)
+      }
+      const path = Object.hasOwn(shapes, name) ? shapes[name] : Object.hasOwn(kasumiShapes, name) ? kasumiShapes[name] : shapes.grid
+      const fill = icon?.mode === 'fill'
+      return h('svg', {
+        ...attrs, width: props.size, height: props.size, viewBox: sakura ? '0 0 40 40' : icon?.viewBox ?? '0 0 24 24',
+        fill: fill ? 'currentColor' : 'none', stroke: fill ? 'none' : 'currentColor',
+        'stroke-width': props.strokeWidth, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+      }, sakura ? sakuraShape(gradient) : (icon?.paths ?? [path]).map(d => h('path', { d })))
     }
   }
 }
