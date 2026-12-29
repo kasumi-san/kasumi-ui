@@ -24,17 +24,22 @@ test('标题保留布尔开关，图形标记和按钮星光可单独启用', as
   assert.doesNotMatch(await renderToString(h(KButton)), /has-sparkle/)
 })
 
-test('按钮配色独立于语义色；默认和未知值使用深色，朴素、文字优先', async () => {
+test('按钮仅接受鲜明与柔和两种配色，墨色语义仍可独立使用', async () => {
   const base = { tone: 'dark', size: 'small', round: true }
-  const dark = await renderToString(h(KButton, base))
-  assert.equal(await renderToString(h(KButton, { ...base, variant: 'dark' })), dark)
-  assert.equal(await renderToString(h(KButton, { ...base, variant: 'unknown' })), dark)
-  const light = await renderToString(h(KButton, { ...base, variant: 'light' }))
-  assert.match(light, /k-dark k-small is-light is-round/)
-  assert.doesNotMatch(light, / variant=/)
+  const valid = KButton.props.variant.validator
+  assert.ok(valid('vivid') && valid('soft'))
+  for (const name of ['dark', 'light', 'unknown']) assert.equal(valid(name), false)
+  const vivid = await renderToString(h(KButton, base))
+  assert.equal(await renderToString(h(KButton, { ...base, variant: 'vivid' })), vivid)
+  assert.match(vivid, /is-vivid/)
+  const soft = await renderToString(h(KButton, { ...base, variant: 'soft' }))
+  assert.match(soft, /k-dark k-small is-soft is-round/)
+  assert.doesNotMatch(soft, / variant=/)
   for (const flag of ['plain', 'text']) {
     const props = { ...base, [flag]: true }
-    assert.equal(await renderToString(h(KButton, { ...props, variant: 'light' })), await renderToString(h(KButton, props)))
+    const html = await renderToString(h(KButton, props))
+    assert.doesNotMatch(html, /is-vivid|is-soft/)
+    assert.equal(await renderToString(h(KButton, { ...props, variant: 'soft' })), html)
   }
 })
 

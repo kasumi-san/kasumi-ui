@@ -5,39 +5,54 @@
   --button-tint: var(--tone,var(--k-info));
   --button-label: var(--tone,var(--k-text));
 }
-/* 实色、浅底染色和浅底文字分别取色，避免统一混入深蓝导致暖色偏灰。 */
+/* 鲜明款的渐变与文字成对选色，柔和款按容器的明暗模式取色。 */
 .k-button.k-primary {
+  --button-fill: var(--k-button-solid);
+  --button-gradient: var(--k-button-gradient);
+  --button-ink: var(--k-button-ink);
   --button-tint: var(--k-button-solid);
   --button-label: color-mix(in srgb,var(--k-primary) 88%,var(--k-ink));
 }
 .k-button.k-success {
-  --button-fill: #0c8062; --button-tint: #1ab786;
+  --button-gradient: linear-gradient(122deg,#49dc91,var(--k-success));
+  --button-ink: #063631;
+  --button-tint: #1ab786;
   --button-label: color-mix(in srgb,#82e4c0 var(--k-dark-weight),#107253);
 }
 .k-button.k-warning {
-  --button-fill: #b55203; --button-tint: #ffa216;
+  --button-gradient: linear-gradient(122deg,#ffcb42,var(--k-warning));
+  --button-ink: #492300;
+  --button-tint: #ffa216;
   --button-label: color-mix(in srgb,#ffd191 var(--k-dark-weight),#985004);
 }
 .k-button.k-danger {
-  --button-fill: #cf3556; --button-tint: #ff6188;
+  --button-fill: #cf3556;
+  --button-gradient: linear-gradient(122deg,#e51a46,#c72475);
+  --button-tint: #ff6188;
   --button-label: color-mix(in srgb,#ff9db4 var(--k-dark-weight),#bd294e);
 }
 .k-button.k-info {
-  --button-fill: #586d8d; --button-tint: #86a2cd;
+  --button-fill: #586d8d;
+  --button-gradient: linear-gradient(122deg,#5774ab,#62608c);
+  --button-tint: #86a2cd;
   --button-label: color-mix(in srgb,#c1d1ed var(--k-dark-weight),#4f6382);
 }
-.k-button:not(.is-text,.is-plain) { box-shadow: none; }
-.k-button:is(.k-success,.k-warning,.k-danger,.k-info):not(.is-text,.is-plain,.is-light) {
-  background-color: var(--button-fill); border-color: var(--button-fill);
+.k-button.k-dark {
+  --button-gradient: linear-gradient(122deg,color-mix(in srgb,var(--k-ink) 78%,var(--k-accent)),var(--k-ink));
 }
-.k-button.k-primary:not(.is-text,.is-plain,.is-light) {
-  color: white;
-  background-color: var(--k-button-solid);
-  background-image: var(--k-button-gradient);
+.k-button:not(.is-text,.is-plain) { box-shadow: none; }
+.k-button.is-vivid {
+  background-image: var(--button-gradient,linear-gradient(122deg,var(--k-surface),var(--k-bg)));
+}
+.k-button.is-vivid:where(.k-primary,.k-success,.k-warning,.k-danger,.k-info,.k-dark) {
+  background-color: var(--button-fill,var(--tone));
+  color: var(--button-ink,var(--on-tone));
   border-color: transparent;
+}
+.k-button.is-vivid.k-primary {
   box-shadow: inset 0 1px #ffffff28,0 2px 6px color-mix(in srgb,var(--k-button-solid) 12%,transparent);
 }
-.k-button.is-light {
+.k-button.is-soft {
   color: var(--button-label);
   background-color: color-mix(in srgb,var(--button-tint) 10%,var(--k-surface));
   background-image: linear-gradient(125deg,color-mix(in srgb,var(--button-tint) 13%,var(--k-surface)),color-mix(in srgb,var(--button-tint) 6%,var(--k-surface)));
@@ -53,9 +68,9 @@
   background-image: linear-gradient(125deg,color-mix(in srgb,var(--k-solid),var(--k-air) var(--k-sheen)),var(--k-solid));
   box-shadow: inset 0 1px #ffffff26,0 3px 9px color-mix(in srgb,var(--k-solid) calc(var(--k-depth) * 2.5),transparent);
 }
-/* 沿用细描边和柔影；实色底保持原亮度，避免白字在悬停时对比度下降。 */
+/* 悬停只改变描边和柔影，保持渐变与文字的对比度。 */
 .k-button:not(.is-text,.is-plain):enabled:hover { filter: none; box-shadow: 0 5px 15px color-mix(in srgb,var(--tone,var(--k-primary)) calc(var(--k-depth) * 2.8),transparent); }
-.k-button.is-light:enabled:hover { border-color: var(--tone,var(--k-primary)); }
+.k-button.is-soft:enabled:hover { border-color: var(--tone,var(--k-primary)); }
 .k-button:not(.is-text,.is-plain):enabled:active { box-shadow: inset 0 2px 4px #13275024; }
 .k-button:not(.k-dark,.is-text,.is-plain):enabled:hover:not(.k-primary,.k-danger,.k-info,.k-warning,.k-success) { color: var(--k-primary); border-color: var(--k-primary); }
 .k-button.has-sparkle:not(.is-circle)::before,.k-toast.k-success::before {
@@ -116,8 +131,9 @@
 .k-status .k-icon-sakura { color: var(--k-primary); }
 @scope ([data-k-style=minimal]) to ([data-k-style]) {
   .k-heading.has-marker::before { background: var(--tone,var(--k-primary)); }
-  :scope .k-button:not(.is-text,.is-plain) { background-image: none; box-shadow: none; }
-  .k-button.is-light { border-color: color-mix(in srgb,var(--button-tint) 18%,var(--k-surface)); }
+  /* 仅展示渐变的中段，让简约档的色差更小。 */
+  :scope .k-button.is-vivid { background-size: 160% 100%; background-position: center; box-shadow: none; }
+  .k-button.is-soft { background-image: none; border-color: color-mix(in srgb,var(--button-tint) 18%,var(--k-surface)); }
   .k-menu[data-indicator]::after,.k-tabs[data-indicator]:not(.is-card,.is-segment)::after { background: var(--k-primary); }
   .k-card-header::after,.k-dialog > header::before,.k-toast.k-success::before { display: none; }
 }

@@ -26,20 +26,20 @@ createApp(App).use(Kasumi).mount('#app')
 
 适用入口：KButton、KLink、KHeading、KText、KTag、KAvatar、KDivider、KFrame、KScrollbar、KRadio、KRadioButton、KRadioGroup、KCheckbox、KCheckboxGroup、KSwitch、KSlider、KProgress、KBadge、KEmpty、KResult、KTimelineItem、KAlert、KNovelChoices，以及 KMessage 和 KNotification。单选组、复选组和剧情选项均优先采用单项 `tone`，未指定的项继承组级 `tone`。
 
-## 按钮深浅配色
+## 按钮配色
 
-`KButton` 支持字符串参数 `variant`。`dark` 为深色实底，`light` 为同色系浅底配有色文字。省略或未知值按 `dark` 处理。未指定 `tone` 时保留中性配色。`tone="dark"` 表示墨色，和 `variant="dark"` 的含义不同；例如 `tone="dark" variant="light"` 显示浅底墨色按钮。
+`KButton` 的字符串参数 `variant` 只接受 `vivid`（鲜明，默认）和 `soft`（柔和），其他值无法通过 Vue 的属性校验。鲜明款使用渐变背景并按底色搭配文字；柔和款使用淡彩背景与同色系文字。`tone` 指定语义色，省略时使用中性配色。例如 `tone="dark" variant="soft"` 显示柔和的墨色按钮。
 
 ```vue
 <script setup>
 import { ref } from 'vue'
-const secondary = ref('light')
+const secondary = ref('soft')
 </script>
 <template>
   <KSegmented v-model="secondary" aria-label="辅助操作配色"
-    :options="[{ label: '深色', value: 'dark' }, { label: '浅色', value: 'light' }]" />
+    :options="[{ label: '鲜明', value: 'vivid' }, { label: '柔和', value: 'soft' }]" />
   <KSpace>
-    <KButton tone="primary" variant="dark" icon="plus">新建文章</KButton>
+    <KButton tone="primary" variant="vivid" icon="plus">新建文章</KButton>
     <KButton>取消</KButton>
     <KButton tone="success" :variant="secondary">通过</KButton>
     <KButton tone="danger" :variant="secondary">删除</KButton>
@@ -47,7 +47,7 @@ const secondary = ref('light')
 </template>
 ```
 
-`variant` 只影响当前按钮，切换不更换原生节点。页面 `setDarkMode` 只调整适配色，不改变按钮所选深浅。`text` 和 `plain` 优先使用原有文字和朴素外观。`round`、`circle`、`block`、图标、加载与禁用行为保持不变。
+`variant` 只影响当前按钮，切换不更换原生节点。页面 `setDarkMode` 只调整适配色，不改变按钮所选配色。`text` 和 `plain` 优先使用文字和朴素外观。`round`、`circle`、`block`、图标、加载与禁用行为保持不变。
 
 ## 标题
 
@@ -191,7 +191,7 @@ function choose(value) {
 
 ## 主题与基础
 
-`setTheme(name, target = document.documentElement)` 设置 `data-k-theme` 并返回生效的主题名。`themeNames` 导出四个可选值：`blue`（晴空蓝，默认及未知值回退）、`pink`（樱花粉）、`orange`（蜜柑橙）、`green`（薄荷绿）。也可在容器直接设置该属性。用 `--k-primary`、`--k-button-solid`、`--k-button-gradient`、`--k-soft`、`--k-line`、`--k-radius`、`--k-shadow` 定制主题前景、主按钮纯色和渐变、浅色、边线、圆角和阴影。其余语义色跨主题保持一致，便于识别状态。设计风格由独立的 [setStyle](refined.md) 控制。
+`setTheme(name, target = document.documentElement)` 设置 `data-k-theme` 并返回生效的主题名。`themeNames` 导出四个可选值：`blue`（晴空蓝，默认及未知值回退）、`pink`（樱花粉）、`orange`（蜜柑橙）、`green`（薄荷绿）。也可在容器直接设置该属性。用 `--k-primary`、`--k-soft`、`--k-line`、`--k-radius`、`--k-shadow` 定制主题前景、浅色、边线、圆角和阴影。主按钮颜色见[颜色与层次](refined.md#颜色与层次)。设计风格由独立的 [setStyle](refined.md) 控制。
 
 - basic：KButton、KLink、KText、KTag、KAvatar 接受 tone（primary/success/warning/danger/info/dark）和 size（small/large，省略为常规）。按钮接受 plain、disabled、loading，后两项阻止点击；默认 type=button。链接传 href。KCard 同时传入 `title` 和 `#header` 时，插槽完全替代标题；如需标题和操作按钮，请一起写入插槽。KDivider 可传分隔文字。内容均为默认插槽。
 - layout：KSpace 自动换行；KContainer 与 KSpace 可传 vertical。用 KHeader、KAside、KMain、KFooter 分区。KRow 的 gap 为像素数，默认 12；KCol 的 span 为 1–24，默认 24，支持[六档断点和 mobile 兼容配置](responsive.md)。按行使各列之和不超过 24。

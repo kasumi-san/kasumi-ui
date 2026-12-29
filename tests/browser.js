@@ -390,10 +390,10 @@ async function refined() {
       h(K.KSwitch, { modelValue: checked.value, activeIcon: 'sun', 'onUpdate:modelValue': on => { checked.value = on } })
     ])
   ]))
-  const [plain, styled] = host.querySelectorAll('.k-button')
-  check(getComputedStyle(plain).backgroundImage === 'none', '简约容器使用纯色主按钮')
-  check(getComputedStyle(styled).backgroundImage.includes('gradient'), '内层恢复标准渐变')
-  check(getComputedStyle(plain).getPropertyValue('--k-primary') !== getComputedStyle(styled).getPropertyValue('--k-primary'), '深色模式独立调整主题前景')
+  const [minimal, styled] = [...host.querySelectorAll('.k-button')].map(el => getComputedStyle(el))
+  check(minimal.backgroundImage.includes('gradient') && minimal.boxShadow === 'none', '简约鲜明按钮保留渐变并去除常驻投影')
+  check(styled.backgroundSize !== minimal.backgroundSize && styled.boxShadow !== 'none', '内层标准主按钮恢复完整渐变与投影')
+  check(minimal.getPropertyValue('--k-primary') !== styled.getPropertyValue('--k-primary'), '深色模式独立调整主题前景')
   find('[role=switch]').click()
   await nextTick()
   check(checked.value && find('.k-switch-icon'), '滑块随勾选状态显示图标')
@@ -405,30 +405,33 @@ async function refined() {
   pinned.close()
 }
 
-/** 验证按钮深浅共存、动态切换与页面明暗隔离，无入参，返回验证任务。 */
+/** 验证按钮配色共存、动态切换与页面明暗隔离，无入参，返回验证任务。 */
 async function buttonVariants() {
-  const variant = ref('light')
+  const variant = ref('soft')
   const mode = ref('light')
   const shared = { tone: 'success', style: { transition: 'none' } }
   await mount(() => h('section', { 'data-k-style': 'kasumi', 'data-k-mode': mode.value }, [
-    h(K.KButton, { ...shared, variant: 'dark' }),
+    h(K.KButton, { ...shared, variant: 'vivid' }),
     h(K.KButton, { ...shared, variant: variant.value }),
-    h('div', { 'data-k-style': 'minimal' }, h(K.KButton, { ...shared, variant: 'light', loading: true }))
+    h('div', { 'data-k-style': 'minimal' }, h(K.KButton, { ...shared, variant: 'soft', loading: true }))
   ]))
-  const [solid, dynamic, simple] = host.querySelectorAll('button')
-  const a = getComputedStyle(solid)
+  const [vivid, dynamic, simple] = host.querySelectorAll('button')
+  const a = getComputedStyle(vivid)
   const b = getComputedStyle(dynamic)
   check(a.fontWeight === '550' && b.fontWeight === '550', '两套按钮保留原字重')
-  check(a.backgroundImage === 'none' && b.backgroundImage.includes('gradient') && a.color !== b.color, '同一语义色的深浅按钮同时显示')
-  check(simple.disabled && getComputedStyle(simple).backgroundImage === 'none', '简约浅色按钮使用纯色并保留加载锁定')
+  check(a.backgroundImage.includes('gradient') && b.backgroundImage.includes('gradient') && a.backgroundImage !== b.backgroundImage, '同一语义色的鲜明与柔和按钮使用不同渐变')
+  check(simple.disabled && getComputedStyle(simple).backgroundImage === 'none', '简约柔和按钮使用纯色并保留加载锁定')
   const day = b.color
   mode.value = 'dark'
   await nextTick()
-  check(b.color !== day && dynamic.classList.contains('is-light') && !solid.classList.contains('is-light'), '页面切换明暗只改变浅色按钮的适配色')
+  check(b.color !== day && dynamic.classList.contains('is-soft') && vivid.classList.contains('is-vivid'), '页面明暗变化不切换按钮配色')
   dynamic.focus()
-  variant.value = 'dark'
+  variant.value = 'vivid'
   await nextTick()
-  check(document.activeElement === dynamic && a.backgroundColor === b.backgroundColor && b.backgroundImage === 'none', '动态切换深色保留按钮焦点')
+  check(document.activeElement === dynamic && a.backgroundImage === b.backgroundImage, '动态切换为鲜明配色保留按钮焦点')
+  await mount(() => K.styleNames.map(style => h('div', { 'data-k-style': style }, K.toneNames.map(tone => h(K.KButton, { tone })))))
+  const buttons = [...host.querySelectorAll('button')]
+  check(buttons.length === K.styleNames.length * K.toneNames.length && buttons.every(el => getComputedStyle(el).backgroundImage.includes('linear-gradient')), '三档风格下六种语义色的鲜明按钮都有渐变')
 }
 
 /** 在独立视口检查后台三块区域及抽屉切换，无入参，返回验证任务。 */

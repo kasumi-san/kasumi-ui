@@ -28,20 +28,24 @@ function variant({ tone, size }) {
   return [tone && `k-${tone}`, size && `k-${size}`]
 }
 
+/** 校验按钮外观参数，返回是否为可用的配色名称。 */
+function isButtonVariant(value) {
+  return value === 'vivid' || value === 'soft'
+}
+
 export const KButton = {
   props: {
-    tone: String, size: String, variant: { type: String, default: 'dark' },
+    tone: String, size: String, variant: { type: String, default: 'vivid', validator: isButtonVariant },
     plain: Boolean, loading: Boolean, disabled: Boolean,
     round: Boolean, circle: Boolean, text: Boolean, block: Boolean, icon: String, sparkle: Boolean
   },
   /** 读取按钮属性与默认插槽，返回原生按钮。 */
   setup(props, { slots }) {
     return () => h('button', {
-      class: ['k-button', variant(props), {
-        'is-light': props.variant === 'light' && !props.text && !props.plain,
-        'is-plain': props.plain, 'is-round': props.round, 'is-circle': props.circle,
-        'is-text': props.text, 'is-block': props.block, 'has-sparkle': props.sparkle
-      }],
+      class: ['k-button', variant(props),
+        !props.text && !props.plain && isButtonVariant(props.variant) && `is-${props.variant}`,
+        { 'is-plain': props.plain, 'is-round': props.round, 'is-circle': props.circle,
+          'is-text': props.text, 'is-block': props.block, 'has-sparkle': props.sparkle }],
       type: 'button', disabled: props.disabled || props.loading, 'aria-busy': props.loading,
       onPointerdown: props.disabled || props.loading ? undefined : ripple
     }, [props.loading ? h('i', { class: 'k-spinner' }) : props.icon && h(KIcon, { name: props.icon }), slots.default?.()])

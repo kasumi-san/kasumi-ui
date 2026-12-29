@@ -61,13 +61,13 @@ setDarkMode(false)
 
 原有模板自动采用标准风格。局部容器、标题标记和动效用法见[日系风格指南](doc/refined.md)。
 
-### 按钮深浅搭配
+### 按钮配色搭配
 
-`KButton` 的 `variant` 可分别设置为 `dark`（深色，默认）或 `light`（浅色），与页面明暗模式独立。可以在同一行混用，也可以通过 Vue 绑定动态切换。查看[交互示例](http://127.0.0.1:5173/component/button)与[参数说明](doc/components.md#按钮深浅配色)。
+`KButton` 的 `variant` 只接受 `vivid`（鲜明，默认）和 `soft`（柔和）。鲜明款用渐变底突出主操作，柔和款适合辅助操作。两者可以混用或动态切换，独立于页面明暗模式。查看[交互示例](http://127.0.0.1:5173/component/button)与[参数说明](doc/components.md#按钮配色)。
 
 ```vue
-<KButton tone="primary" variant="dark">发布文章</KButton>
-<KButton tone="success" variant="light">保存草稿</KButton>
+<KButton tone="primary" variant="vivid">发布文章</KButton>
+<KButton tone="success" variant="soft">保存草稿</KButton>
 ```
 
 ### 可选：加一张折线图

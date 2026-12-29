@@ -2,26 +2,26 @@ import model from '../setup/button.js'
 import { section, variant } from '../sections.js'
 
 export default [
-  section('深色与浅色', `
+  section('鲜明与柔和', `
   <div class="samples">
-    <k-space v-for="style in ['dark','light']" :key="style">
-      <span>{{ style === 'dark' ? '深色按钮' : '浅色按钮' }}</span>
-      <k-button tone="primary" :variant="style">主要按钮</k-button>
-      <k-button tone="success" :variant="style">成功按钮</k-button>
-      <k-button tone="warning" :variant="style">警告按钮</k-button>
-      <k-button tone="danger" :variant="style">危险按钮</k-button>
-      <k-button tone="info" :variant="style">信息按钮</k-button>
-      <k-button tone="dark" :variant="style">墨色按钮</k-button>
+    <k-space v-for="item in variants" :key="item.value">
+      <span>{{ item.label }}按钮</span>
+      <k-button tone="primary" :variant="item.value">主要按钮</k-button>
+      <k-button tone="success" :variant="item.value">成功按钮</k-button>
+      <k-button tone="warning" :variant="item.value">警告按钮</k-button>
+      <k-button tone="danger" :variant="item.value">危险按钮</k-button>
+      <k-button tone="info" :variant="item.value">信息按钮</k-button>
+      <k-button tone="dark" :variant="item.value">墨色按钮</k-button>
     </k-space>
   </div>
   <k-divider/>
   <k-space vertical :gap="16">
     <k-space>
-      <k-segmented v-model="buttonVariant" aria-label="辅助操作配色" :options="[{label:'深色',value:'dark'},{label:'浅色',value:'light'}]"/>
-      <k-text>切换辅助操作配色，主按钮保持深色。</k-text>
+      <k-segmented v-model="buttonVariant" aria-label="辅助操作配色" :options="variants"/>
+      <k-text>切换辅助操作配色，主按钮保持鲜明。</k-text>
     </k-space>
     <k-space class="button-actions">
-      <k-button tone="primary" variant="dark" icon="plus">新建文章</k-button>
+      <k-button tone="primary" variant="vivid" icon="plus">新建文章</k-button>
       <k-button>取消</k-button>
       <k-button tone="success" :variant="buttonVariant">通过</k-button>
       <k-button tone="warning" :variant="buttonVariant">提醒</k-button>
