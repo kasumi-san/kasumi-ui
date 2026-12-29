@@ -20,20 +20,24 @@
   </div>
 </template>
 <div id="app" v-cloak>
-  <preview v-if="!blog" :posts="posts" @save="save"><preview-tools></preview-tools></preview>
+  <preview v-if="!blog && !gallery" :posts="posts" @save="save"><preview-tools></preview-tools></preview>
   <template v-else>
-    <header class="site-bar">
+    <header class="site-bar" :class="{'gallery-bar':gallery}">
       <div class="wrap">
         <a href="/" class="logo" aria-label="返回 Kasumi UI 组件总览"><k-icon name="sakura" gradient :size="32"></k-icon>Kasumi <span>UI</span></a>
-        <nav>
+        <nav v-if="gallery">
+          <a href="/">组件总览</a>
+          <a href="?view=components" aria-current="page">组件联览</a>
+        </nav>
+        <nav v-else>
           <a href="/demo/preview.html">企业后台</a>
           <a href="?view=blog" aria-current="page">个人博客</a>
         </nav>
         <preview-tools></preview-tools>
       </div>
     </header>
-    <main class="wrap"><preview :posts="posts"></preview></main>
-    <footer class="wrap credit"><a href="/">Kasumi UI · 组件总览</a><span>演示数据仅保存在当前浏览器</span></footer>
+    <main class="wrap"><preview v-if="gallery"></preview><preview v-else :posts="posts"></preview></main>
+    <footer class="wrap credit"><a href="/">Kasumi UI · 组件总览</a><span>{{ gallery ? '示例数据刷新后重置' : '演示数据仅保存在当前浏览器' }}</span></footer>
   </template>
 </div>
 </body>

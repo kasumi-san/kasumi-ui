@@ -5,6 +5,7 @@ import { componentSource } from '../demo/sections.js'
 import { compileScript, compileTemplate, parse } from 'vue/compiler-sfc'
 import { groups, loadSections } from '../demo/catalog.js'
 import { parameters } from '../demo/parameters.js'
+import Gallery from '../demo/views/gallery.js'
 import { createApp, createSSRApp, getCurrentInstance, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import Kasumi, * as core from '../src/index.js'
@@ -13,6 +14,18 @@ const api = { ...core, ...charts }
 
 const pages = groups.flatMap(group => group.items)
 const sections = (await Promise.all(pages.map(page => loadSections(page.id)))).flat()
+
+test('组件联览可以脱离浏览器渲染，包含真实控件和可访问提示', async () => {
+  const app = createSSRApp(Gallery).use(Kasumi)
+  const warnings = []
+  app.config.warnHandler = message => warnings.push(message)
+  const html = await renderToString(app)
+  assert.deepEqual(warnings, [])
+  assert.match(html, /aria-current="step"/)
+  assert.match(html, /aria-label="筛选可选"/)
+  assert.match(html, /k-select-value/)
+  assert.match(html, /k-statistic-suffix/)
+})
 
 test('全部示例可在无浏览器环境渲染，含父子组件与插槽绑定', async () => {
   const seen = new Set()

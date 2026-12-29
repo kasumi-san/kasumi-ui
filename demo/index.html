@@ -52,7 +52,8 @@
         </div>
         <section class="preview-bar" aria-label="风格与应用示例">
           <k-segmented v-model="design" :options="designs" aria-label="设计风格"></k-segmented>
-          <div><a href="/demo/preview.html"><icon name="grid"></icon>企业后台 <icon name="arrow" :size="15"></icon></a>
+          <div><a href="/demo/preview.html?view=components"><icon name="sliders"></icon>组件联览 <icon name="arrow" :size="15"></icon></a>
+          <a href="/demo/preview.html"><icon name="grid"></icon>企业后台 <icon name="arrow" :size="15"></icon></a>
           <a href="/demo/preview.html?view=blog"><icon name="book"></icon>个人博客 <icon name="arrow" :size="15"></icon></a></div>
         </section>
         <section class="catalog" v-for="group in groups" :key="group.title">

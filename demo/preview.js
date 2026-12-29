@@ -3,10 +3,12 @@ import Kasumi, { setStyle, setDarkMode, setTheme, sakuraUrl, KMessage } from '..
 import { designs } from './designs.js'
 import { initialPosts } from './views/posts.js'
 
-const blog = new URLSearchParams(location.search).get('view') === 'blog'
-const { default: view } = blog ? await import('./views/blog.js') : await import('./views/dashboard.js')
+const page = new URLSearchParams(location.search).get('view')
+const blog = page === 'blog'
+const gallery = page === 'components'
+const { default: view } = gallery ? await import('./views/gallery.js') : blog ? await import('./views/blog.js') : await import('./views/dashboard.js')
 const key = 'kasumi-preview-articles-v1'
-document.title = `${blog ? '花见手帖' : '内容工作台'} · Kasumi UI`
+document.title = `${gallery ? '组件联览' : blog ? '花见手帖' : '内容工作台'} · Kasumi UI`
 document.querySelector('link[rel=icon]').href = sakuraUrl
 
 /** 读取浏览器中的示范文章，存档缺失或损坏时返回样本。 */
@@ -42,7 +44,7 @@ const app = createApp({
   components: { Preview: view, PreviewTools },
   /** 加载文章，返回当前页面类型、文章及保存操作。 */
   setup() {
-    const posts = ref(readPosts())
+    const posts = ref(gallery ? [] : readPosts())
     /** 将新增或编辑的文章写入预览存储，成功后调用关闭回调，无返回值。 */
     function save(post, close) {
       const next = [post, ...posts.value.filter(item => item.id !== post.id)]
@@ -51,7 +53,7 @@ const app = createApp({
       close()
       KMessage.success(post.published ? '已更新博客预览' : '草稿已保存')
     }
-    return { blog, posts, save }
+    return { blog, gallery, posts, save }
   }
 })
 app.use(Kasumi).mount('#app')
