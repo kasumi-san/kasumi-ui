@@ -5,7 +5,7 @@ export default [
   section('基础用法', `
   <k-upload drag multiple accept="image/*" :limit="3" :max-size="5242880" :auto-upload="false"
     @error="error => status = error.message" @exceed="status = '最多 3 张图片'" @change="files => status = '已选择 ' + files.length + ' 张图片'">
-    拖拽图片到这里，或点击选择<template #tip><k-text tone="info">本地选择演示 · 最多 3 张，每张 5MB · {{ status }}</k-text></template>
+    <template #tip><k-text tone="info">本地选择演示 · 最多 3 张图片，每张 5MB · {{ status }}</k-text></template>
   </k-upload>`, model),
   variant('单个 PDF 文件', `
   <k-upload accept=".pdf" :limit="1" :auto-upload="false" @exceed="KMessage.warning('请先移除原文件')">

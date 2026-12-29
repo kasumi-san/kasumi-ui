@@ -1,5 +1,6 @@
 import { h, ref, watch, computed, onMounted, onBeforeUnmount } from 'vue'
 import { KDialog } from './feedback.js'
+import { KIcon } from './icons.js'
 import { children, declaration } from './slots.js'
 import { reducedMotion } from './motion.js'
 
@@ -67,7 +68,7 @@ export const KCarousel = {
         count > 1 && [-1, 1].map(step => h('button', {
           type: 'button', class: step === -1 ? 'prev' : 'next', 'aria-label': step === -1 ? '上一张' : '下一张',
           disabled: !props.loop && (index + step < 0 || index + step >= count), onClick: () => setActiveItem(index + step)
-        }, step === -1 ? '‹' : '›')),
+        }, h(KIcon, { name: step === -1 ? 'chevron-left' : 'chevron-right', size: 20 }))),
         props.indicators && count > 1 && h('div', { class: 'k-dots' }, slides.map((_, i) => h('button', {
           type: 'button', 'aria-label': `第 ${i + 1} 张`, 'aria-pressed': index === i, onClick: () => setActiveItem(i)
         })))

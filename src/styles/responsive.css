@@ -18,8 +18,6 @@
 @media (max-width: 991px) {
   .k-card-header, .k-card-footer { padding-inline: 18px; }
   .k-card-body { padding: 18px; }
-  .k-steps li { min-width: 0; }
-  .k-steps button { max-width: 100%; overflow-wrap: anywhere; }
   .k-table :is(th,td) { padding: 10px 12px; }
 }
 @media (max-width: 767px) {
@@ -33,7 +31,7 @@
   .k-stack { max-height: calc(100dvh - 32px); right: 12px; }
   .k-stack:is(.at-top-left,.at-bottom-left) { left: 12px; }
   .k-transfer { gap: 8px; }
-  .k-transfer-panel { padding: 10px; }
+  .k-transfer-panel { --panel-space: 10px; }
   .k-choices { gap: 10px 14px; }
   .k-descriptions :is(dt,dd) { padding: 9px 10px; }
   .k-descriptions dt { flex-shrink: 0; max-width: 45%; }

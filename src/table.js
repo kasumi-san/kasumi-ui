@@ -70,7 +70,7 @@ export const KTable = {
           const key = col.prop ?? col.key
           const check = col.type === 'selection'
           const slot = col.slots?.default ?? slots[key]
-          return h('td', { style: { textAlign: col.align }, onClick: check ? e => e.stopPropagation() : undefined },
+          return h('td', { class: check ? 'k-table-selection' : undefined, style: { textAlign: col.align }, onClick: check ? e => e.stopPropagation() : undefined },
             check ? checkbox([row], `选择第 ${index + 1} 行`) : slot?.({ row, index }) ?? String(row[key] ?? ''))
         }))) : h('tr', h('td', { colspan: cols.length }, slots.empty?.() ?? props.emptyText)))
       ]))

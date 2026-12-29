@@ -1,5 +1,18 @@
 import { h, ref, onBeforeUnmount, TransitionGroup } from 'vue'
 import { KButton } from './basic.js'
+import { KIcon } from './icons.js'
+
+/** 绘制带折角和星光的上传标记，不占用键盘焦点，无入参，返回装饰 SVG。 */
+function uploadMark() {
+  return h('svg', { class: 'k-upload-mark', viewBox: '0 0 100 64', fill: 'currentColor', 'aria-hidden': true }, [
+    h('ellipse', { cx: 50, cy: 57, rx: 35, ry: 4, opacity: .12 }),
+    h('rect', { x: 25, y: 11, width: 39, height: 42, rx: 6, transform: 'rotate(-14 45 32)', opacity: .26 }),
+    h('path', { d: 'M40 5h21l12 12v30q0 6-6 6H40q-6 0-6-6V11q0-6 6-6' }),
+    h('path', { d: 'M61 5v12h12', fill: 'var(--k-air)' }),
+    h('path', { d: 'M53 42V21m-9 9 9-9 9 9', fill: 'none', stroke: 'var(--k-surface)', 'stroke-width': 3.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }),
+    h('path', { d: 'M15 5q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M85 27q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9', fill: 'var(--k-accent)' })
+  ])
+}
 
 /**
  * 检查候选文件与选择器限制。
@@ -133,11 +146,14 @@ export const KUpload = {
         onDragover: event => { event.preventDefault(); over.value = !props.disabled },
         onDragleave: () => { over.value = false },
         onDrop: event => { event.preventDefault(); over.value = false; add(event.dataTransfer.files) }
-      }, slots.default?.() ?? '拖拽文件到这里，或点击选择') :
+      }, slots.default?.() ?? [uploadMark(), h('span', '拖拽文件到这里，或点击选择')]) :
         h(KButton, { disabled: props.disabled, tone: 'primary', onClick: () => input.value.click() }, () => slots.default?.() ?? '选择文件'),
       slots.tip?.(),
-      h(TransitionGroup, { tag: 'div', name: 'k-slide' }, () => list.value.map(item => h('div', { key: item.id, class: 'k-file' }, [
-        h('span', item.file.name), h('small', item.status === '上传中' ? `${item.percent}%` : item.status),
+      h(TransitionGroup, { tag: 'div', name: 'k-slide' }, () => list.value.map(item => h('div', {
+        key: item.id, class: ['k-file', { 'k-danger': item.status === '失败', 'k-success': item.status === '完成' }],
+        style: { '--file-progress': item.status === '上传中' ? `${item.percent}%` : '0%' }
+      }, [
+        h(KIcon, { name: 'file-text', size: 17 }), h('span', item.file.name), h('small', item.status === '上传中' ? `${item.percent}%` : item.status),
         item.status === '失败' && h('button', { type: 'button', class: 'k-action', disabled: props.disabled, onClick: () => upload(item) }, '重试'),
         h('button', { type: 'button', class: 'k-action', disabled: props.disabled, onClick: () => remove(item) }, '移除')
       ])))

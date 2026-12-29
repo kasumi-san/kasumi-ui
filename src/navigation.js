@@ -151,7 +151,7 @@ export const KPagination = {
         'aria-current': !label && page === props.modelValue ? 'page' : undefined,
         'aria-label': label === '‹' ? '上一页' : label ? '下一页' : undefined,
         onClick: () => emit('update:modelValue', page)
-      }, label ?? page)
+      }, label ? h(KIcon, { name: label === '‹' ? 'chevron-left' : 'chevron-right', size: 16 }) : page)
     }
     return () => props.hideOnSinglePage && props.pages <= 1 ? null : h('nav', {
       class: ['k-pages', props.size && `k-${props.size}`], 'aria-label': '分页'

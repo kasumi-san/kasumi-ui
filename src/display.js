@@ -90,8 +90,8 @@ export const KStatistic = {
     onBeforeUnmount(() => cancelAnimationFrame(frame))
     return () => {
       return h('div', { class: 'k-statistic' }, [slots.title?.() ?? props.title, h('strong', [
-        slots.prefix?.() ?? props.prefix, h(NumberText),
-        slots.suffix?.() ?? props.suffix
+        slots.prefix?.() ?? (props.prefix && h('small', { class: 'k-statistic-prefix' }, props.prefix)), h(NumberText),
+        slots.suffix?.() ?? (props.suffix && h('small', { class: 'k-statistic-suffix' }, props.suffix))
       ])])
     }
   }

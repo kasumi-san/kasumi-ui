@@ -32,9 +32,9 @@ export const KTransfer = {
           h(KCheckbox, {
             disabled: props.disabled || !allowed.length, modelValue: total > 0 && total === allowed.length,
             indeterminate: total > 0 && total < allowed.length, 'onUpdate:modelValue': value => mark(allowed, value)
-          }, () => `${props.titles[side]} (${total}/${items.length})`),
+          }, () => [props.titles[side], h('small', `${total}/${items.length}`)]),
           props.filterable && h(KInput, {
-            size: 'small', placeholder: '筛选', clearable: true, modelValue: filters.value[side],
+            size: 'small', placeholder: '筛选', prefixIcon: 'search', 'aria-label': `筛选${props.titles[side]}`, clearable: true, modelValue: filters.value[side],
             'onUpdate:modelValue': value => { filters.value[side] = value }
           }),
           h('div', { class: 'k-transfer-list' }, items.length ? items.map(item => h(KCheckbox, {
@@ -47,7 +47,7 @@ export const KTransfer = {
       function move(side) {
         const batch = lists[side].filter(item => picked.value.has(item.key) && !item.disabled)
         return h(KButton, {
-          tone: 'primary', size: 'small', disabled: !batch.length || props.disabled, 'aria-label': side ? '移回' : '移入',
+          icon: side ? 'arrow-left' : 'arrow', tone: 'primary', size: 'small', disabled: !batch.length || props.disabled, 'aria-label': side ? '移回' : '移入',
           onClick: () => {
             for (const item of batch) {
               if (side) keys.delete(item.key)
@@ -57,7 +57,7 @@ export const KTransfer = {
             emit('update:modelValue', [...keys])
             emit('change', [...keys], side ? 'left' : 'right', batch.map(item => item.key))
           }
-        }, () => side ? '←' : '→')
+        })
       }
       return h('div', { class: 'k-transfer' }, [panel(0), h('div', [move(0), move(1)]), panel(1)])
     }

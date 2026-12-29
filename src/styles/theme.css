@@ -2,9 +2,9 @@
   --k-day: #3467d8;
   --k-night: #94baff;
   --k-solid: #315ed1;
-  --k-button-solid: #246bef;
-  --k-button-gradient: linear-gradient(122deg,#176dfa,#6054f8);
-  --k-button-ink: #fff;
+  --k-active-fill: #246bef;
+  --k-active-gradient: linear-gradient(122deg,#176dfa,#6054f8);
+  --k-active-ink: #fff;
   --k-air: #69c7ff;
   --k-accent: #a38bf7;
   --k-light-soft: #eaf2ff;
@@ -14,9 +14,9 @@
   --k-day: #c33674;
   --k-night: #ff9fc7;
   --k-solid: #bb306b;
-  --k-button-solid: #f3619e;
-  --k-button-gradient: linear-gradient(122deg,#ff83bb,#f3619e);
-  --k-button-ink: #3f1735;
+  --k-active-fill: #f3619e;
+  --k-active-gradient: linear-gradient(122deg,#ff83bb,#f3619e);
+  --k-active-ink: #3f1735;
   --k-air: #ff98ad;
   --k-accent: #b391ee;
   --k-light-soft: #ffedf5;
@@ -26,9 +26,9 @@
   --k-day: #b54b12;
   --k-night: #ffad7b;
   --k-solid: #ad450e;
-  --k-button-solid: #ff8c32;
-  --k-button-gradient: linear-gradient(122deg,#ffaa4c,#ff7651);
-  --k-button-ink: #4c2302;
+  --k-active-fill: #ff8c32;
+  --k-active-gradient: linear-gradient(122deg,#ffaa4c,#ff7651);
+  --k-active-ink: #4c2302;
   --k-air: #ffc45c;
   --k-accent: #ff8b85;
   --k-light-soft: #fff0e3;
@@ -38,13 +38,18 @@
   --k-day: #087858;
   --k-night: #72e2c8;
   --k-solid: #087254;
-  --k-button-solid: #25c999;
-  --k-button-gradient: linear-gradient(122deg,#48e2a7,#0bb8d3);
-  --k-button-ink: #07372e;
+  --k-active-fill: #25c999;
+  --k-active-gradient: linear-gradient(122deg,#48e2a7,#0bb8d3);
+  --k-active-ink: #07372e;
   --k-air: #58e6c6;
   --k-accent: #67baff;
   --k-light-soft: #e3f8ed;
   --k-flower-filter: hue-rotate(-73deg);
+}
+:root, [data-k-theme] {
+  --k-button-solid: var(--k-active-fill);
+  --k-button-gradient: var(--k-active-gradient);
+  --k-button-ink: var(--k-active-ink);
 }
 :root {
   --k-success: #22ba88;
@@ -78,9 +83,10 @@
   --k-tint: 38%;
   --k-depth: 7%;
   --k-sheen: 9%;
+  --k-detail: 1;
 }
-[data-k-style="minimal"] { --k-ornament: 0; --k-tint: 0%; --k-depth: 2%; --k-sheen: 0%; }
-[data-k-style="anime"] { --k-ornament: .16; --k-tint: 95%; --k-depth: 15%; --k-sheen: 12%; }
+[data-k-style="minimal"] { --k-ornament: 0; --k-tint: 0%; --k-depth: 2%; --k-sheen: 0%; --k-detail: 0; }
+[data-k-style="anime"] { --k-ornament: .16; --k-tint: 95%; --k-depth: 15%; --k-sheen: 12%; --k-detail: 1.5; }
 :root, [data-k-theme], [data-k-mode] {
   --k-primary: color-mix(in srgb,var(--k-night) var(--k-dark-weight),var(--k-day));
   --k-soft: color-mix(in srgb, color-mix(in srgb, var(--k-primary) 18%, var(--k-surface)) var(--k-dark-weight), var(--k-light-soft));
@@ -90,6 +96,10 @@
   --k-shadow: 0 2px 4px #21396e05, 0 7px 22px color-mix(in srgb,var(--k-primary) var(--k-depth),transparent);
   --k-glaze: linear-gradient(125deg,color-mix(in srgb,var(--k-soft) var(--k-tint),transparent),transparent 72%);
   --k-ribbon: linear-gradient(125deg,var(--k-primary),var(--k-air) 76%,var(--k-accent));
+  --k-edge: color-mix(in srgb,var(--k-primary) var(--k-depth),var(--k-line));
+  --k-panel-shadow: 0 10px 28px #16284b15,0 3px 12px color-mix(in srgb,var(--k-primary) calc(1.5 * var(--k-depth)),transparent);
+  --k-selection: linear-gradient(110deg,var(--k-soft),color-mix(in srgb,var(--k-surface) var(--k-tint),var(--k-soft)));
+  --k-focus: 0 0 0 calc(2px + var(--k-detail) * 1px) var(--k-halo);
 }
 .k-primary { --tone: var(--k-primary); }
 .k-success { --tone: var(--k-success); }
@@ -99,6 +109,62 @@
 .k-primary, .k-success, .k-warning, .k-danger, .k-info { --on-tone: white; }
 .k-primary { --on-tone: color-mix(in srgb,#14223a var(--k-dark-weight),white); }
 .k-dark { --tone: var(--k-ink); --on-tone: var(--k-surface); }
+/* 每个控件重新解析前景和底色，避免嵌套组件继承父级的局部配色。 */
+:where(.k-button,.k-choice,.k-tag,.k-avatar,.k-badge > sup,.k-alert,.k-toast,.k-file,.k-text,.k-link,.k-progress,.k-slider) {
+  --tint: var(--k-info);
+  --label: var(--k-text);
+  &.k-primary, &:where(.k-choice,.k-avatar,.k-progress,.k-slider) {
+    --fill: var(--k-active-fill);
+    --fill-image: var(--k-active-gradient);
+    --fill-ink: var(--k-active-ink);
+    --tint: var(--k-active-fill);
+    --label: color-mix(in srgb,var(--k-primary) 88%,var(--k-ink));
+  }
+  &.k-button.k-primary {
+    --fill: var(--k-button-solid);
+    --fill-image: var(--k-button-gradient);
+    --fill-ink: var(--k-button-ink);
+    --tint: var(--k-button-solid);
+  }
+  &.k-success {
+    --fill: var(--k-success);
+    --fill-image: linear-gradient(122deg,#49dc91,var(--k-success));
+    --fill-ink: #063631;
+    --tint: #1ab786;
+    --label: color-mix(in srgb,#82e4c0 var(--k-dark-weight),#107253);
+  }
+  &.k-warning {
+    --fill: var(--k-warning);
+    --fill-image: linear-gradient(122deg,#ffcb42,var(--k-warning));
+    --fill-ink: #492300;
+    --tint: #ffa216;
+    --label: color-mix(in srgb,#ffd191 var(--k-dark-weight),#985004);
+  }
+  &.k-danger, &:where(.k-badge > sup) {
+    --fill: #cf3556;
+    --fill-image: linear-gradient(122deg,#e51a46,#c72475);
+    --fill-ink: white;
+    --tint: #ff6188;
+    --label: color-mix(in srgb,#ff9db4 var(--k-dark-weight),#bd294e);
+  }
+  &.k-info, &:where(.k-tag) {
+    --fill: #586d8d;
+    --fill-image: linear-gradient(122deg,#5774ab,#62608c);
+    --fill-ink: white;
+    --tint: #86a2cd;
+    --label: color-mix(in srgb,#c1d1ed var(--k-dark-weight),#4f6382);
+  }
+  &.k-dark {
+    --fill: var(--k-ink);
+    --fill-image: linear-gradient(122deg,color-mix(in srgb,var(--k-ink) 78%,var(--k-accent)),var(--k-ink));
+    --fill-ink: var(--k-surface);
+    --tint: var(--k-ink);
+    --label: var(--k-ink);
+  }
+  --tinted-bg: color-mix(in srgb,var(--tint) 10%,var(--k-surface));
+  --tinted-image: linear-gradient(125deg,color-mix(in srgb,var(--tint) 13%,var(--k-surface)),color-mix(in srgb,var(--tint) 6%,var(--k-surface)));
+  --tinted-border: color-mix(in srgb,var(--tint) 18%,var(--k-surface));
+}
 .k-small { --font: 12px; --height: 30px; }
 .k-large { --font: 16px; --height: 44px; }
 /* 未指定动效时跟随系统；显式设置优先于媒体查询。 */
@@ -122,7 +188,7 @@
 :where(
   [class^="k-"], [class*=" k-"], .k-table > table, .k-table > table > :is(thead,tbody) > tr > :is(td,th),
   .k-dialog > :is(header,footer), .k-form > fieldset, .k-number > button, .k-field > :is(input,textarea),
-  .k-select-box > input, .k-options > [role=option], .k-tabs > button, .k-pages > button, .k-segmented > button,
+  .k-select-value > input, .k-options > [role=option], .k-tabs > button, .k-pages > button, .k-segmented > button,
   .k-badge > sup, .k-tooltip > [role=tooltip], .k-time button, .k-days button, .k-calendar > header
 ) { box-sizing: border-box; }
 :where([class^="k-"], [class*=" k-"], .k-choice input, .k-pages button, .k-tabs button):focus-visible {

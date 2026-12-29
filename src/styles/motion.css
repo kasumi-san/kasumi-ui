@@ -75,7 +75,7 @@
   box-shadow: var(--k-shadow);
 }
 .k-collapse > details > summary { transition: color var(--k-duration-color); }
-.k-collapse > details > summary::after { content: '›'; float: right; transition: rotate var(--k-duration-slow) var(--k-ease-smooth); }
+.k-collapse > details > summary::after { content: ''; flex: none; margin-inline-start: auto; width: 18px; height: 18px; background: currentColor; clip-path: polygon(36% 14%,72% 50%,36% 86%,28% 78%,56% 50%,28% 22%); transition: rotate var(--k-duration-slow) var(--k-ease-smooth); }
 .k-collapse > details[open] > summary::after { rotate: 90deg; }
 .k-collapse-body {
   transition: grid-template-rows var(--k-duration-slow) var(--k-ease-smooth),

@@ -147,7 +147,7 @@ const SelectControl = {
         class: { 'is-active': index === active.value },
         onMousemove: () => { if (!blocked(item)) active.value = index },
         onClick: () => choose(item)
-      }, [item.slots?.default?.() ?? slots.option?.({ item, checked }) ?? item.label, checked && h(KIcon, { name: 'check', size: 16 })])
+      }, [item.slots?.default?.() ?? slots.option?.({ item, checked }) ?? item.label, checked && h(KIcon, { class: 'k-option-check', name: 'check', size: 16 })])
     }
 
     return () => {
@@ -165,17 +165,19 @@ const SelectControl = {
             show(!open.value)
           }
         }, [
-          props.multiple && selected.value.map(item => h('span', { class: 'k-token', key: item.value }, [
-            item.label, !props.disabled && !item.disabled && removeButton(`移除 ${item.label}`, () => choose(item))
-          ])),
-          h('input', mergeProps({
-            ref: input, role: 'combobox', autocomplete: 'off', readonly: !props.filterable, disabled: props.disabled,
-            'aria-label': props.placeholder, 'aria-expanded': open.value, 'aria-controls': open.value ? id : undefined,
-            'aria-activedescendant': open.value && active.value >= 0 ? `${id}-${active.value}` : undefined,
-            placeholder: props.multiple && selected.value.length ? '' : searching ? label ?? props.placeholder : props.placeholder,
-            value: searching ? query.value : props.multiple ? '' : label ?? '',
-            onInput: event => { show(true); query.value = event.target.value }, onKeydown: keydown
-          }, native)),
+          h('div', { class: 'k-select-value' }, [
+            props.multiple && selected.value.map(item => h('span', { class: 'k-token', key: item.value }, [
+              item.label, !props.disabled && !item.disabled && removeButton(`移除 ${item.label}`, () => choose(item))
+            ])),
+            h('input', mergeProps({
+              ref: input, role: 'combobox', autocomplete: 'off', readonly: !props.filterable, disabled: props.disabled,
+              'aria-label': props.placeholder, 'aria-expanded': open.value, 'aria-controls': open.value ? id : undefined,
+              'aria-activedescendant': open.value && active.value >= 0 ? `${id}-${active.value}` : undefined,
+              placeholder: props.multiple && selected.value.length ? '' : searching ? label ?? props.placeholder : props.placeholder,
+              value: searching ? query.value : props.multiple ? '' : label ?? '',
+              onInput: event => { show(true); query.value = event.target.value }, onKeydown: keydown
+            }, native))
+          ]),
           props.clearable && !props.disabled && selected.value.length > 0 && removeButton('清空选项', () => {
             update(props.multiple ? [] : null)
             show(false)

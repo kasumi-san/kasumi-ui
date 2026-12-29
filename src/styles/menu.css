@@ -95,10 +95,10 @@
   box-sizing: border-box;
   margin: 0;
   padding: 6px;
-  background: var(--k-surface);
-  border: 1px solid var(--k-line);
-  border-radius: var(--k-radius);
-  box-shadow: 0 6px 18px #18336320;
+  background: var(--k-glaze),var(--k-surface);
+  border: 1px solid var(--k-edge);
+  border-radius: calc(var(--k-radius) + 3px);
+  box-shadow: var(--k-panel-shadow);
 }
 .k-menu.is-horizontal .k-menu-branch .k-menu-branch { top: -7px; left: calc(100% + 8px); }
 .k-menu.is-horizontal .k-menu-branch .k-menu-branch.is-inline {

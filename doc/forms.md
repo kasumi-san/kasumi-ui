@@ -4,6 +4,8 @@
 
 ## 下拉选择
 
+多选标签和搜索输入共用可换行的内容区，清空按钮和展开箭头独立对齐。已选项显示勾选图标，当前键盘活动项显示左侧标记；选择器保留原生输入焦点及表单字段。
+
 选中项按模型顺序显示和提交，当前候选集没有对应值时以原始值显示，更新选项后恢复标签。列表更新时按值保留可用的活动项。
 
 也可在 KSelect 内放入 `<k-option value="a" label="选项 A"/>`，支持 v-for、disabled 和自定义默认插槽。显式 options 优先。
@@ -40,6 +42,8 @@ KInput、KTextarea 在输入法组合结束后才更新模型，布尔 `readonly
 
 ### 选择器和评分
 
+日历用 `aria-current="date"` 和圆点标记今天，用 `aria-pressed` 标记选中日。打开时间面板时，每一列自动定位已有值；滚动范围允许时将它居中，不改变外层页面位置。预设颜色会按当前 HEX 输入高亮，十六进制大小写等价。
+
 - KDatePicker 双向绑定本地 `YYYY-MM-DD`，min/max 为同格式的包含端点边界；disabledDate(Date) 返回 true 时不可选。按本地年月日生成周一开始的六周网格，不依赖 UTC 转换。
 - KTimePicker 绑定 `HH:mm` 或启用 seconds 后的 `HH:mm:ss`。step 为正整数分钟间距，min/max 为同格式边界；点确定才提交。KColorPicker 绑定 `#RRGGBB`，colors 提供预设。三类选择器均支持 placeholder、size、disabled、clearable，清空为空字符串；change 回传新值。
 - KRate 绑定整数，默认 max=5，可传 icon、disabled、showScore、clearable；重复点击选中项可清空至 0。
@@ -47,6 +51,8 @@ KInput、KTextarea 在输入法组合结束后才更新模型，布尔 `readonly
 - KTree 的 data 使用 `{id,label,children?,disabled?}`，nodeKey 默认 id，要求键全局唯一。showCheckbox 时 v-model 绑定全选键数组，以叶子键汇总父项；check 发送全选和半选键。checkStrictly 关闭联动。filter 按标签匹配并保留祖先。展开使用 defaultExpandAll 或 v-model:expandedKeys。
 
 ### 文件上传
+
+默认拖拽区带内联 SVG 图标，提供默认插槽时图标和文字一起被替换。上传队列中的进度线使用请求上报的百分比；状态同时保留文字说明。
 
 开启 `drag` 后，整个拖拽区是一个按钮，点击或用 Enter、空格选择文件，松开拖入的文件进入相同的上传队列。默认插槽替换整条提示，请直接放文案或图标；额外说明放在 `#tip`。关闭 `drag` 时使用普通按钮。
 

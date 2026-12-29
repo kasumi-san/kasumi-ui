@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { KButton, KHeading, KSwitch, setStyle, styleNames } from '../src/index.js'
+import { KButton, KHeading, KSwitch, KUpload, setStyle, styleNames } from '../src/index.js'
 import { KBarChart } from '../src/charts.js'
 
 test('风格配置可作用于独立容器，保留配色和明暗状态', () => {
@@ -48,6 +48,14 @@ test('图标开关沿用原生输入语义和可访问名称', async () => {
   assert.match(html, /<input[^>]+role="switch"[^>]+checked/)
   assert.match(html, /aria-label="夜间模式"/)
   assert.match(html, /k-switch-icon/)
+})
+
+test('拖拽上传默认插图为装饰，自定义提示完整替换默认内容', async () => {
+  const html = await renderToString(h(KUpload, { drag: true }))
+  assert.match(html, /<svg[^>]+k-upload-mark[^>]+aria-hidden="true"/)
+  const custom = await renderToString(h(KUpload, { drag: true }, () => '拖入照片'))
+  assert.match(custom, /拖入照片/)
+  assert.doesNotMatch(custom, /k-upload-mark|点击选择/)
 })
 
 test('横向柱图渐变引用独立，支持显式关闭', async () => {

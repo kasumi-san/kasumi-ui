@@ -8,11 +8,11 @@
 .k-table.k-small :is(td,th) { padding: 7px 12px; }
 .k-table table { font-size: var(--font, 14px); }
 .k-table tbody tr:hover, .k-table.is-striped tbody tr:hover { background: var(--k-soft); }
-.k-progress { appearance: none; border: 0; width: 100%; height: 10px; border-radius: 8px; overflow: hidden; background: var(--k-bg); }
-.k-progress::-webkit-progress-bar { background: var(--k-bg); }
+.k-progress { appearance: none; border: 0; width: 100%; height: 10px; border-radius: 8px; overflow: hidden; background: var(--k-edge); }
+.k-progress::-webkit-progress-bar { background: var(--k-edge); }
 .k-progress::-webkit-progress-value { background: var(--tone, var(--k-primary)); }
 .k-progress::-moz-progress-bar { background: var(--tone, var(--k-primary)); }
-.k-progress-text { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.k-progress-text { display: flex; align-items: center; gap: 10px; white-space: nowrap; color: var(--k-ink); font-variant-numeric: tabular-nums; }
 .k-progress-text > .k-progress { flex: 1; min-width: 0; width: 0; }
 .k-progress.is-striped > div {
   height: 100%;
@@ -23,9 +23,9 @@
   animation-play-state: var(--k-motion-state,running);
 }
 @keyframes k-flow { to { background-position: 37px 0; } }
-.k-circle-progress { display: inline-grid; place-items: center; align-self: center; flex: none; max-width: 100%; position: relative; aspect-ratio: 1; color: var(--tone, var(--k-primary)); }
+.k-circle-progress { display: inline-grid; place-items: center; align-self: center; flex: none; max-width: 100%; position: relative; aspect-ratio: 1; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--k-ink); background: var(--k-glaze); border-radius: 50%; }
 .k-circle-progress svg { position: absolute; inset: 0; rotate: -90deg; fill: none; stroke: var(--k-line); stroke-width: 8; }
-.k-circle-progress circle + circle { stroke: currentColor; stroke-linecap: round; transition: stroke-dasharray var(--k-duration-progress); }
+.k-circle-progress circle + circle { stroke: var(--tone,var(--k-primary)); stroke-linecap: round; transition: stroke-dasharray var(--k-duration-progress); }
 .k-badge { position: relative; display: inline-block; }
 .k-badge sup {
   position: absolute;
@@ -33,23 +33,30 @@
   top: 0;
   transform: translate(50%,-50%);
   border-radius: 12px;
-  background: var(--tone, var(--k-danger));
-  color: var(--on-tone, white);
-  padding: 2px 6px;
+  background: var(--fill-image),var(--fill);
+  color: var(--fill-ink);
+  padding: 2px 6px; min-width: 22px; text-align: center; white-space: nowrap;
+  font-size: 12px; font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums;
+  box-shadow: var(--k-shadow);
   border: 2px solid var(--k-surface);
 }
-.k-collapse { border-bottom: 1px solid var(--k-line); padding: 14px 0; }
-.k-collapse > details > summary { cursor: pointer; color: var(--k-ink); list-style: none; }
+.k-collapse { border-bottom: 1px solid var(--k-line); padding: 4px 0; }
+.k-collapse > details > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--k-ink); list-style: none; padding: 10px 12px; border-radius: var(--k-radius); font-weight: 550; overflow-wrap: anywhere; }
+.k-collapse > details > summary:not([aria-disabled=true]):hover { background-color: var(--k-bg); }
 .k-collapse > details > summary::-webkit-details-marker { display: none; }
-.k-collapse > details[open] > summary { color: var(--k-primary); }
+.k-collapse > details[open] > summary { color: var(--k-primary); background: var(--k-glaze); }
 .k-collapse > details > summary[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
 .k-collapse-body { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; }
 .k-collapse-clip { min-height: 0; overflow: hidden; }
-.k-collapse-content { display: flow-root; padding-top: 12px; }
+.k-collapse-content { display: flow-root; padding: 12px; }
 .k-collapse > details[open] + .k-collapse-body { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
-.k-badge sup.is-dot { padding: 5px; }
+.k-badge sup.is-dot { padding: 5px; min-width: 0; }
 .k-skeleton { display: grid; gap: 12px; }
-.k-skeleton span { background: var(--k-line); height: 14px; border-radius: 4px; }
+.k-skeleton span { background: var(--k-edge); height: 14px; border-radius: var(--k-radius); }
 .k-skeleton span:last-child { width: 64%; }
-.k-skeleton.is-animated span { animation: var(--k-pulse-name, k-pulse) 1.2s ease-in-out infinite alternate; }
+.k-skeleton.is-animated span {
+  background-image: linear-gradient(105deg,transparent 35%,color-mix(in srgb,var(--k-surface) 80%,transparent),transparent 65%);
+  background-size: 250% 100%; animation: var(--k-pulse-name,k-sweep) 1.65s ease-in-out infinite;
+}
+@keyframes k-sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @keyframes k-pulse { to { opacity: .4; } }

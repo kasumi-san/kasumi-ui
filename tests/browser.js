@@ -434,6 +434,76 @@ async function buttonVariants() {
   check(buttons.length === K.styleNames.length * K.toneNames.length && buttons.every(el => getComputedStyle(el).backgroundImage.includes('linear-gradient')), '三档风格下六种语义色的鲜明按钮都有渐变')
 }
 
+/** 验证暗色选中态、局部风格隔离与表格行选择，无参数，返回验证任务。 */
+async function componentStyles() {
+  await mount(() => h('div', { 'data-k-theme': 'orange', 'data-k-style': 'kasumi', 'data-k-mode': 'dark' }, [
+    h(K.KButton, { tone: 'primary' }),
+    h(K.KPagination, { pages: 3 }),
+    h(K.KSteps, { active: 1, items: [{ title: '开始' }, { title: '校对' }] }),
+    h(K.KTag, { effect: 'solid', tone: 'warning' }, () => '等待确认'),
+    h(K.KAlert, { solid: true, tone: 'warning' }, () => '检查输入'),
+    h('div', { 'data-k-style': 'minimal' }, [h(K.KTag, { tone: 'primary' }, () => '简约')]),
+    h('div', { 'data-k-style': 'anime' }, [h(K.KTimeline, null, () => h(K.KTimelineItem, { timestamp: '09:00' }))])
+  ]))
+  const button = getComputedStyle(find('.k-button'))
+  const step = getComputedStyle(find('.k-steps [aria-current] b'))
+  const page = getComputedStyle(find('.k-pages [aria-current]'))
+  check(button.color === step.color && button.color === page.color && step.backgroundImage === button.backgroundImage, '深色页面的当前步骤和页码使用匹配底色的文字')
+  find('div').style.setProperty('--k-button-gradient', 'none')
+  check(button.backgroundImage === 'none' && page.backgroundImage !== 'none', '局部按钮覆盖不改变分页选中态')
+  const tag = getComputedStyle(find('.k-tag.k-warning'))
+  const alert = getComputedStyle(find('.k-alert'))
+  check(tag.color === alert.color && tag.backgroundImage === alert.backgroundImage && tag.backgroundImage.includes('gradient'), '标签与提示共用警告配色')
+  check(getComputedStyle(find('.k-tag.k-primary')).backgroundImage === 'none' && getComputedStyle(find('.k-timeline li'), '::before').rotate === '45deg', '嵌套简约与幻想样式互不干扰')
+
+  await mount(() => h(K.KTable, { rows: [{ id: 1 }], columns: [{ type: 'selection' }, { key: 'flag' }] }, {
+    flag: () => h(K.KSwitch, { modelValue: true })
+  }))
+  const cell = getComputedStyle(find('tbody td'))
+  check(cell.boxShadow === 'none', '业务开关不触发行选择高亮')
+  find('tbody .k-table-selection input').click()
+  await nextTick()
+  check(cell.boxShadow.includes('inset'), '表格选择列勾选时显示行标记')
+}
+
+/** 检查选择面板定位、当前值、键盘输入与窄容器中的双栏布局，无参数，返回验证任务。 */
+async function pickerStyles() {
+  const model = ref('21:45:52')
+  await mount(() => h(K.KTimePicker, { modelValue: model.value, seconds: true, step: 5, 'onUpdate:modelValue': value => { model.value = value } }))
+  find('.k-trigger button').click()
+  await paint()
+  const selected = [...host.querySelectorAll('.k-time [aria-pressed=true]')]
+  check(selected.map(item => item.textContent).join(':') === '21:45:52', '时间面板保留时分秒')
+  check(selected.every(item => {
+    const list = item.parentElement
+    const top = item.offsetTop - list.scrollTop
+    return top >= 0 && top + item.offsetHeight <= list.clientHeight + 1 && list.scrollWidth <= list.clientWidth
+  }), '时间面板打开时各列选中项可见且不横向溢出')
+  find('.k-time button').click()
+  await nextTick()
+  check(model.value === '21:45:52', '切换时间列暂不提交')
+  find('.k-confirm-actions button').click()
+  await nextTick()
+  check(model.value === '00:45:52', '确认后提交时间')
+
+  await mount(() => h(K.KDatePicker))
+  find('.k-trigger button').click()
+  await paint()
+  check(find('.k-days [aria-current=date]')?.getAttribute('aria-pressed') === 'false', '今天与已选日期独立标记')
+  await mount(() => h(K.KColorPicker, { modelValue: '#397AFA' }))
+  find('.k-trigger button').click()
+  await paint()
+  check(find('.k-swatches [aria-pressed=true]')?.title === '#397afa', '预设颜色高亮忽略十六进制大小写')
+
+  const width = ref('280px')
+  await mount(() => h(K.KTransfer, { style: { width: width.value }, data: [{ key: 0, label: '樱花' }], filterable: true }))
+  const [left, right] = host.querySelectorAll('.k-transfer-panel')
+  check(right.getBoundingClientRect().top >= left.getBoundingClientRect().bottom && left.scrollWidth <= left.clientWidth, '穿梭框根据实际容器宽度上下排列')
+  width.value = '550px'
+  await paint()
+  check(left.getBoundingClientRect().right < right.getBoundingClientRect().left, '宽度恢复时穿梭框重新并排')
+}
+
 /** 在独立视口检查后台三块区域及抽屉切换，无入参，返回验证任务。 */
 async function dashboardLayout() {
   const frame = document.createElement('iframe')
@@ -480,6 +550,8 @@ try {
   await charts()
   await refined()
   await buttonVariants()
+  await componentStyles()
+  await pickerStyles()
   await dashboardLayout()
   results.textContent = `通过 ${passed.length} 项\n${passed.join('\n')}`
 } catch (error) {

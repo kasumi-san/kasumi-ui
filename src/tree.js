@@ -74,8 +74,8 @@ export const KTree = {
       const open = Boolean(props.filter || expanded)
       const nested = node.children?.length && open ? node.children.map(child => branch(child, depth + 1)).filter(Boolean) : []
       if (props.filter && !nested.length && !node.label.toLowerCase().includes(props.filter.toLowerCase())) return null
-      return h('li', { key: id }, [
-        h('div', { class: 'k-tree-row', style: { paddingLeft: `${depth * 18}px` } }, [
+      return h('li', { key: id, style: { '--tree-indent': `${depth * 18}px` } }, [
+        h('div', { class: 'k-tree-row' }, [
           node.children?.length ? h('button', {
             type: 'button', class: 'k-action', 'aria-expanded': open, 'aria-label': `展开或折叠 ${node.label}`,
             onClick: () => {
