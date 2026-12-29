@@ -61,6 +61,15 @@ setDarkMode(false)
 
 原有模板自动采用标准风格。局部容器、标题标记和动效用法见[日系风格指南](doc/refined.md)。
 
+### 按钮深浅搭配
+
+`KButton` 的 `variant` 可分别设置为 `dark`（深色，默认）或 `light`（浅色），与页面明暗模式独立。可以在同一行混用，也可以通过 Vue 绑定动态切换。查看[交互示例](http://127.0.0.1:5173/component/button)与[参数说明](doc/components.md#按钮深浅配色)。
+
+```vue
+<KButton tone="primary" variant="dark">发布文章</KButton>
+<KButton tone="success" variant="light">保存草稿</KButton>
+```
+
 ### 可选：加一张折线图
 
 主插件不注册图表。下面是一个可独立保存为 `Visits.vue` 的完整组件，用它替换上面的 `App.vue` 也可以。图表从 **`/charts`** 导入，主样式和图表样式各引入一次即可。
@@ -118,7 +127,7 @@ import '@kasumi-san/kasumi-ui/styles/charts.css'
 - [图标库](http://127.0.0.1:5173/component/icon)将 111 个图标分为 Kasumi 专属图标（20 个）和普通图标（91 个）两个独立展示区，支持跨组搜索、预览和点击复制。使用 `<k-icon name="sakura" gradient />` 显示渐变樱花，图片地址可直接导入 `sakuraUrl`。
 - `KIcon` 可通过 `source` 使用路径、图片或 Vue 组件。通过 `app.use(createIconRegistry({ 'app:logo': { src: '/logo.svg' } }))` 注册后，按钮、链接和菜单可直接使用 `icon="app:logo"`。详见[外部图标](doc/components.md#外部图标)。
 - 另有 7 个可选原生 SVG [图表](doc/charts.md)，合计 92 个组件。支持动画、交互式图例、触摸与键盘提示、SVG/PNG 导出。主入口不加载绘图模块。
-- [组件总览](http://127.0.0.1:5173/)按分类导航至 72 个独立文档页，共 159 个示例，支持参数对比、子组件搜索、源码复制和主题预览。可直接打开[图表交互示例](http://127.0.0.1:5173/component/line-chart#line-chart-demo-2)体验数据更新和下载。
+- [组件总览](http://127.0.0.1:5173/)按分类导航至 72 个独立文档页，共 160 个示例，支持参数对比、子组件搜索、源码复制和主题预览。可直接打开[图表交互示例](http://127.0.0.1:5173/component/line-chart#line-chart-demo-2)体验数据更新和下载。
 
 ## 在源码仓库运行演示站
 

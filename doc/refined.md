@@ -38,9 +38,13 @@ const enabled = ref(true)
 
 ## 颜色与层次
 
-四个主题都定义 `--k-day` 和 `--k-night`，按当前明暗合成 `--k-primary` 前景，`--k-solid` 单独用于白字主按钮，避免夜间亮色底上的白字难辨。`--k-air` 与 `--k-accent` 用于渐变末端和点缀。自定义品牌色时在主题容器上同时设置这些变量。读取 `--k-primary` 可能得到 CSS `color-mix()` 表达式，不能假设它是十六进制字符串。
+四个主题都定义 `--k-day` 和 `--k-night`，按当前明暗合成 `--k-primary` 前景。`--k-air` 与 `--k-accent` 用于渐变末端和点缀。读取 `--k-primary` 可能得到 CSS `color-mix()` 表达式，不能假设它是十六进制字符串。
 
-`--k-radius` 默认 8px，卡片额外增加 4px。`--k-depth` 调整主题阴影占比，`--k-tint` 调整浅色底纹，`--k-ornament` 控制标题花纹不透明度，`--k-sheen` 控制按钮高光。样式由 `src/styles/theme.css` 和 `refined.css` 提供，单独导入样式分片的项目建议使用完整主样式。图表仍需引入 `styles/charts.css`。
+[按钮深浅配色](components.md#按钮深浅配色)使用独立变量，避免修改按钮时连带影响分页与开关图标。原先用 `--k-solid` 定制主按钮的项目，请在主题容器上设置 `--k-button-solid`（简约实底及浅色染色来源）与 `--k-button-gradient`（标准和幻想的主按钮渐变，设为 `none` 使用纯色）。`--k-solid` 继续用于分页和开关图标。四种状态按钮分别定义实底、浅底和日夜文字颜色，避免共用一种深色混合后出现偏色。
+
+按钮使用 550 字重。简约档使用纯色，标准档给主操作配轻投影、浅色按钮配同色渐变。普通按钮悬停时高亮细边框，实底和浅底按钮沿用柔影，键盘聚焦保留独立轮廓。加载和禁用状态不触发悬停高亮。
+
+`--k-radius` 默认 8px，卡片额外增加 4px。`--k-depth` 调整主题阴影占比，`--k-tint` 调整浅色底纹，`--k-ornament` 控制标题花纹不透明度，`--k-sheen` 控制分页当前项高光。样式由 `src/styles/theme.css` 和 `refined.css` 提供，单独导入样式分片的项目建议使用完整主样式。图表仍需引入 `styles/charts.css`。
 
 ## 从后台到博客
 

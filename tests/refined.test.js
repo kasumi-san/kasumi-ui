@@ -24,6 +24,20 @@ test('标题保留布尔开关，图形标记和按钮星光可单独启用', as
   assert.doesNotMatch(await renderToString(h(KButton)), /has-sparkle/)
 })
 
+test('按钮配色独立于语义色；默认和未知值使用深色，朴素、文字优先', async () => {
+  const base = { tone: 'dark', size: 'small', round: true }
+  const dark = await renderToString(h(KButton, base))
+  assert.equal(await renderToString(h(KButton, { ...base, variant: 'dark' })), dark)
+  assert.equal(await renderToString(h(KButton, { ...base, variant: 'unknown' })), dark)
+  const light = await renderToString(h(KButton, { ...base, variant: 'light' }))
+  assert.match(light, /k-dark k-small is-light is-round/)
+  assert.doesNotMatch(light, / variant=/)
+  for (const flag of ['plain', 'text']) {
+    const props = { ...base, [flag]: true }
+    assert.equal(await renderToString(h(KButton, { ...props, variant: 'light' })), await renderToString(h(KButton, props)))
+  }
+})
+
 test('图标开关沿用原生输入语义和可访问名称', async () => {
   const html = await renderToString(h(KSwitch, { modelValue: true, activeIcon: 'moon', 'aria-label': '夜间模式' }))
   assert.match(html, /<input[^>]+role="switch"[^>]+checked/)

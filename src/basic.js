@@ -30,13 +30,15 @@ function variant({ tone, size }) {
 
 export const KButton = {
   props: {
-    tone: String, size: String, plain: Boolean, loading: Boolean, disabled: Boolean,
+    tone: String, size: String, variant: { type: String, default: 'dark' },
+    plain: Boolean, loading: Boolean, disabled: Boolean,
     round: Boolean, circle: Boolean, text: Boolean, block: Boolean, icon: String, sparkle: Boolean
   },
   /** 读取按钮属性与默认插槽，返回原生按钮。 */
   setup(props, { slots }) {
     return () => h('button', {
       class: ['k-button', variant(props), {
+        'is-light': props.variant === 'light' && !props.text && !props.plain,
         'is-plain': props.plain, 'is-round': props.round, 'is-circle': props.circle,
         'is-text': props.text, 'is-block': props.block, 'has-sparkle': props.sparkle
       }],

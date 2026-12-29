@@ -405,6 +405,32 @@ async function refined() {
   pinned.close()
 }
 
+/** 验证按钮深浅共存、动态切换与页面明暗隔离，无入参，返回验证任务。 */
+async function buttonVariants() {
+  const variant = ref('light')
+  const mode = ref('light')
+  const shared = { tone: 'success', style: { transition: 'none' } }
+  await mount(() => h('section', { 'data-k-style': 'kasumi', 'data-k-mode': mode.value }, [
+    h(K.KButton, { ...shared, variant: 'dark' }),
+    h(K.KButton, { ...shared, variant: variant.value }),
+    h('div', { 'data-k-style': 'minimal' }, h(K.KButton, { ...shared, variant: 'light', loading: true }))
+  ]))
+  const [solid, dynamic, simple] = host.querySelectorAll('button')
+  const a = getComputedStyle(solid)
+  const b = getComputedStyle(dynamic)
+  check(a.fontWeight === '550' && b.fontWeight === '550', '两套按钮保留原字重')
+  check(a.backgroundImage === 'none' && b.backgroundImage.includes('gradient') && a.color !== b.color, '同一语义色的深浅按钮同时显示')
+  check(simple.disabled && getComputedStyle(simple).backgroundImage === 'none', '简约浅色按钮使用纯色并保留加载锁定')
+  const day = b.color
+  mode.value = 'dark'
+  await nextTick()
+  check(b.color !== day && dynamic.classList.contains('is-light') && !solid.classList.contains('is-light'), '页面切换明暗只改变浅色按钮的适配色')
+  dynamic.focus()
+  variant.value = 'dark'
+  await nextTick()
+  check(document.activeElement === dynamic && a.backgroundColor === b.backgroundColor && b.backgroundImage === 'none', '动态切换深色保留按钮焦点')
+}
+
 /** 在独立视口检查后台三块区域及抽屉切换，无入参，返回验证任务。 */
 async function dashboardLayout() {
   const frame = document.createElement('iframe')
@@ -450,6 +476,7 @@ try {
   await updates()
   await charts()
   await refined()
+  await buttonVariants()
   await dashboardLayout()
   results.textContent = `通过 ${passed.length} 项\n${passed.join('\n')}`
 } catch (error) {

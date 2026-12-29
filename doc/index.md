@@ -9,6 +9,7 @@
 - [图例、点击事件与提示框](charts.md#交互与动效) · [下载 PNG 或 SVG](charts.md#导出) · [图表排错](charts.md#常见问题)
 - [明暗模式开关](components.md#明暗模式)
 - [六种语义色与选项覆盖规则](components.md#语义色)
+- [按钮深浅配色与动态切换](components.md#按钮深浅配色)
 - [标题层级与竖线](components.md#标题)
 - [Kasumi 特色图标与樱花图片](components.md#kasumi-特色图标)
 - [外部图标、动态注册与 SSR](components.md#外部图标)

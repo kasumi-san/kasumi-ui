@@ -2,6 +2,8 @@
   --k-day: #3467d8;
   --k-night: #94baff;
   --k-solid: #315ed1;
+  --k-button-solid: #246bef;
+  --k-button-gradient: linear-gradient(122deg,#2570e5,#5264eb);
   --k-air: #69c7ff;
   --k-accent: #a38bf7;
   --k-light-soft: #eaf2ff;
@@ -11,6 +13,8 @@
   --k-day: #c33674;
   --k-night: #ff9fc7;
   --k-solid: #bb306b;
+  --k-button-solid: #ca3571;
+  --k-button-gradient: linear-gradient(122deg,#cf3379,#af449e);
   --k-air: #ff98ad;
   --k-accent: #b391ee;
   --k-light-soft: #ffedf5;
@@ -20,6 +24,8 @@
   --k-day: #b54b12;
   --k-night: #ffad7b;
   --k-solid: #ad450e;
+  --k-button-solid: #c54816;
+  --k-button-gradient: linear-gradient(122deg,#b55203,#c83d2a);
   --k-air: #ffc45c;
   --k-accent: #ff8b85;
   --k-light-soft: #fff0e3;
@@ -29,6 +35,8 @@
   --k-day: #087858;
   --k-night: #72e2c8;
   --k-solid: #087254;
+  --k-button-solid: #077d60;
+  --k-button-gradient: linear-gradient(122deg,#0c8062,#057987);
   --k-air: #58e6c6;
   --k-accent: #67baff;
   --k-light-soft: #e3f8ed;

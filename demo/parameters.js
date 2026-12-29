@@ -154,6 +154,7 @@ export const parameters = {
     ['text', 'string', '图标下方的提示文字'],
     ['#default', 'slot', '加载期间保留并遮罩的内容']],
   button: [size, tone, disabled,
+    ['variant', 'dark / light', '按钮配色：深色（默认）或浅色，独立于页面明暗。text、plain 优先'],
     ['sparkle', 'boolean', '显示悬停星光，默认关闭，圆形按钮除外'],
     ['plain / text', 'boolean', '朴素或文字样式'], ['circle / round', 'boolean', '圆形或胶囊形按钮'],
     ['icon', 'string', '前置图标名'], ['loading', 'boolean', '显示加载指示并锁定点击'], ['block', 'boolean', '占满容器宽度']],
